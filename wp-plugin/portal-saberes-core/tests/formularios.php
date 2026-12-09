@@ -124,5 +124,16 @@ $t('resumo vazio sem marcar é recusado', isset($ed2(['resumo' => ''])['resumo']
 $t('resumo recusado passa', $ed2(['resumo' => '', 'resumo__nao' => '1']) === []);
 $t('formato longo é recusado', isset($m(['ps_tipo_midia' => str_repeat('a', 41)])['ps_tipo_midia']));
 
+// Áreas do acervo
+$area = fn(array $e) => PortalSaberes\Domain\Conteudo\EdicaoArea::de($e + ['nome' => 'Cantos e danças', 'pai' => '0', 'endereco__nao' => '1', 'descricao__nao' => '1', 'rotulo__nao' => '1', 'capa__nao' => '1'], [2, 3]);
+$t('área válida passa', $area([])->validar() === []);
+$t('área: opcional vazio sem marcar é recusado', isset($area(['descricao__nao' => '', 'descricao' => ''])->validar()['descricao']));
+$t('área: nome curto ou com símbolo é recusado', isset($area(['nome' => 'x'])->validar()['nome']) && isset($area(['nome' => '<b>Arte</b>'])->validar()['nome']));
+$t('área: endereço em minúsculas e válido', $area(['endereco__nao' => '', 'endereco' => 'Cantos-E-Dancas'])->endereco === 'cantos-e-dancas' && isset($area(['endereco__nao' => '', 'endereco' => 'com espaço'])->validar()['endereco']));
+$t('área: capa javascript: é recusada', isset($area(['capa__nao' => '', 'capa' => 'javascript:alert(1)'])->validar()['capa']));
+$t('área: capa por link ou arquivo da carga passa', $area(['capa__nao' => '', 'capa' => 'https://x.org/a.jpg'])->validar() === [] && $area(['capa__nao' => '', 'capa' => 'capa-arte.jpg'])->validar() === []);
+$t('área: mãe fora da lista é recusada', isset($area(['pai' => '9'])->validar()['pai']) && isset($area(['pai' => 'abc'])->validar()['pai']) && $area(['pai' => '3'])->validar() === []);
+$t('área: recusado fica vazio', $area(['rotulo' => 'Algo'])->rotulo === '');
+
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

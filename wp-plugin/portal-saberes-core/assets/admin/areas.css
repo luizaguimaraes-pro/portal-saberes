@@ -1,0 +1,25 @@
+/* Áreas do acervo: o formulário do portal no lugar do formulário do WordPress. */
+body.taxonomy-area_saber #addtag,
+body.taxonomy-area_saber .form-wrap > h2,
+body.taxonomy-area_saber #col-left .form-wrap > p,
+body.taxonomy-area_saber .inline-edit-row { display: none !important; }
+body.taxonomy-area_saber #col-left .ps-alerta { margin: 0 0 16px; }
+
+.ps-area-form { display: grid; gap: 4px; }
+.ps-area-form > h2 { margin: 0 0 8px; }
+.ps-area-form .ps-campos { display: grid; gap: 18px; }
+.ps-area-form textarea { min-height: 96px; resize: vertical; }
+.ps-area-form .ps-acoes { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+.ps-area-form .ps-acoes .ps-lixeira { margin: 0 0 0 auto; }
+
+.ps-capa { display: flex; gap: 8px; }
+.ps-capa input { flex: 1; min-width: 0; }
+.ps-capa .button { flex: none; }
+.campo.recusado .ps-capa .button { pointer-events: none; opacity: .5; }
+
+.ps-claro { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.ps-claro span { display: grid; gap: 2px; }
+.ps-claro small { color: var(--pc-texto-suave, #5c5a55); font-size: 13px; }
+
+.wrap.ps-area { max-width: 760px; }
+@media (max-width: 600px) { .ps-capa { flex-direction: column; } }

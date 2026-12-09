@@ -113,3 +113,17 @@ In the code: Http/EnderecoDoSaber.php, Infrastructure/SaberRepository.php (ancor
 - tests/antivirus-http.sh conta na cota diária da conta de teste (MAX_DIA). Rodado muitas vezes no mesmo dia, falha com "não iniciou" (429). A saída é recuar o campo criado dos envios dessa conta, não mexer no código.
 
 In the code: assets/js/formulario.js (irParaErro, psIrParaErro), Http/ControladorConta.php (falhaNosCampos), assets/css/componentes.css (erro e placeholder), assets/js/envio.js (cfg.minimo).
+
+## Áreas do acervo com formulário próprio (2026-12-09)
+
+### Decided
+- O formulário do WordPress para criar áreas grava por AJAX sem passar pelas nossas regras, então ele fica escondido. No lugar entra o nosso formulário (o mesmo da tela de edição), com validação no servidor (EdicaoArea) e no navegador.
+- Editar e excluir uma área acontecem na nossa tela oculta `admin.php?page=ps-area`: term.php redireciona para lá. A edição rápida fica bloqueada (403).
+- Nome repetido na mesma área-mãe e endereço já usado viram erro no campo, nunca uma falha genérica.
+
+### Watch out
+- A capa pode ser um link ou o nome de um arquivo da carga inicial (capa-arqueologia.jpg). Por isso o campo é `type="text" inputmode="url"`, e não `type="url"`.
+- A área inexistente responde 404 em `load-admin_page_ps-area`, antes de qualquer saída. Um wp_die dentro da tela responderia 200.
+- tests/acesso-http.sh usa outro host por padrão. Rode com `PS_URL=http://192.168.3.202`.
+
+In the code: src/Admin/AreasDoAcervo.php, src/Domain/Conteudo/EdicaoArea.php, assets/admin/areas.{css,js}

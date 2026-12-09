@@ -33,7 +33,11 @@ final class ContentTypes implements Registrable
         register_taxonomy('area_saber', ['saber'], [
             'labels' => [
                 'name' => 'Áreas de Saberes', 'singular_name' => 'Área de Saber', 'all_items' => 'Todas as áreas',
-                'edit_item' => 'Editar área', 'add_new_item' => 'Adicionar nova área',
+                'edit_item' => 'Editar área', 'add_new_item' => 'Adicionar nova área', 'search_items' => 'Buscar áreas',
+                'not_found' => 'Nenhuma área encontrada.', 'no_terms' => 'Nenhuma área', 'parent_item' => 'Área-mãe', 'parent_item_colon' => 'Área-mãe:',
+                'view_item' => 'Ver área', 'update_item' => 'Salvar área', 'new_item_name' => 'Nome da nova área', 'menu_name' => 'Áreas de Saberes',
+                'back_to_items' => 'Voltar para as áreas', 'items_list' => 'Lista de áreas', 'items_list_navigation' => 'Navegação da lista de áreas',
+                'item_updated' => 'Área salva.', 'item_deleted' => 'Área excluída.', 'item_added' => 'Área criada.',
             ],
             'hierarchical' => true,
             'public' => true,

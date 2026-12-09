@@ -11,7 +11,7 @@ final class TelasDoAcervo
 {
     public const TIPOS = ['saber', 'memoria_raiz', 'pergunta'];
     public const TAXONOMIAS = ['area_saber'];
-    public const PAGINAS = ['toplevel_page_ps-formularios', 'toplevel_page_ps-pedidos', 'admin_page_ps-editor'];
+    public const PAGINAS = ['toplevel_page_ps-formularios', 'toplevel_page_ps-pedidos', 'admin_page_ps-editor', 'admin_page_ps-area'];
 
     public function atual(): bool
     {
