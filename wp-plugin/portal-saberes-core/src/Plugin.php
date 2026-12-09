@@ -38,6 +38,7 @@ final class Plugin
         $povos = new Infrastructure\TenantRepository();
         $arquivos = new Infrastructure\ArquivoRepository();
         $quarentena = Infrastructure\Quarentena::doAmbiente();
+        $anexoSeguro = new Envio\AnexoSeguro($arquivos, $quarentena);
         $recebimento = new Envio\RecebimentoArquivos(
             $arquivos, $quarentena,
             new Domain\Arquivo\InspetorArquivo(Infrastructure\ClamAv::doAmbiente()),
@@ -69,7 +70,7 @@ final class Plugin
             new Envio\Manutencao($recebimento),
             new Http\EnvioArquivosRest($recebimento, $politica, self::visitantes(), $povos),
             new Http\EnviarController(self::estadoConta(), $politica, self::visitantes(), $povos, $arquivos,
-                new Envio\PublicacaoEnvio($arquivos, $quarentena, $niveis), $definicoes),
+                new Envio\PublicacaoEnvio($anexoSeguro, $niveis), $definicoes),
             new Http\PedirController(self::estadoConta(), $pedidos, $povos, $guarda, $definicoes),
             new Admin\FormulariosPagina($definicoes),
             new Envio\Notificacoes(),
@@ -80,6 +81,7 @@ final class Plugin
             // Visual do portal no painel do acervo e blindagem contra estilos de plugins de fora
             new Apresentacao\Blindagem($telasAcervo = new Apresentacao\TelasDoAcervo()),
             new Admin\PainelVisual($telasAcervo),
+            new Admin\EditorConteudo(new Envio\SalvarConteudo($anexoSeguro), $povos),
             new Seguranca\FreioLogin($limiteLogin),
             new Seguranca\PortasFechadas(),
             new Seguranca\SemEnumeracaoUsuarios(),

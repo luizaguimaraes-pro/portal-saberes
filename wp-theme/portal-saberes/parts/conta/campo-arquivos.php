@@ -1,7 +1,7 @@
 <?php
 /**
  * Zona de arquivos do envio (campo essencial "arquivos"). Os arquivos sobem em partes pela API
- * (assets/envio.js) e são examinados no servidor antes de virarem "Pronto"; o formulário leva só os códigos.
+ * (componente "envio" do plugin) e são examinados no servidor antes de virarem "Pronto"; o formulário leva só os códigos.
  * $args: c (estado), campo (rotulo, dica).
  */
 if (!defined('ABSPATH')) {

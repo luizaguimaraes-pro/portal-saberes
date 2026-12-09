@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace PortalSaberes\Domain\Formulario;
 
 /**
- * Uma regra de campo, usada nos dois lados: aqui (servidor) e em assets/conta.js (navegador),
+ * Uma regra de campo, usada nos dois lados: aqui (servidor) e em assets/js/formulario.js (navegador),
  * que recebe paraNavegador(). Assim as mensagens são idênticas e o servidor nunca confia no navegador.
  */
 final class Regra
@@ -89,7 +89,7 @@ final class Regra
         return (bool) preg_match('/' . self::DATA . '/', $v) && checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4));
     }
 
-    /** Formato lido por assets/conta.js. */
+    /** Formato lido por assets/js/formulario.js. */
     public function paraNavegador(): array
     {
         return array_filter([

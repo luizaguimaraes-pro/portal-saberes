@@ -40,7 +40,7 @@ final class Identificador
         return (bool) preg_match('/' . self::PADRAO_EMAIL . '/', $id);
     }
 
-    /** Regra no formato do validador do navegador (assets/conta.js). */
+    /** Regra no formato do validador do navegador (assets/js/formulario.js). */
     public static function regra(): array
     {
         return ['aparar' => true, 'obrigatorio' => true, 'max' => self::MAX, 'padrao' => self::PADRAO,

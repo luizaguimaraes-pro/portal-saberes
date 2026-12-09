@@ -157,11 +157,13 @@
       const extra = new CustomEvent("conta:antes-de-enviar", { cancelable: true });
       if (!form.dispatchEvent(extra)) { e.preventDefault(); return; }
       enviando = true;
-      if (botao) { botao.setAttribute("aria-busy", "true"); botao.textContent = botao.dataset.rotuloEnviando || rotulo; }
+      // Com vários botões (Salvar rascunho / Publicar), o clicado é o que mostra o andamento e manda seu valor
+      const alvo = e.submitter || botao;
+      if (alvo) { alvo.dataset.rotuloOriginal = alvo.textContent; alvo.setAttribute("aria-busy", "true"); alvo.textContent = alvo.dataset.rotuloEnviando || alvo.textContent; }
     });
 
     // Voltou pelo histórico (bfcache): libera o botão
-    addEventListener("pageshow", () => { enviando = false; if (botao) { botao.removeAttribute("aria-busy"); botao.textContent = rotulo; } });
+    addEventListener("pageshow", () => { enviando = false; form.querySelectorAll('[aria-busy="true"]').forEach((b) => { b.removeAttribute("aria-busy"); b.textContent = b.dataset.rotuloOriginal || b.textContent; }); });
 
     // Erro vindo do servidor: foco no campo com problema ou no aviso (leitor de tela anuncia)
     if (geral && !geral.hidden) (form.querySelector('[aria-invalid="true"]') || geral).focus();

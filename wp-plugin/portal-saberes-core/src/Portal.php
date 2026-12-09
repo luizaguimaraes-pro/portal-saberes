@@ -22,6 +22,20 @@ use PortalSaberes\Infrastructure\TenantRepository;
  */
 final class Portal
 {
+    /**
+     * Endereço (com versão) de um comportamento de formulário do plugin, usado pelo tema e pelo painel:
+     * formulario (validação com as mesmas regras do servidor), seletor (lista de opções), envio (arquivos em partes).
+     * A aparência fica com quem usa; aqui só o comportamento.
+     */
+    public static function componente(string $nome): string
+    {
+        if (!in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto'], true)) {
+            return '';
+        }
+        $arquivo = dirname(__DIR__) . "/assets/js/$nome.js";
+        return plugins_url("assets/js/$nome.js", dirname(__DIR__) . '/portal-saberes-core.php') . '?v=' . (is_file($arquivo) ? filemtime($arquivo) : '0');
+    }
+
     public static function povo(): ?array
     {
         return (new TenantRepository())->atual()?->paraArray();

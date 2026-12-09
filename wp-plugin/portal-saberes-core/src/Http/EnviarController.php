@@ -4,13 +4,10 @@ declare(strict_types=1);
 namespace PortalSaberes\Http;
 
 use PortalSaberes\Domain\AccessPolicy;
-use PortalSaberes\Domain\Arquivo\Formato;
-use PortalSaberes\Domain\Arquivo\TipoArquivo;
 use PortalSaberes\Domain\Formulario\Definicao;
 use PortalSaberes\Domain\Formulario\EnvioMaterial;
 use PortalSaberes\Domain\NivelAcesso;
 use PortalSaberes\Envio\PublicacaoEnvio;
-use PortalSaberes\Envio\RecebimentoArquivos;
 use PortalSaberes\Infrastructure\AreaRepository;
 use PortalSaberes\Infrastructure\ArquivoRepository;
 use PortalSaberes\Infrastructure\DefinicaoRepository;
@@ -101,26 +98,10 @@ final class EnviarController extends ControladorConta
     /** O que a página precisa para montar o formulário e o envio em partes. */
     private function extra(Definicao $definicao): array
     {
-        $limites = [];
-        foreach (TipoArquivo::cases() as $t) {
-            $limites[$t->value] = ['rotulo' => $t->rotulo(), 'mb' => intdiv($t->maxBytes(), 1024 * 1024)];
-        }
-        $extensoes = [];
-        foreach (Formato::cases() as $f) {
-            foreach ($f->extensoes() as $e) {
-                $extensoes[$e] = $f->tipo()->value;
-            }
-        }
-        return [
+        return EnvioArquivosRest::configNavegador(EnvioMaterial::MAX_ARQUIVOS) + [
             'formulario' => $definicao->paraTela(),
             // Texto de apoio de cada opção (aparece no cartão da escolha)
             'descricoes' => ['nivel' => array_map(static fn(array $n): string => $n['descricao'], NivelAcesso::opcoes())],
-            'extensoes' => $extensoes,
-            'limites' => $limites,
-            'maxArquivos' => EnvioMaterial::MAX_ARQUIVOS,
-            'parte' => RecebimentoArquivos::PARTE,
-            'api' => EnvioArquivosRest::url(),
-            'apiNonce' => wp_create_nonce('wp_rest'),
             'recebidos' => [],
         ];
     }

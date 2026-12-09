@@ -3,12 +3,9 @@ declare(strict_types=1);
 
 namespace PortalSaberes\Envio;
 
-use PortalSaberes\Domain\Arquivo\Formato;
 use PortalSaberes\Domain\Formulario\EnvioMaterial;
 use PortalSaberes\Domain\NivelAcesso;
-use PortalSaberes\Infrastructure\ArquivoRepository;
 use PortalSaberes\Infrastructure\NivelRepository;
-use PortalSaberes\Infrastructure\Quarentena;
 
 /**
  * Caso de uso: transformar um envio validado num saber PENDENTE, com os arquivos aprovados anexados.
@@ -26,8 +23,7 @@ final class PublicacaoEnvio
     public const META_RESPOSTAS = '_ps_envio_respostas';
 
     public function __construct(
-        private ArquivoRepository $arquivos,
-        private Quarentena $quarentena,
+        private AnexoSeguro $anexos,
         private NivelRepository $niveis,
     ) {}
 
@@ -36,10 +32,8 @@ final class PublicacaoEnvio
     {
         $registros = [];
         foreach ($envio->codigos() as $codigo) {
-            $r = $this->arquivos->buscar($codigo);
-            if (!$r || (int) $r['usuario_id'] !== $usuarioId || (int) $r['blog_id'] !== get_current_blog_id() || $r['estado'] !== 'aprovado'
-                || $this->quarentena->tamanho($codigo) !== (int) $r['tamanho']
-                || !hash_equals((string) $r['sha256'], (string) hash_file('sha256', $this->quarentena->caminho($codigo)))) {
+            $r = $this->anexos->conferir($codigo, $usuarioId);
+            if ($r === null) {
                 return ['erros' => ['arquivos' => 'Um dos arquivos não está mais disponível. Remova e anexe de novo.']];
             }
             $registros[$codigo] = $r;
@@ -67,49 +61,17 @@ final class PublicacaoEnvio
 
         $capa = 0;
         foreach ($registros as $codigo => $r) {
-            $anexo = $this->anexar($codigo, $r, $postId);
+            $anexo = $this->anexos->anexar($codigo, $r, $postId);
             if ($anexo === 0) {
                 wp_delete_post($postId, true); // tudo ou nada: sem saber pela metade
                 return ['erros' => ['arquivos' => 'Um arquivo não pôde ser guardado. Tente de novo.']];
             }
-            $this->arquivos->vincular($codigo, $postId, $anexo);
-            if (!$capa && Formato::from($r['formato'])->tipo()->value === 'imagem') {
+            if (!$capa && AnexoSeguro::ehImagem($r)) {
                 $capa = $anexo;
                 set_post_thumbnail($postId, $anexo);
             }
         }
         do_action('portal_saberes/envio_recebido', $postId, $usuarioId);
         return ['post' => $postId];
-    }
-
-    /** Move da quarentena para a Biblioteca de Mídia com nome gerado (nunca o enviado) e a extensão do formato real. */
-    private function anexar(string $codigo, array $r, int $postId): int
-    {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/media.php';
-        require_once ABSPATH . 'wp-admin/includes/image.php';
-        $formato = Formato::from($r['formato']);
-        $tmp = wp_tempnam('ps-envio');
-        if (!$tmp || !copy($this->quarentena->caminho($codigo), $tmp)) {
-            return 0;
-        }
-        // Só durante esta operação: libera exatamente o formato já inspecionado (a rede tem lista própria de tipos)
-        $mimes = static fn(array $m): array => $m + [implode('|', $formato->extensoes()) => $formato->mime()];
-        add_filter('upload_mimes', $mimes, 999);
-        $titulo = pathinfo((string) $r['nome_original'], PATHINFO_FILENAME);
-        $id = media_handle_sideload(
-            ['name' => 'envio-' . substr($codigo, 0, 12) . '.' . $formato->extensao(), 'tmp_name' => $tmp],
-            $postId,
-            sanitize_text_field($titulo) ?: null,
-        );
-        remove_filter('upload_mimes', $mimes, 999);
-        if (is_file($tmp)) {
-            @unlink($tmp);
-        }
-        if (is_wp_error($id)) {
-            return 0;
-        }
-        $this->quarentena->remover($codigo);
-        return (int) $id;
     }
 }

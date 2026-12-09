@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 83, tokens: 1179074 }
+cost: { minutes: 97, tokens: 1331382 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -38,12 +38,17 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - A blindagem é por origem, não por lista de plugins ruins: no site com o tema portal-saberes só ficam estilos e scripts do núcleo, do nosso tema e do nosso plugin; funções de plugins de fora ligadas a wp_head, wp_footer e wp_body_open saem (descobertas pelo arquivo onde foram escritas). O CSS de design do próprio WordPress (global-styles, biblioteca de blocos, emoji, CSS adicional) também sai, porque briga com o tema.
 - No painel, só nas telas do acervo: saem os estilos de fora; scripts ficam, porque são função de outros plugins. O esquema de cores do usuário é fixado no padrão.
 - Plugin que precisa continuar no site (SEO, estatísticas): filtro portal_saberes/plugins_permitidos ou constante PS_PLUGINS_PERMITIDOS.
+- saber, memoria_raiz e pergunta não usam o editor de blocos: post-new/post.php redirecionam para admin.php?page=ps-editor, uma tela nossa, porque a usuária quer um editor autoral e com a identidade do portal.
+- As meta boxes registradas (nível de acesso, mídia) são desenhadas dentro do nosso formulário e salvam sozinhas no save_post, para não duplicar a lógica de cada uma.
+- No editor, arquivo só entra pelo envio seguro (quarentena + inspeção + ClamAV) via AnexoSeguro, nunca pela biblioteca de mídia direto.
+- Os scripts de comportamento (formulario, envio, seletor, editor-texto) passaram do tema para assets/js do plugin, servidos por Portal::componente, porque o painel também precisa deles.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
 Contar só no LoginController: medido em 9/12/2026, 7 senhas erradas seguidas no wp-login.php, 7 numa única requisição XML-RPC (system.multicall) e 7 pela REST com senha de aplicativo passavam sem bloqueio, e nem somavam no contador do /entrar/.
 Manter o botão levando direto à tela "Sair da sua conta?": a conta de outro povo não tinha como saber que estava fora do povo, nem como ir para o próprio acervo. Na capa com a pintura, o botão abria o painel "Área da comunidade"; esse painel virou um item do menu, para não perder o acesso.
 - Mesclar o ajuste do povo com o modelo campo a campo: confuso de explicar e de validar. Ficou cópia inteira, com "voltar ao modelo da rede".
+- Só reestilizar o Gutenberg: a usuária recusou (quer algo nosso). Ele também carrega estilos de plugins que a blindagem teria que perseguir.
 
 ## Watch out
 O portal comum (site principal) não é de nenhum povo e as contas normalmente não são membros dele: o aviso só vale quando o site atual é um povo. Conta de teste cadastrada em outro site por sobra de teste manual faz os testes de acesso darem 200 onde deviam dar 403; o fixture agora limpa isso.
@@ -70,3 +75,8 @@ In the code: wp-plugin/portal-saberes-core/src/Http/PainelDoPovo.php, registrado
 - O CSS do painel usa classe dobrada em vez de !important; as fontes entram por @import dentro do nosso CSS, porque um estilo enfileirado de domínio externo seria barrado pela própria blindagem.
 
 In the code: wp-plugin/portal-saberes-core/src/Apresentacao/, src/Admin/PainelVisual.php, assets/admin/painel.css, tests/blindagem-http.sh, tests/apresentacao.php.
+- Conteúdo feito em blocos vira HTML simples ao salvar no editor novo (os comentários de bloco são removidos).
+- O texto passa por wp_kses com lista fechada; um link sem http/https/mailto vira texto, porque o kses transformava javascript:x em um href relativo.
+- O envio de arquivos no editor só funciona em site de povo (o portal comum não tem quarentena por povo).
+
+In the code: src/Admin/EditorConteudo.php, src/Envio/SalvarConteudo.php (TAGS, limpar), src/Envio/AnexoSeguro.php, src/Domain/Conteudo/EdicaoConteudo.php, assets/js/editor-texto.js, assets/admin/editor.css, tests/blindagem-http.sh (telas novo/editar/excluir).

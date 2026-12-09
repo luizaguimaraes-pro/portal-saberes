@@ -12,7 +12,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 
 /**
- * API do envio em partes (usada por assets/envio.js na página /enviar/):
+ * API do envio em partes (usada por assets/js/envio.js na página /enviar/):
  *   POST   /portal/v1/envios                 {nome, tamanho}  → {codigo, parte}
  *   POST   /portal/v1/envios/<codigo>?inicio=N   corpo = bytes da parte → {recebido} | {estado, formato|motivo}
  *   DELETE /portal/v1/envios/<codigo>
@@ -57,6 +57,29 @@ final class EnvioArquivosRest implements Registrable
                 ],
             ]);
         });
+    }
+
+    /** O que o navegador precisa para enviar em partes (assets/js/envio.js): API, limites e extensões aceitas. */
+    public static function configNavegador(int $maxArquivos): array
+    {
+        $limites = [];
+        foreach (\PortalSaberes\Domain\Arquivo\TipoArquivo::cases() as $t) {
+            $limites[$t->value] = ['rotulo' => $t->rotulo(), 'mb' => intdiv($t->maxBytes(), 1024 * 1024)];
+        }
+        $extensoes = [];
+        foreach (\PortalSaberes\Domain\Arquivo\Formato::cases() as $f) {
+            foreach ($f->extensoes() as $e) {
+                $extensoes[$e] = $f->tipo()->value;
+            }
+        }
+        return [
+            'extensoes' => $extensoes,
+            'limites' => $limites,
+            'maxArquivos' => $maxArquivos,
+            'parte' => RecebimentoArquivos::PARTE,
+            'api' => self::url(),
+            'apiNonce' => wp_create_nonce('wp_rest'),
+        ];
     }
 
     public static function url(string $caminho = ''): string

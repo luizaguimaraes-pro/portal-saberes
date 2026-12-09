@@ -95,7 +95,7 @@ final class Definicao
         return $saida;
     }
 
-    /** Regras no formato do conta.js. Várias escolhas vão com o nome do campo no HTML (chave[]). */
+    /** Regras no formato do formulario.js. Várias escolhas vão com o nome do campo no HTML (chave[]). */
     public function regrasNavegador(): array
     {
         $saida = [];

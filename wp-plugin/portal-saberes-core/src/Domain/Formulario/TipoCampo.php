@@ -5,7 +5,7 @@ namespace PortalSaberes\Domain\Formulario;
 
 /**
  * Tipos de campo que o painel oferece. Tipo novo = um case aqui + como o tema o desenha
- * (parts/conta/formulario.php) + como o conta.js lê o valor, se for diferente de texto.
+ * (parts/conta/formulario.php) + como o formulario.js lê o valor, se for diferente de texto.
  */
 enum TipoCampo: string
 {

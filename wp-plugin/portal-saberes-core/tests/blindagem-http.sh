@@ -47,11 +47,11 @@ for pagina in capa:"$URL/xokleng/" pedir:"$URL/xokleng/pedir-material/" area:"$U
 done
 tem "$TMP/capa.html" 'fonts.googleapis.com/css2?family=Manrope' && passa "capa: fontes do tema continuam" || erra "capa: perdeu as fontes do tema"
 baixa enviar.html "$URL/xokleng/enviar/"
-tem "$TMP/enviar.html" 'assets/envio.js' && tem "$TMP/enviar.html" 'assets/conta.js' && passa "enviar: scripts do tema continuam" || erra "enviar: perdeu scripts do tema"
+tem "$TMP/enviar.html" 'assets/js/envio.js' && tem "$TMP/enviar.html" 'assets/js/formulario.js' && passa "enviar: scripts do portal continuam" || erra "enviar: perdeu scripts do portal"
 tem "$TMP/enviar.html" 'INTRUSO' && erra "enviar (logado): intruso apareceu" || passa "enviar (logado, com barra do WP): nada do intruso"
 
 echo "== Painel: telas do acervo"
-for tela in lista:"edit.php?post_type=saber" novo:"post-new.php?post_type=saber" areas:"edit-tags.php?taxonomy=area_saber&post_type=saber" formularios:"admin.php?page=ps-formularios"; do
+for tela in lista:"edit.php?post_type=saber" novo:"admin.php?page=ps-editor&tipo=saber" editar:"admin.php?page=ps-editor&id=117" excluir:"admin.php?page=ps-editor&id=117&acao=excluir" areas:"edit-tags.php?taxonomy=area_saber&post_type=saber" formularios:"admin.php?page=ps-formularios"; do
   n="${tela%%:*}"; baixa "a-$n.html" "$URL/xokleng/wp-admin/${tela#*:}"
   tem "$TMP/a-$n.html" 'INTRUSO-CSS\|INTRUSO-ADMIN' && erra "$n: estilo do intruso apareceu" || passa "$n: sem estilo do intruso"
   tem "$TMP/a-$n.html" 'class="[^"]*ps-painel' && tem "$TMP/a-$n.html" 'assets/admin/painel.css' && passa "$n: visual do portal carregado" || erra "$n: sem visual do portal"
