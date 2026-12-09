@@ -76,6 +76,7 @@ final class Plugin
             new Admin\PedidosPagina($pedidos),
             new Admin\EnvioMetaBox(),
             // Segurança da instalação: freio em toda autenticação, portas sem uso fechadas, sem expor logins e versão
+            new Http\PainelDoPovo(),
             new Seguranca\FreioLogin($limiteLogin),
             new Seguranca\PortasFechadas(),
             new Seguranca\SemEnumeracaoUsuarios(),
