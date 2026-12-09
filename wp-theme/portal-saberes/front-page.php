@@ -3611,9 +3611,10 @@ $ps_link = static function (array $i): string {
       'urlEntrar' => $ps_sessao['urlEntrar'], 'urlSair' => $ps_sessao['urlSair'],
       'rotuloEntrar' => $ps->texto('botao_entrar'), 'rotuloSair' => $ps->texto('botao_sair'),
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
-    const LINKS = <?php echo wp_json_encode((object) ($ps_povo['links'] ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES); ?>;
+    // Envio e pedido agora são telas do próprio portal (validadas e examinadas), não formulários externos
+    const LINKS = <?php echo wp_json_encode(!empty($ps_povo['nome']) ? ['envio' => PortalSaberes\Http\EnviarController::url(), 'solicitacao' => PortalSaberes\Http\PedirController::url()] : (object) [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES); ?>;
     const botaoLink = (tipo, classe, texto) => LINKS[tipo]
-      ? `<a class="${classe}" href="${escHtml(LINKS[tipo])}" target="_blank" rel="noopener noreferrer">${escHtml(texto)}</a>`
+      ? `<a class="${classe}" href="${escHtml(LINKS[tipo])}">${escHtml(texto)}</a>`
       : "";
     const CONTEUDO_PAINEIS = <?php echo wp_json_encode($ps_paineis, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
     const PAINEIS = Object.fromEntries(

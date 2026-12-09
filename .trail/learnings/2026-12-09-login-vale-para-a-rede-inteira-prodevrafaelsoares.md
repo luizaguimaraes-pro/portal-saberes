@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 23, tokens: 454477 }
+cost: { minutes: 49, tokens: 832004 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -25,6 +25,10 @@ touches:
 Uma sessão só para todas as aldeias (multisite em subdiretório, cookie com caminho `/`). Autenticação é da rede; autorização é por povo (membro do site). Quem entra num povo do qual não faz parte vê na hora a tela "fora do povo", com links para os povos dela, em vez de descobrir o bloqueio só no conteúdo.
 O freio de senha fica no filtro `authenticate` do WordPress, com um contador só (espaço "login") para todas as portas: /entrar/, wp-login.php, XML-RPC e REST. Errar por uma porta bloqueia as outras. Quem conta erro e zera ao acertar é o FreioLogin; o LoginController só consulta antes (para a mensagem com Retry-After) e traduz o erro do freio em 429.
 O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel neste povo (ou o aviso "você não faz parte deste povo"), os povos da conta com "você está aqui", atalhos do painel só para quem edita (colaboração, curadoria, administração), "Sair" e "Sair de todos os aparelhos". A pessoa escolheu os quatro blocos.
+- Envio de material: só quem entrou e é membro do povo (ou curador). Pedido de alta resolução: qualquer pessoa. Tudo vira rascunho para a curadoria.
+- O navegador confere extensão, tamanho e os primeiros bytes só para poupar espera; a decisão é do servidor (estrutura completa, varredura de conteúdo, PDF, ClamAV, recodificação de imagem).
+- Na tela de envio, os arquivos são o passo 1: um vídeo de 1 GB sobe enquanto a pessoa preenche o resto. O formulário leva só os códigos (arquivos[]).
+- Links de envio/pedido deixaram de ser Google Forms: apontam para /enviar/ e /pedir-material/ do povo.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -41,3 +45,7 @@ In the code: src/Seguranca/ (FreioLogin, PortasFechadas, SemEnumeracaoUsuarios, 
 A capa apaga o contorno de foco de tudo com !important; o menu precisa do próprio :focus-visible com !important. A capa também põe caixa alta e espaçamento no body; o menu volta ao normal. "Sair de todos os aparelhos" destrói todas as sessões da conta (WP_Session_Tokens::destroy_all) e mostra a tela saiu-todos.
 
 In the code: parts/menu-conta.php, assets/menu-conta.css e menu-conta.js (tema); Portal::sessao/menuConta, Infrastructure/PapelAtual, TenantRepository::daPessoa (marca o povo atual), SairController::urlTodos (plugin). Testes: seção "Menu da conta" em tests/acesso-http.sh.
+- O EICAR embutido num PDF/PNG válido NÃO é detectado pelo ClamAV (a assinatura de teste só vale no início do arquivo). Para testar o antivírus de ponta a ponta, chame ClamAv::examinar com o EICAR puro; pela API ele é barrado antes, pela assinatura binária.
+- Rotas novas de tela exigem `wp rewrite flush` em cada site da rede, senão dão 404.
+
+In the code: wp-plugin/portal-saberes-core/src/Domain/Arquivo/, src/Envio/, src/Http/EnvioArquivosRest.php, wp-theme/portal-saberes/assets/envio.js, parts/conta/enviar.php.

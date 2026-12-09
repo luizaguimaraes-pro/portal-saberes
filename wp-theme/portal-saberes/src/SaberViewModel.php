@@ -146,8 +146,15 @@ final class SaberViewModel
     /** @return array{envio:string,solicitacao:string} */
     public function links(): array
     {
-        $links = (array) ($this->povo()['links'] ?? []);
-        return ['envio' => (string) ($links['envio'] ?? ''), 'solicitacao' => (string) ($links['solicitacao'] ?? '')];
+        // Telas do próprio portal; o pedido já leva o saber aberto (o título só aparece se a pessoa pode vê-lo)
+        if (empty($this->povo()['nome']) || !class_exists(\PortalSaberes\Http\EnviarController::class)) {
+            return ['envio' => '', 'solicitacao' => ''];
+        }
+        $id = is_singular('saber') ? (int) get_queried_object_id() : 0;
+        return [
+            'envio' => \PortalSaberes\Http\EnviarController::url(),
+            'solicitacao' => $id ? \PortalSaberes\Http\PedirController::paraSaber($id) : \PortalSaberes\Http\PedirController::url(),
+        ];
     }
 
     public function rodape(): array

@@ -106,7 +106,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
       <?php endif; ?>
     </nav>
     <?php if ($links['envio']) : ?>
-    <a class="indice-enviar" href="<?php echo esc_url($links['envio']); ?>" target="_blank" rel="noopener noreferrer">Enviar material ao acervo<?php echo $seta; // SVG fixo ?></a>
+    <a class="indice-enviar" href="<?php echo esc_url($links['envio']); ?>">Enviar material ao acervo<?php echo $seta; // SVG fixo ?></a>
     <?php endif; ?>
   </aside>
   <div class="indice-fundo" data-fechar-indice hidden></div>
@@ -187,8 +187,8 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
       <p>Envie fotografias, áudios, vídeos ou documentos. Tudo passa pela curadoria da comunidade antes de ser publicado.</p>
     </div>
     <div class="colab-acoes">
-      <?php if ($links['envio']) : ?><a class="btn btn-primario" href="<?php echo esc_url($links['envio']); ?>" target="_blank" rel="noopener noreferrer">Enviar material ao acervo<?php echo $seta; ?></a><?php endif; ?>
-      <?php if ($links['solicitacao']) : ?><a class="btn btn-contorno-claro" href="<?php echo esc_url($links['solicitacao']); ?>" target="_blank" rel="noopener noreferrer">Pedir arquivo em alta resolução</a><?php endif; ?>
+      <?php if ($links['envio']) : ?><a class="btn btn-primario" href="<?php echo esc_url($links['envio']); ?>">Enviar material ao acervo<?php echo $seta; ?></a><?php endif; ?>
+      <?php if ($links['solicitacao']) : ?><a class="btn btn-contorno-claro" href="<?php echo esc_url($links['solicitacao']); ?>">Pedir arquivo em alta resolução</a><?php endif; ?>
     </div>
   </div>
 </section>
