@@ -53,9 +53,36 @@ body.ps-painel.ps-painel .editor-barra { position: sticky; top: 32px; z-index: 5
 body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta { width: 150px; min-width: 150px; margin-right: 6px; }
 body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-botao { height: 34px; min-height: 34px; line-height: 32px; }
 body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-opcoes { min-width: 190px; }
-body.ps-painel.ps-painel .editor-barra button { min-width: 34px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ps-grafite); font: 600 14px/1 var(--ps-sans); cursor: pointer; }
-body.ps-painel.ps-painel .editor-barra button:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
-body.ps-painel.ps-painel .editor-barra button[aria-pressed="true"] { background: var(--ps-tinta); color: #fff; }
+/* Grupos separados por um fio; botões só com ícone, dica com o atalho */
+body.ps-painel.ps-painel .editor-grupo { display: inline-flex; align-items: center; gap: 2px; padding: 0 8px; }
+body.ps-painel.ps-painel .editor-grupo + .editor-grupo { border-left: 1px solid rgba(24, 22, 19, .14); }
+body.ps-painel.ps-painel .editor-grupo-bloco { padding-left: 0; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd] { position: relative; display: inline-grid; place-items: center; width: 36px; min-width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ps-grafite); cursor: pointer; transition: background-color .12s, color .12s; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 1px; }
+body.ps-painel.ps-painel .editor-barra button[aria-pressed="true"],
+body.ps-painel.ps-painel .editor-barra button.ativo,
+body.ps-painel.ps-painel .editor-barra button[aria-expanded="true"] { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:disabled { color: rgba(24, 22, 19, .28); background: transparent; cursor: default; }
+body.ps-painel.ps-painel .editor-barra button[data-dica]::after { content: attr(data-dica); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 20; translate: -50% -2px;
+  padding: 6px 10px; border-radius: 6px; background: var(--ps-tinta); color: #fff; font: 600 12px/1.2 var(--ps-sans); white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .12s, translate .12s; }
+body.ps-painel.ps-painel .editor-barra button[data-atalho]::after { content: attr(data-dica) "   " attr(data-atalho); white-space: pre; }
+body.ps-painel.ps-painel .editor-barra button[data-dica]:is(:hover, :focus-visible):not(:disabled)::after { opacity: 1; translate: -50% 0; transition-delay: .25s; }
+body.ps-painel.ps-painel .editor-barra button[aria-expanded="true"]::after { display: none; }
+
+/* Painel do link, logo abaixo da barra */
+body.ps-painel.ps-painel .editor-link { flex-basis: 100%; display: grid; gap: 10px; margin: 8px -10px -8px; padding: 14px 16px 16px; background: #fff; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .editor-link[hidden] { display: none; }
+body.ps-painel.ps-painel .editor-link-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+body.ps-painel.ps-painel .editor-link .campo { display: grid; gap: 6px; margin: 0; }
+body.ps-painel.ps-painel .editor-link .campo[hidden] { display: none; }
+body.ps-painel.ps-painel .editor-link label { font-weight: 700; font-size: 13px; }
+body.ps-painel.ps-painel .editor-link .campo-erro:empty { display: none; }
+body.ps-painel.ps-painel .editor-link-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.ps-painel.ps-painel .editor-link-acoes .button-link { margin-left: 4px; color: var(--ps-grafite); }
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel .editor-barra button[data-dica]::after { transition: none; } }
 body.ps-painel.ps-painel .editor-contador { margin-left: auto; font-size: 13px; color: var(--ps-cinza); font-variant-numeric: tabular-nums; }
 body.ps-painel.ps-painel .editor-area { position: relative; min-height: 320px; padding: 28px clamp(20px, 4vw, 48px) 40px; font: 400 18px/1.75 var(--ps-sans); color: var(--ps-grafite); outline: none; }
 body.ps-painel.ps-painel .editor-area:focus-visible { box-shadow: inset 0 0 0 2px rgba(184, 62, 34, .25); border-radius: 0 0 var(--ps-raio) var(--ps-raio); }
