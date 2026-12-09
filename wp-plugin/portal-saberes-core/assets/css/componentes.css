@@ -86,6 +86,24 @@
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado .escolha { opacity: .5; pointer-events: none; }
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado > .campo-linha label:not(.nao-informar) { color: var(--pc-cinza); }
 
+/* ---- Erro em qualquer tipo de campo (o validador põe .com-erro no .campo e aria-invalid no controle) ----
+   Peso alto para valer sobre os campos do editor do painel e do tema. */
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), textarea:not(.ps-editor-titulo), select, .lista-botao, .editor-texto, .soltar),
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) :is(input:not([type="checkbox"]):not([type="radio"]), textarea:not(.ps-editor-titulo), select, .lista-botao)[aria-invalid="true"] {
+  border-color: var(--pc-erro); background-color: var(--pc-erro-fundo); }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro :is(input, textarea, select, .lista-botao):focus { box-shadow: 0 0 0 3px rgba(154, 47, 24, .2); }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro .ps-editor-titulo { border-bottom-color: var(--pc-erro); }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro :is(.escolha, .ps-chip span) { border-color: var(--pc-erro); }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro :is(.editor-barra) { border-bottom-color: rgba(154, 47, 24, .3); }
+:is(html, body.ps-painel.ps-painel) .campo-erro { margin: 0; font: 600 14px/1.4 var(--pc-sans); color: var(--pc-erro); }
+:is(html, body.ps-painel.ps-painel) .campo-erro:empty { display: none; }
+:is(html, body.ps-painel.ps-painel) .campo-erro:not(:empty)::before { content: "!"; display: inline-grid; place-content: center; width: 16px; height: 16px; margin: 0 6px 0 0;
+  border-radius: 50%; background: var(--pc-erro); color: #fff; font: 800 11px/1 var(--pc-sans); vertical-align: 1px; }
+
+/* ---- Placeholder: tom do tema, mais leve que o texto digitado ---- */
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) :is(input, textarea)::placeholder { color: var(--pc-cinza); opacity: .7; font-weight: 400; font-style: normal; }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .editor-area.vazia::before { color: var(--pc-cinza); opacity: .7; font-weight: 400; }
+
 /* ---- Ajuda abaixo do campo: o que informar e um exemplo ---- */
 .campo-ajuda { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; margin: 2px 0 0; padding: 10px 12px;
   border-radius: var(--pc-raio); background: var(--pc-papel-2); font: 500 13px/1.5 var(--pc-sans); color: var(--pc-grafite); }

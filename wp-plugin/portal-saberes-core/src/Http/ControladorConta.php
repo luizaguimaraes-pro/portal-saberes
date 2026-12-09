@@ -92,6 +92,13 @@ abstract class ControladorConta implements Registrable
         $this->estado->tela = $tela;
     }
 
+    /** Erro nos campos: cada campo mostra a sua mensagem; não há aviso geral. */
+    protected function falhaNosCampos(): void
+    {
+        status_header(422);
+        $this->estado->geral = '';
+    }
+
     protected function falha(int $status, string $mensagem): void
     {
         status_header($status);

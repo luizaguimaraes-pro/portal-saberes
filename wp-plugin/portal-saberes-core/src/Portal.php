@@ -28,11 +28,6 @@ final class Portal
         return Apresentacao\NaoInformar::html($nome, Apresentacao\NaoInformar::marcado($valores, $nome));
     }
 
-    /**
-     * Endereço (com versão) de um comportamento de formulário do plugin, usado pelo tema e pelo painel:
-     * formulario (validação com as mesmas regras do servidor), seletor (lista de opções), envio (arquivos em partes).
-     * A aparência fica com quem usa; aqui só o comportamento.
-     */
     public static function componente(string $nome): string
     {
         // 'componentes.css' = aparência dos componentes (lista, "Não informar", alerta), igual no site e no painel

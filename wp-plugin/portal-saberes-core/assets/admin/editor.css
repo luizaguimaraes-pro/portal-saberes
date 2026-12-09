@@ -21,7 +21,6 @@ body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo) { min-height: 72
 body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo):hover, body.ps-painel.ps-painel .campo input[type="text"]:hover, body.ps-painel.ps-painel .campo input[type="url"]:hover { border-color: rgba(24, 22, 19, .4); }
 body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo):focus, body.ps-painel.ps-painel .campo input[type="text"]:focus, body.ps-painel.ps-painel .campo input[type="url"]:focus {
   border-color: var(--ps-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); outline: none; }
-body.ps-painel.ps-painel .campo ::placeholder { color: rgba(24, 22, 19, .38); opacity: 1; }
 body.ps-painel.ps-painel .ps-campos { display: grid; gap: 20px; }
 body.ps-painel.ps-painel .campo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 /* Contador discreto, alinhado à direita; no título só aparece enquanto se escreve */
@@ -29,12 +28,6 @@ body.ps-painel.ps-painel .campo-contador { justify-self: end; margin: 0; font-si
 body.ps-painel.ps-painel .campo-contador.passou { color: #9A2F18; font-weight: 700; }
 body.ps-painel.ps-painel .campo:has(> .ps-editor-titulo) .campo-contador { opacity: 0; transition: opacity .15s; }
 body.ps-painel.ps-painel .campo:has(> .ps-editor-titulo):focus-within .campo-contador { opacity: 1; }
-body.ps-painel.ps-painel .campo-erro { margin: 0; color: #9A2F18; font-size: 14px; font-weight: 600; }
-body.ps-painel.ps-painel .campo-erro:empty { display: none; }
-body.ps-painel.ps-painel .campo-erro:not(:empty)::before { content: "! "; font-weight: 800; }
-body.ps-painel.ps-painel .campo.com-erro textarea:not(.ps-editor-titulo), body.ps-painel.ps-painel .campo.com-erro input, body.ps-painel.ps-painel .campo.com-erro .editor-texto { border-color: #9A2F18; background: #FBEDE7; }
-body.ps-painel.ps-painel .campo.com-erro .ps-editor-titulo { border-bottom-color: #9A2F18; }
-body.ps-painel.ps-painel fieldset.campo.com-erro .ps-chip span { border-color: #9A2F18; }
 body.ps-painel.ps-painel .aviso-erro { padding: 12px 14px; border-left: 3px solid #9A2F18; background: #FBEDE7; color: #9A2F18; font-weight: 600; border-radius: 0 8px 8px 0; }
 
 /* Título: escrito direto no papel */

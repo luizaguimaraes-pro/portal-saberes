@@ -98,41 +98,18 @@
       aplicar();
     });
 
-    // Alerta geral: título e um link para cada campo com problema
-    const rotuloDe = (el) => {
-      const campo = el.closest(".campo");
-      const fonte = (el.id && form.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || campo?.querySelector("legend, .ps-rotulo, label");
-      if (!fonte) return "";
-      const copia = fonte.cloneNode(true);
-      copia.querySelectorAll(".opcional, .nao-informar, .leitor").forEach((x) => x.remove());
-      return copia.textContent.trim();
+    // Primeiro campo com erro na página (ordem do documento): rola até ele, no centro, e põe o foco
+    const irParaErro = () => {
+      const campo = form.querySelector(".campo.com-erro, [aria-invalid=\"true\"]");
+      if (!campo) return false;
+      const alvo = campo.matches("input, select, textarea, [contenteditable]") ? campo
+        : campo.querySelector(".lista-botao, [contenteditable=\"true\"], input:not([type=\"hidden\"]):not(:disabled), select, textarea") || campo;
+      campo.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (alvo.tabIndex < 0 && !alvo.matches("input, select, textarea, [contenteditable], button")) alvo.tabIndex = -1;
+      alvo.focus({ preventScroll: true });
+      return true;
     };
-    const avisar = (itens) => {
-      if (!geral) return;
-      const n = itens.length;
-      geral.replaceChildren();
-      const corpo = document.createElement("div"); corpo.className = "alerta-corpo";
-      const titulo = document.createElement("strong"); titulo.className = "alerta-titulo";
-      titulo.textContent = n === 1 ? "Confira 1 campo antes de continuar." : `Confira ${n} campos antes de continuar.`;
-      const lista = document.createElement("ul"); lista.className = "alerta-lista";
-      itens.forEach(({ alvo, msg }) => {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = "#" + (alvo.id || ""); a.textContent = rotuloDe(alvo) || "Campo";
-        a.addEventListener("click", (e) => { e.preventDefault(); alvo.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); alvo.focus({ preventScroll: true }); });
-        li.append(a, `: ${msg}`);
-        lista.append(li);
-      });
-      corpo.append(titulo, lista);
-      geral.append(corpo);
-      geral.hidden = false;
-    };
-    form.psAvisar = avisar; // outras validações da tela (ex.: editor do acervo) usam o mesmo alerta
-    geral?.addEventListener("click", (e) => { // links do alerta vindo do servidor
-      const a = e.target.closest('a[href^="#"]');
-      const alvo = a && document.getElementById(a.getAttribute("href").slice(1));
-      if (alvo) { e.preventDefault(); alvo.scrollIntoView({ block: "center" }); alvo.focus({ preventScroll: true }); }
-    });
+    form.psIrParaErro = irParaErro; // outras validações da tela (ex.: editor do acervo) usam o mesmo caminho
     // Campos que dependem de outro (confirmação) são revalidados quando o outro muda
     const dependentes = (nome) => nomes.filter((n) => regras[n].igual === nome && tocado[n]);
 
@@ -212,9 +189,9 @@
       const erros = nomes.filter((nome) => { tocado[nome] = true; return checar(nome); });
       if (erros.length) {
         e.preventDefault();
-        avisar(erros.map((nome) => ({ alvo: elementoDe(form.elements[nome]), msg: document.getElementById("erro-" + nome)?.textContent || "" })));
+        if (geral) geral.hidden = true;
         form.classList.remove("tremer"); void form.offsetWidth; form.classList.add("tremer");
-        elementoDe(form.elements[erros[0]]).focus();
+        irParaErro();
         return;
       }
       // Etapa própria da tela (ex.: arquivos ainda enviando) pode segurar o envio
@@ -230,6 +207,7 @@
     addEventListener("pageshow", () => { enviando = false; form.querySelectorAll('[aria-busy="true"]').forEach((b) => { b.removeAttribute("aria-busy"); b.textContent = b.dataset.rotuloOriginal || b.textContent; }); });
 
     // Erro vindo do servidor: foco no campo com problema ou no aviso (leitor de tela anuncia)
-    if (geral && !geral.hidden) (form.querySelector('[aria-invalid="true"]') || geral).focus();
+    // Voltou do servidor com erro: vai ao primeiro campo marcado; sem campo marcado, ao aviso geral
+    if (!irParaErro() && geral && !geral.hidden) geral.focus();
   });
 })();

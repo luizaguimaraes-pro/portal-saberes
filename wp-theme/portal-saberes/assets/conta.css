@@ -46,7 +46,6 @@
 .campo.valido input { border-color: var(--ok); }
 .campo-erro { color: var(--erro); font-size: 14px; font-weight: 600; }
 .campo-erro:empty { display: none; }
-.campo-erro:not(:empty)::before { content: "! "; font-weight: 800; }
 .campo-aviso { color: #7A5A12; font-size: 14px; font-weight: 600; }
 .link-discreto { font-size: 14px; font-weight: 600; color: var(--grafite); text-underline-offset: 4px; }
 .link-discreto:hover { color: var(--urucum); }

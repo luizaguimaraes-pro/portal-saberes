@@ -50,7 +50,7 @@ final class NovaSenhaController extends ControladorConta
         $nova = NovaSenha::de($post, $usuario->user_login);
         if ($erros = $nova->validar()) {
             $this->estado->erros = $erros;
-            $this->falha(422, count($erros) > 1 ? 'Confira os campos marcados.' : 'Confira o campo marcado.');
+            $this->falhaNosCampos();
             return;
         }
         reset_password($usuario, $nova->senha); // também invalida a chave usada

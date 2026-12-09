@@ -301,29 +301,14 @@ final class EditorConteudo implements Registrable
     // ---- partes ----
 
     /**
-     * Alerta de erros: o mesmo elemento que o validador do navegador preenche (#erro-geral).
-     * Cada problema vira um link para o campo.
+     * Aviso geral (#erro-geral): só para o que não é de um campo, como falha ao salvar.
+     * Erro de campo aparece no próprio campo, e a página rola até o primeiro (assets/js/formulario.js).
      */
     private function alertaErros(array $erros): void
     {
-        $rotulos = ['titulo' => ['Título', 'titulo'], 'resumo' => ['Resumo', 'resumo'], 'conteudo' => ['Texto', 'texto-editor'], 'termos' => ['Áreas', 'areas'],
-            'arquivos' => ['Arquivos', 'seletor-arquivos'], 'ps_youtube_url' => ['YouTube', 'ps_youtube_url'], 'ps_pdf_url' => ['PDF', 'ps_pdf_url'], 'ps_tipo_midia' => ['Formato', 'ps_tipo_midia']];
-        $itens = array_diff_key($erros, ['geral' => 1]);
-        printf('<div class="aviso-erro ps-alerta" id="erro-geral" role="alert" tabindex="-1"%s>', $erros ? '' : ' hidden');
-        if ($erros) {
-            $n = count($itens);
-            printf('<div class="alerta-corpo"><strong class="alerta-titulo">%s</strong>', esc_html($erros['geral'] ?? ($n === 1 ? 'Confira 1 campo para salvar.' : "Confira {$n} campos para salvar.")));
-            if ($itens) {
-                echo '<ul class="alerta-lista">';
-                foreach ($itens as $campo => $msg) {
-                    [$rot, $id] = $rotulos[$campo] ?? [ucfirst((string) $campo), (string) $campo];
-                    printf('<li><a href="#%s">%s</a>: %s</li>', esc_attr($id), esc_html($rot), esc_html((string) $msg));
-                }
-                echo '</ul>';
-            }
-            echo '</div>';
-        }
-        echo '</div>';
+        $geral = (string) ($erros['geral'] ?? '');
+        printf('<div class="aviso-erro ps-alerta" id="erro-geral" role="alert" tabindex="-1"%s>%s</div>', $geral === '' ? ' hidden' : '',
+            $geral === '' ? '' : '<div class="alerta-corpo"><strong class="alerta-titulo">' . esc_html($geral) . '</strong></div>');
     }
 
     private function campoErro(string $nome, array $erros, callable $conteudo): void
@@ -380,7 +365,8 @@ final class EditorConteudo implements Registrable
             return;
         }
         $x = EnvioArquivosRest::configNavegador(EdicaoConteudo::MAX_ARQUIVOS);
-        $config = ['api' => $x['api'], 'nonce' => $x['apiNonce'], 'parte' => $x['parte'], 'max' => $x['maxArquivos'], 'extensoes' => $x['extensoes'], 'limites' => $x['limites']];
+        // minimo 0: no editor, anexar é opcional (os arquivos que já estão no conteúdo continuam)
+        $config = ['minimo' => 0, 'api' => $x['api'], 'nonce' => $x['apiNonce'], 'parte' => $x['parte'], 'max' => $x['maxArquivos'], 'extensoes' => $x['extensoes'], 'limites' => $x['limites']];
         $aceita = implode(',', array_map(static fn(string $e): string => '.' . $e, array_keys($x['extensoes'])));
         printf('<div class="campo campo-arquivos%s" data-envio="%s">', isset($erros['arquivos']) ? ' com-erro' : '', esc_attr(wp_json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
         echo '<label class="soltar" for="seletor-arquivos"><span class="soltar-texto"><strong>Escolher arquivos</strong> ou arraste para cá</span><span class="soltar-limites">';

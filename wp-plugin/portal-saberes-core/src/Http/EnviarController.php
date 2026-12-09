@@ -77,7 +77,7 @@ final class EnviarController extends ControladorConta
         }
         if ($erros = $envio->validar()) {
             $this->estado->erros = $erros;
-            $this->falha(422, count($erros) > 1 ? 'Confira os campos marcados.' : 'Confira o campo marcado.');
+            $this->falhaNosCampos();
             return;
         }
         $res = $this->publicacao->publicar($envio, get_current_user_id());

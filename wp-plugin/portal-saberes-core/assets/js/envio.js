@@ -191,7 +191,7 @@
   form.addEventListener("conta:antes-de-enviar", (e) => {
     let msg = "";
     if (pendentes()) msg = "Espere os arquivos terminarem de subir.";
-    else if (!prontas()) msg = "Anexe pelo menos um arquivo.";
+    else if (!prontas() && cfg.minimo !== 0) msg = "Anexe pelo menos um arquivo."; // minimo 0: anexar é opcional (editor do acervo)
     if (!msg) return;
     e.preventDefault();
     mostrarErro(msg);

@@ -87,7 +87,7 @@ final class PedirController extends ControladorConta
         }
         if ($erros = $pedido->validar()) {
             $this->estado->erros = $erros;
-            $this->falha(422, count($erros) > 1 ? 'Confira os campos marcados.' : 'Confira o campo marcado.');
+            $this->falhaNosCampos();
             return;
         }
         $id = $this->pedidos->inserir($pedido, get_current_blog_id(), $saber ? (int) $saber->ID : null, $ip);

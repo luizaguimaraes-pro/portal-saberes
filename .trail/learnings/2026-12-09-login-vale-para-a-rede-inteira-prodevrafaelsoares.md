@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 130, tokens: 1763821 }
+cost: { minutes: 135, tokens: 1806732 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -54,6 +54,9 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - A prévia de rascunho ou pendente é a mesma página com ?previa=<UUID>. A chave é aleatória e guardada no saber, só vale para quem pode editar, e o endereço não expõe o id. A usuária pediu endereços sem número interno nem prefixo técnico.
 - Rascunho pede só título. Os opcionais vazios não cobram "Não informar" no rascunho, mas o que foi escrito continua conferido.
 - Checkbox e rádio têm um desenho único nos componentes do plugin, com a cor de destaque do tema. O painel não tem mais regra própria.
+- Não há mais o cartão "Confira X campos": a usuária pediu só a marcação no campo e a rolagem até o primeiro erro. O aviso geral (#erro-geral) fica só para o que não é de um campo, como falha ao salvar ou sessão expirada. Os controladores usam falhaNosCampos() em vez de "Confira os campos marcados".
+- A marcação de erro é uma só, nos componentes do plugin, para qualquer tipo de campo (texto, select próprio, editor de texto, área de arquivos, escolhas, chips).
+- No editor do acervo, anexar arquivo é opcional (minimo 0 na configuração do envio). Os arquivos já anexados continuam valendo.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -106,3 +109,7 @@ In the code: Domain/Formulario/Regra.php (naoInformar, recusado, comNaoInformar)
 - Teste HTTP que salva pelo editor manda todos os campos. Mandar o texto vazio apaga o conteúdo (aconteceu com o 124 e foi restaurado à mão).
 
 In the code: Http/EnderecoDoSaber.php, Infrastructure/SaberRepository.php (ancora, previa), parts/saber/publicados.php, assets/css/componentes.css (checkbox/rádio, ajuda), Apresentacao/Ajuda.php, tests/acesso-http.sh (pg, pid).
+- O Chrome sem janela não anima a rolagem suave. Para testar a rolagem, use --force-prefers-reduced-motion.
+- tests/antivirus-http.sh conta na cota diária da conta de teste (MAX_DIA). Rodado muitas vezes no mesmo dia, falha com "não iniciou" (429). A saída é recuar o campo criado dos envios dessa conta, não mexer no código.
+
+In the code: assets/js/formulario.js (irParaErro, psIrParaErro), Http/ControladorConta.php (falhaNosCampos), assets/css/componentes.css (erro e placeholder), assets/js/envio.js (cfg.minimo).

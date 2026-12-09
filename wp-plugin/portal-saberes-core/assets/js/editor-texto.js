@@ -107,8 +107,7 @@
       if (areas && areas.querySelector("input") && !areas.querySelector("input:checked")) { marcar(areas, "Escolha pelo menos uma área."); problemas.push(areas.querySelector("input")); }
       if (!problemas.length) return;
       e.preventDefault();
-      form.psAvisar?.(problemas.map((alvo) => ({ alvo, msg: alvo.closest(".campo")?.querySelector(".campo-erro")?.textContent || "" })));
-      problemas[0].focus();
+      form.psIrParaErro ? form.psIrParaErro() : problemas[0].focus();
     });
   }
 
