@@ -1,9 +1,16 @@
 /* Editor do acervo: escrever no papel. Título grande em serifa direto no fundo, o texto numa folha
    branca com a barra fixa, e à direita os cartões de situação, áreas e quadros. Depende de painel.css. */
 body.ps-painel.ps-painel .ps-editor { max-width: none; }
-body.ps-painel.ps-painel .ps-editor-volta { margin: 0 0 8px; font-size: 14px; }
-body.ps-painel.ps-painel .ps-editor-volta a { color: var(--ps-cinza); text-decoration: none; font-weight: 600; }
-body.ps-painel.ps-painel .ps-editor-volta a:hover { color: var(--ps-urucum); }
+/* Trilha: Painel › Saberes › página atual */
+body.ps-painel.ps-painel .ps-trilha { margin: 4px 0 18px; }
+body.ps-painel.ps-painel .ps-trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font: 600 13px/1.3 var(--ps-sans); }
+body.ps-painel.ps-painel .ps-trilha li { display: inline-flex; align-items: center; gap: 4px; margin: 0; min-width: 0; }
+body.ps-painel.ps-painel .ps-trilha li + li::before { content: ""; width: 6px; height: 6px; margin: 0 6px 0 2px; border: solid rgba(24, 22, 19, .35); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+body.ps-painel.ps-painel .ps-trilha a { display: inline-block; padding: 4px 8px; margin: 0 -2px; border-radius: 999px; color: var(--ps-cinza); text-decoration: none; transition: background-color .15s, color .15s; }
+body.ps-painel.ps-painel .ps-trilha a:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-trilha a:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 1px; box-shadow: none; }
+body.ps-painel.ps-painel .ps-trilha [aria-current="page"] { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid rgba(24, 22, 19, .12); color: var(--ps-tinta);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42ch; }
 body.ps-painel.ps-painel .ps-editor-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
 body.ps-painel.ps-painel .ps-editor-principal { display: grid; gap: 28px; min-width: 0; }
 /* Coluna lateral acompanha a rolagem (abaixo da barra do topo do WP, 32px). Mais alta que a tela: rola por dentro. */

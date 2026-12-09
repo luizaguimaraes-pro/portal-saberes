@@ -148,7 +148,8 @@ final class EditorConteudo implements Registrable
         $quadros = $this->quadros($post->post_type);
 
         echo '<div class="wrap ps-editor">';
-        printf('<p class="ps-editor-volta"><a href="%s">← %s</a></p>', esc_url(admin_url('edit.php?post_type=' . $post->post_type)), esc_html($tipo->labels->all_items ?? $tipo->label));
+        $novoItem = $post->post_status === 'auto-draft';
+        $this->trilha($post, [$novoItem ? (string) ($tipo->labels->add_new_item ?? 'Novo') : (trim($post->post_title) !== '' ? $post->post_title : '(sem título)')]);
 
         printf('<form method="post" action="%s" class="ps-editor-form form-conta" data-form-conta data-regras="%s" novalidate>',
             esc_url(admin_url('admin-post.php')), esc_attr(wp_json_encode((object) ($this->temMidia($quadros)
@@ -226,13 +227,35 @@ final class EditorConteudo implements Registrable
         echo '</aside></div></form></div>';
     }
 
+    /**
+     * Trilha de navegação: Painel › <tipo> › ... O último item é a página atual (sem link).
+     * @param list<string|array{0:string,1:string}> $itens texto, ou [texto, endereço]
+     */
+    private function trilha(\WP_Post $post, array $itens): void
+    {
+        $tipo = get_post_type_object($post->post_type);
+        $todos = [['Painel', admin_url()], [(string) ($tipo->labels->name ?? $tipo->label), admin_url('edit.php?post_type=' . $post->post_type)], ...$itens];
+        echo '<nav class="ps-trilha" aria-label="Você está em"><ol>';
+        $ultimo = count($todos) - 1;
+        foreach ($todos as $i => $item) {
+            [$texto, $url] = is_array($item) ? $item : [$item, ''];
+            $texto = wp_html_excerpt($texto, 60, '…');
+            echo $i === $ultimo || $url === ''
+                ? '<li><span aria-current="page">' . esc_html($texto) . '</span></li>'
+                : '<li><a href="' . esc_url($url) . '">' . esc_html($texto) . '</a></li>';
+        }
+        echo '</ol></nav>';
+    }
+
     private function telaExcluir(\WP_Post $post): void
     {
         if (!current_user_can('delete_post', $post->ID)) {
             wp_die('Você não pode mandar este conteúdo para a lixeira.', 403);
         }
         $anexos = count(get_attached_media('', $post->ID));
-        echo '<div class="wrap ps-editor ps-excluir"><section class="ps-cartao ps-excluir-cartao">';
+        echo '<div class="wrap ps-editor ps-excluir">';
+        $this->trilha($post, [[trim($post->post_title) !== '' ? $post->post_title : '(sem título)', self::url(['id' => $post->ID])], 'Mandar para a lixeira']);
+        echo '<section class="ps-cartao ps-excluir-cartao">';
         echo '<span class="ps-excluir-icone" aria-hidden="true">!</span>';
         printf('<h1>Mandar “%s” para a lixeira?</h1>', esc_html($post->post_title ?: '(sem título)'));
         echo '<ul class="ps-excluir-lista">';
