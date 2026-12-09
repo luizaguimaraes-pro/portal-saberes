@@ -94,7 +94,7 @@ final class EditorConteudo implements Registrable
         $base = plugin_dir_url(dirname(__DIR__)) . 'assets/admin/';
         wp_enqueue_style('ps-editor', $base . 'editor.css', ['ps-painel'], (string) filemtime(dirname(__DIR__, 2) . '/assets/admin/editor.css'));
         foreach (['formulario', 'seletor', 'envio', 'editor-texto'] as $c) {
-            wp_enqueue_script("ps-$c", Portal::componente($c), [], null, true);
+            wp_enqueue_script("ps-$c", Portal::componente($c), $c === 'editor-texto' ? ['ps-seletor'] : [], null, true);
         }
     }
 

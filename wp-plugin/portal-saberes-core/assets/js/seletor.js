@@ -153,9 +153,13 @@
     };
     new MutationObserver(espelhar).observe(select, { attributes: true, attributeFilter: ["aria-invalid", "disabled"] });
     select.form?.addEventListener("reset", () => setTimeout(pintar));
+    // Valor trocado por código (sem "change"): quem trocou avisa com "lista:pintar"
+    select.addEventListener("lista:pintar", pintar);
     espelhar();
     pintar();
   }
 
   document.querySelectorAll(".lista-caixa > select, select[data-lista]:not([multiple])").forEach(montar);
+  // Listas criadas depois (ex.: barra do editor de texto) chamam este mesmo componente
+  window.psLista = (select) => { if (!select.closest(".lista-caixa") || !select.parentElement.querySelector(".lista-botao")) montar(select); };
 })();

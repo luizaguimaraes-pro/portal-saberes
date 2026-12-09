@@ -50,7 +50,9 @@ body.ps-painel.ps-painel .ps-editor-titulo:focus { box-shadow: none; border-bott
 body.ps-painel.ps-painel .editor-texto { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); }
 body.ps-painel.ps-painel .editor-barra { position: sticky; top: 32px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px;
   background: var(--ps-papel); border-bottom: var(--ps-fio); border-radius: var(--ps-raio) var(--ps-raio) 0 0; }
-body.ps-painel.ps-painel .editor-barra select { min-height: 34px; margin-right: 6px; font-weight: 600; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta { width: 150px; min-width: 150px; margin-right: 6px; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-botao { height: 34px; min-height: 34px; line-height: 32px; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-opcoes { min-width: 190px; }
 body.ps-painel.ps-painel .editor-barra button { min-width: 34px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ps-grafite); font: 600 14px/1 var(--ps-sans); cursor: pointer; }
 body.ps-painel.ps-painel .editor-barra button:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
 body.ps-painel.ps-painel .editor-barra button[aria-pressed="true"] { background: var(--ps-tinta); color: #fff; }

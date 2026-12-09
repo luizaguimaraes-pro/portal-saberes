@@ -34,6 +34,8 @@
     Object.entries(BLOCOS).forEach(([v, r]) => seletor.append(new Option(r, v)));
     seletor.addEventListener("change", () => exec("formatBlock", `<${seletor.value}>`));
     barra.prepend(seletor);
+    seletor.dataset.lista = "compacta"; // lista própria do portal (assets/js/seletor.js), igual às outras
+    window.psLista?.(seletor);
     const botoes = [...barra.querySelectorAll("[data-cmd]")];
     barra.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); }); // mantém a seleção
     barra.addEventListener("click", (e) => {
@@ -62,7 +64,8 @@
         if (["bold", "italic", "insertUnorderedList", "insertOrderedList"].includes(b.dataset.cmd)) b.setAttribute("aria-pressed", String(document.queryCommandState(b.dataset.cmd)));
       });
       const bloco = String(document.queryCommandValue("formatBlock")).toLowerCase().replace(/[<>]/g, "");
-      seletor.value = BLOCOS[bloco] ? bloco : "p";
+      const valor = BLOCOS[bloco] ? bloco : "p";
+      if (seletor.value !== valor) { seletor.value = valor; seletor.dispatchEvent(new Event("lista:pintar")); }
     }
     document.addEventListener("selectionchange", estado);
 
