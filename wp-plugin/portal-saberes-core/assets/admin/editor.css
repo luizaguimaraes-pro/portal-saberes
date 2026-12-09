@@ -6,7 +6,10 @@ body.ps-painel.ps-painel .ps-editor-volta a { color: var(--ps-cinza); text-decor
 body.ps-painel.ps-painel .ps-editor-volta a:hover { color: var(--ps-urucum); }
 body.ps-painel.ps-painel .ps-editor-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
 body.ps-painel.ps-painel .ps-editor-principal { display: grid; gap: 28px; min-width: 0; }
-body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; }
+/* Coluna lateral acompanha a rolagem (abaixo da barra do topo do WP, 32px). Mais alta que a tela: rola por dentro. */
+body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; align-content: start; position: sticky; top: 48px;
+  max-height: calc(100vh - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(24, 22, 19, .25) transparent;
+  margin: -4px; padding: 4px; } /* folga para o anel de foco não ser cortado pela rolagem */
 
 /* Campos (mesma linguagem das telas de conta do site) */
 body.ps-painel.ps-painel .campo { display: grid; gap: 6px; }
@@ -131,5 +134,6 @@ body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo:hover { background: #7A2412
 
 @media (max-width: 1100px) {
   body.ps-painel.ps-painel .ps-editor-grade { grid-template-columns: 1fr; }
+  body.ps-painel.ps-painel .ps-editor-lado { position: static; max-height: none; overflow: visible; }
   body.ps-painel.ps-painel .ps-editor-lado { position: static; }
 }
