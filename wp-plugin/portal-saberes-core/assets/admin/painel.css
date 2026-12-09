@@ -132,3 +132,15 @@ body.ps-painel.ps-painel .tablenav select:not(.lista-nativa) {
   border: 1px solid rgba(24, 22, 19, .35); border-radius: 999px; background-color: #fff; background-position: right 14px center;
   font: 600 14px/36px var(--ps-sans); color: var(--ps-tinta); vertical-align: middle; }
 body.ps-painel.ps-painel .tablenav .lista-caixa.compacta { width: 190px; min-width: 190px; height: 38px; }
+
+/* Paginação das listas (servidor): botões em pílula, página atual em destaque */
+body.ps-painel.ps-painel .tablenav-pages { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 6px; }
+body.ps-painel.ps-painel .tablenav-pages .button,
+body.ps-painel.ps-painel .tablenav-pages .tablenav-pages-navspan { display: inline-grid; place-items: center; min-width: 36px; height: 36px; min-height: 36px; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid rgba(24, 22, 19, .25); border-radius: 999px; background: #fff; color: var(--ps-tinta); font: 600 14px/1 var(--ps-sans); text-decoration: none; }
+body.ps-painel.ps-painel .tablenav-pages .button:hover { border-color: var(--ps-tinta); background: var(--ps-papel-2); }
+body.ps-painel.ps-painel .tablenav-pages .tablenav-pages-navspan { opacity: .4; }
+body.ps-painel.ps-painel .tablenav-pages .paging-input { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .tablenav-pages .current-page { width: 52px; height: 36px; min-height: 36px; padding: 0 6px; text-align: center; border-radius: 999px; }
+body.ps-painel.ps-painel .tablenav-pages.one-page .pagination-links { display: none; }

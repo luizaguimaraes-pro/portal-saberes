@@ -1,7 +1,7 @@
 <?php
 /**
  * Saberes publicados pela comunidade no painel (CPT "saber").
- * $args: itens (Portal::saberesPorArea), seta (SVG).
+ * $args: itens, paginacao e links (Portal::paginaDeSaberes), seta (SVG).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -10,6 +10,8 @@ use PortalSaberesTema\SaberViewModel;
 
 $itens = (array) ($args['itens'] ?? []);
 $seta = (string) ($args['seta'] ?? '');
+$paginacao = $args['paginacao'] ?? null;
+$links = (array) ($args['links'] ?? []);
 ?>
 <section class="bloco" aria-labelledby="titulo-publicados">
   <div class="bloco-cab"><span class="rotulo">Novos no acervo</span><h2 id="titulo-publicados">Publicados pela comunidade</h2></div>
@@ -29,4 +31,16 @@ $seta = (string) ($args['seta'] ?? '');
     </article>
     <?php endforeach; ?>
   </div>
+  <?php if ($paginacao && $paginacao->temVarias()) : ?>
+  <nav class="paginacao" aria-label="Páginas dos saberes publicados">
+    <?php if (!empty($links['anterior'])) : ?><a class="pag-seta" href="<?php echo esc_url($links['anterior'] . '#titulo-publicados'); ?>" rel="prev">Anterior</a><?php else : ?><span class="pag-seta" aria-hidden="true">Anterior</span><?php endif; ?>
+    <ol>
+      <?php foreach ((array) ($links['numeros'] ?? []) as $n) : ?>
+      <li><?php if ($n['numero'] === null) : ?><span class="pag-salto" aria-hidden="true">…</span><?php elseif ($n['atual']) : ?><span class="pag-numero" aria-current="page"><span class="sr">Página </span><?php echo (int) $n['numero']; ?></span><?php else : ?><a class="pag-numero" href="<?php echo esc_url($n['url'] . '#titulo-publicados'); ?>"><span class="sr">Página </span><?php echo (int) $n['numero']; ?></a><?php endif; ?></li>
+      <?php endforeach; ?>
+    </ol>
+    <?php if (!empty($links['proxima'])) : ?><a class="pag-seta" href="<?php echo esc_url($links['proxima'] . '#titulo-publicados'); ?>" rel="next">Próxima</a><?php else : ?><span class="pag-seta" aria-hidden="true">Próxima</span><?php endif; ?>
+    <p class="pag-resumo"><?php echo esc_html(sprintf('Página %d de %d, %d saberes no total', $paginacao->pagina, $paginacao->paginas(), $paginacao->total)); ?></p>
+  </nav>
+  <?php endif; ?>
 </section>

@@ -76,6 +76,27 @@ final class Portal
         return (new SaberRepository())->publicadosPorArea($area, $limite, Http\EnderecoDoSaber::previaPedida($area));
     }
 
+    /** Saberes por página na página da área (/saberes/<área>/pagina/<n>/). */
+    public const POR_PAGINA = 9;
+
+    /**
+     * A página pedida dos saberes da área, com a paginação e o link de cada página (já com ?sub= quando houver).
+     * @return array{itens:list<array>,paginacao:Domain\Paginacao,links:array{anterior:string,proxima:string,numeros:list<array{numero:?int,url:string,atual:bool}>}}
+     */
+    public static function paginaDeSaberes(string $area): array
+    {
+        $pedido = new Domain\Paginacao(Domain\Paginacao::lerPagina(get_query_var(Http\Router::PAGINA)) ?: 1, self::POR_PAGINA, 0);
+        $r = (new SaberRepository())->paginaDaArea($area, $pedido, Http\EnderecoDoSaber::previaPedida($area));
+        $p = $r['paginacao'];
+        $url = static fn(int $n): string => Http\Router::urlDaPagina((string) get_query_var(Http\Router::QUERY_VAR), $n);
+        $r['links'] = [
+            'anterior' => $p->pagina > 1 ? $url($p->pagina - 1) : '',
+            'proxima' => $p->pagina < $p->paginas() ? $url($p->pagina + 1) : '',
+            'numeros' => array_map(static fn(?int $n): array => ['numero' => $n, 'url' => $n ? $url($n) : '', 'atual' => $n === $p->pagina], $p->numeros()),
+        ];
+        return $r;
+    }
+
     /** Página do acervo-base do povo atual (área, quem-somos, notícias) ou null. */
     public static function acervo(string $slug): ?array
     {

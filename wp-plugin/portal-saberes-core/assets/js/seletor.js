@@ -1,9 +1,12 @@
 /* Lista de opções própria (padrão ARIA "select-only combobox") por cima do <select> nativo.
    O <select> continua no formulário e é a fonte da verdade: o valor enviado, a validação do
-   conta.js (eventos change/input) e o erro do servidor (aria-invalid) passam por ele. Sem JS, fica o nativo. */
+   conta.js (eventos change/input) e o erro do servidor (aria-invalid) passam por ele. Sem JS, fica o nativo.
+   Com mais de BUSCA_A_PARTIR opções, a lista ganha um campo de busca (sem diferenciar acentos). */
 (() => {
   "use strict";
   let seq = 0;
+  const BUSCA_A_PARTIR = 6;
+  const normalizar = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
 
   function montar(select) {
     // Lista solta (ex.: filtros do painel, marcada com data-lista): ganha a caixa aqui; "compacta" = tamanho de barra
@@ -51,6 +54,31 @@
       return li;
     });
 
+    // Busca: o campo assume o papel de combobox enquanto a lista está aberta
+    const buscavel = itens.length >= BUSCA_A_PARTIR;
+    let campo = null;
+    let nada = null;
+    if (buscavel) {
+      const topo = document.createElement("li");
+      topo.className = "lista-busca";
+      topo.setAttribute("role", "presentation");
+      campo = document.createElement("input");
+      Object.assign(campo, { type: "search", placeholder: "Buscar", autocomplete: "off", spellcheck: false });
+      campo.setAttribute("role", "combobox");
+      campo.setAttribute("aria-autocomplete", "list");
+      campo.setAttribute("aria-expanded", "true");
+      campo.setAttribute("aria-controls", painel.id);
+      campo.setAttribute("aria-label", `Buscar em ${rotulo?.textContent.trim() || "opções"}`);
+      topo.append(campo);
+      nada = document.createElement("li");
+      nada.className = "lista-nada";
+      nada.setAttribute("role", "presentation");
+      nada.textContent = "Nenhuma opção encontrada.";
+      nada.hidden = true;
+      painel.prepend(topo);
+      painel.append(nada);
+    }
+
     select.classList.add("lista-nativa");
     select.tabIndex = -1;
     select.setAttribute("aria-hidden", "true");
@@ -67,11 +95,30 @@
       botao.classList.toggle("vazio", i < 0);
       itens.forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
     };
+    const foco = () => (campo && !painel.hidden ? campo : botao);
+    const visiveis = () => itens.filter((li) => !li.hidden);
     const marcar = (i) => {
-      ativo = Math.max(0, Math.min(itens.length - 1, i));
+      ativo = itens[i] && !itens[i].hidden ? i : -1;
       itens.forEach((li, j) => li.classList.toggle("ativa", j === ativo));
-      botao.setAttribute("aria-activedescendant", itens[ativo].id);
+      if (ativo < 0) { foco().removeAttribute("aria-activedescendant"); return; }
+      foco().setAttribute("aria-activedescendant", itens[ativo].id);
       itens[ativo].scrollIntoView({ block: "nearest" });
+    };
+    // Andar só pelas opções que a busca deixou à vista
+    const mover = (passo) => {
+      const v = visiveis();
+      if (!v.length) return;
+      const p = v.indexOf(itens[ativo]);
+      marcar(itens.indexOf(v[p < 0 ? 0 : Math.max(0, Math.min(v.length - 1, p + passo))]));
+    };
+    const extremo = (fim) => { const v = visiveis(); if (v.length) marcar(itens.indexOf(v[fim ? v.length - 1 : 0])); };
+    const filtrar = () => {
+      const q = normalizar(campo.value.trim());
+      itens.forEach((li) => { li.hidden = q !== "" && !normalizar(li.textContent).includes(q); });
+      const v = visiveis();
+      nada.hidden = v.length > 0;
+      const atual = itens.findIndex((li) => li.dataset.valor === select.value && !li.hidden);
+      marcar(atual >= 0 && q === "" ? atual : v.length ? itens.indexOf(v[0]) : -1);
     };
     const aberto = () => !painel.hidden;
     const abrir = (i) => {
@@ -81,15 +128,21 @@
       // Abre para cima quando não cabe embaixo
       const sobra = window.innerHeight - botao.getBoundingClientRect().bottom;
       caixa.classList.toggle("para-cima", sobra < Math.min(painel.scrollHeight, 340) + 16);
+      if (campo) { campo.value = ""; itens.forEach((li) => { li.hidden = false; }); nada.hidden = true; botao.removeAttribute("aria-activedescendant"); }
       const atual = opcoes.findIndex((o) => o.value === select.value);
       marcar(i ?? (atual >= 0 ? atual : 0));
+      campo?.focus();
     };
     const fechar = () => {
+      const devolver = campo && document.activeElement === campo;
+      campo?.removeAttribute("aria-activedescendant");
       painel.hidden = true;
+      if (devolver) botao.focus();
       botao.setAttribute("aria-expanded", "false");
       botao.removeAttribute("aria-activedescendant");
     };
     const escolher = (i) => {
+      if (!opcoes[i]) return;
       const valor = opcoes[i].value;
       if (select.value !== valor) {
         select.value = valor;
@@ -121,16 +174,36 @@
         else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) procurar(k);
         return;
       }
-      if (k === "ArrowDown") { e.preventDefault(); marcar(ativo + 1); }
-      else if (k === "ArrowUp") { e.preventDefault(); marcar(ativo - 1); }
-      else if (k === "Home" || k === "PageUp") { e.preventDefault(); marcar(0); }
-      else if (k === "End" || k === "PageDown") { e.preventDefault(); marcar(itens.length - 1); }
+      if (k === "ArrowDown") { e.preventDefault(); mover(1); }
+      else if (k === "ArrowUp") { e.preventDefault(); mover(-1); }
+      else if (k === "Home" || k === "PageUp") { e.preventDefault(); extremo(false); }
+      else if (k === "End" || k === "PageDown") { e.preventDefault(); extremo(true); }
       else if (k === "Enter" || k === " ") { e.preventDefault(); escolher(ativo); }
       else if (k === "Escape") { e.preventDefault(); fechar(); }
       else if (k === "Tab") { escolher(ativo); }
       else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) procurar(k);
     });
-    painel.addEventListener("mousedown", (e) => e.preventDefault()); // não tira o foco do botão
+    if (campo) {
+      // Letra digitada no botão fechado abre a lista já buscando
+      botao.addEventListener("keydown", (e) => {
+        if (aberto() || e.key.length !== 1 || e.key === " " || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        abrir(); campo.value = e.key; filtrar();
+      }, true);
+      campo.addEventListener("input", filtrar);
+      campo.addEventListener("keydown", (e) => {
+        const k = e.key;
+        if (k === "ArrowDown") { e.preventDefault(); mover(1); }
+        else if (k === "ArrowUp") { e.preventDefault(); mover(-1); }
+        else if (k === "PageUp") { e.preventDefault(); extremo(false); }
+        else if (k === "PageDown") { e.preventDefault(); extremo(true); }
+        else if (k === "Enter") { e.preventDefault(); if (ativo >= 0) escolher(ativo); }
+        else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }
+        else if (k === "Tab") { fechar(); }
+      });
+      campo.addEventListener("blur", () => setTimeout(() => { if (!caixa.contains(document.activeElement)) fechar(); }));
+    }
+    painel.addEventListener("mousedown", (e) => { if (e.target !== campo) e.preventDefault(); }); // não tira o foco do botão/busca
     painel.addEventListener("click", (e) => {
       const li = e.target.closest("[role=option]");
       if (li) escolher(itens.indexOf(li));

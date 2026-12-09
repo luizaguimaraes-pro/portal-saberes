@@ -140,3 +140,16 @@ In the code: src/Admin/AreasDoAcervo.php, src/Domain/Conteudo/EdicaoArea.php, as
 - Um código de envio só vale uma vez: depois de anexado, sai da quarentena.
 
 In the code: src/Admin/AreasDoAcervo.php (camposCartao, gravar), assets/js/envio.js (cfg.max === 1 troca o arquivo; cfg.campo), assets/admin/areas.js
+
+## Paginação da página da área e link do saber (2026-12-09)
+
+### Decided
+- A página da área pagina no servidor em `/saberes/<area>/pagina/<n>/`, com 9 saberes por página (Portal::POR_PAGINA). `/pagina/1/` redireciona com 301 para o endereço da área. Página que não existe, ou escrita como `02` ou `abc`, responde 404.
+- O link de um saber (EnderecoDoSaber::url) aponta para a página em que o cartão aparece. A posição sai de SaberRepository::posicaoNaArea, que usa a mesma ordem da lista (data desc, id desc) e o mesmo filtro de acesso.
+- No painel, a lista de áreas pagina pelo WordPress, com 10 por página por padrão; se a pessoa escolher outro número em "Opções da tela", vale a escolha dela.
+- Criar área virou uma tela própria (`page=ps-area&acao=nova`), com as mesmas duas colunas da edição. Um formulário na coluna estreita da lista ficava espremido.
+
+### Watch out
+- Uma regra de rota nova só vale depois de apagar `rewrite_rules` em cada site da rede.
+
+In the code: src/Domain/Paginacao.php, src/Http/Router.php (paginar, urlDaPagina), wp-theme parts/saber/publicados.php

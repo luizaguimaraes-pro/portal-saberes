@@ -12,6 +12,7 @@ spl_autoload_register(static function (string $c): void {
     }
 });
 
+use PortalSaberes\Domain\Paginacao;
 use PortalSaberes\Domain\Formulario\{Definicao, EnvioMaterial, Esqueleto, EsqueletoPedido, PedidoMaterial, Regra};
 
 $ok = 0; $falhas = 0;
@@ -136,6 +137,13 @@ $capaMantida = PortalSaberes\Domain\Conteudo\EdicaoArea::de(['nome' => 'Arte', '
 $t('área: capa atual vale como preenchida', $capaMantida->validar() === [] && $capaMantida->capa === '');
 $t('área: mãe fora da lista é recusada', isset($area(['pai' => '9'])->validar()['pai']) && isset($area(['pai' => 'abc'])->validar()['pai']) && $area(['pai' => '3'])->validar() === []);
 $t('área: recusado fica vazio', $area(['rotulo' => 'Algo'])->rotulo === '');
+
+// Paginação
+$t('paginação: 12 itens em 9 por página = 2 páginas', (new Paginacao(1, 9, 12))->paginas() === 2 && (new Paginacao(2, 9, 12))->deslocamento() === 9);
+$t('paginação: página além do fim não existe', !(new Paginacao(3, 9, 12))->existe() && (new Paginacao(1, 9, 0))->existe());
+$t('paginação: só dígitos sem zero à esquerda', Paginacao::lerPagina('2') === 2 && Paginacao::lerPagina('02') === 0 && Paginacao::lerPagina('abc') === 0 && Paginacao::lerPagina('') === 1 && Paginacao::lerPagina('99999') === 0);
+$t('paginação: posição vira página', Paginacao::paginaDaPosicao(0, 9) === 1 && Paginacao::paginaDaPosicao(8, 9) === 1 && Paginacao::paginaDaPosicao(9, 9) === 2);
+$t('paginação: números com salto', (new Paginacao(6, 9, 9 * 12))->numeros() === [1, null, 5, 6, 7, null, 12] && (new Paginacao(1, 9, 27))->numeros() === [1, 2, 3]);
 
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

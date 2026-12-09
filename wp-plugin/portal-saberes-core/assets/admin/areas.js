@@ -65,3 +65,9 @@
     (seletor || caixa)?.focus({ preventScroll: true });
   });
 })();
+
+// Clique no começo do link (/saberes/) leva ao campo do endereço
+document.querySelector(".ps-endereco")?.addEventListener("mousedown", (e) => {
+  const campo = e.currentTarget.querySelector("input");
+  if (e.target !== campo && !campo.disabled) { e.preventDefault(); campo.focus(); }
+});

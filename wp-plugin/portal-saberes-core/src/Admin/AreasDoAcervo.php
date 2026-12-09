@@ -36,7 +36,7 @@ final class AreasDoAcervo implements Registrable
     {
         add_action('admin_menu', fn() => add_submenu_page('', 'Área do acervo', '', 'manage_categories', self::PAGINA, [$this, 'tela']));
         add_action('load-admin_page_' . self::PAGINA, static function (): void {
-            if (!get_term((int) ($_GET['id'] ?? 0), self::TAX) instanceof \WP_Term) {
+            if (($_GET['acao'] ?? '') !== 'nova' && !get_term((int) ($_GET['id'] ?? 0), self::TAX) instanceof \WP_Term) {
                 wp_die('Área não encontrada.', 'Área não encontrada', ['response' => 404, 'back_link' => true]);
             }
         });
@@ -53,6 +53,8 @@ final class AreasDoAcervo implements Registrable
         add_filter('manage_edit-' . self::TAX . '_columns', static fn(array $c): array => ['cb' => $c['cb'] ?? '', 'ps_capa' => 'Capa', 'name' => 'Nome',
             'description' => 'Descrição', 'slug' => 'Endereço', 'posts' => 'Conteúdos']);
         add_filter('manage_' . self::TAX . '_custom_column', [$this, 'coluna'], 10, 3);
+        // Paginação no servidor: 10 por página, a menos que a pessoa escolha outro número em "Opções da tela"
+        add_filter('edit_' . self::TAX . '_per_page', static fn(int $n): int => get_user_option('edit_' . self::TAX . '_per_page') ? $n : 10);
         add_filter(self::TAX . '_row_actions', [$this, 'acoes'], 20, 2);
         add_action('wp_ajax_inline-save-tax', static function (): void {
             if (($_POST['taxonomy'] ?? '') === self::TAX) {
@@ -98,22 +100,31 @@ final class AreasDoAcervo implements Registrable
 
     // ---- telas ----
 
-    /** Lista de áreas: o nosso formulário de criar (o do WordPress fica escondido por areas.css). */
+    /** Lista de áreas: aviso do que acabou de acontecer e o botão de criar (o formulário do WordPress fica escondido). */
     public function formularioNovo(): void
     {
-        if (!current_user_can(get_taxonomy(self::TAX)->cap->edit_terms)) {
-            return;
-        }
-        [$erros, $v] = $this->devolucao(0);
         $feito = isset($_GET['ps_criada']) ? 'Área criada.' : (isset($_GET['ps_excluida']) ? 'Área excluída.' : '');
-        if ($feito !== '' && !$erros) {
+        if ($feito !== '') {
             echo '<div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">' . $feito . '</strong></div></div>';
         }
-        $this->formulario(null, $erros, $v);
+        if (current_user_can(get_taxonomy(self::TAX)->cap->edit_terms)) {
+            printf('<p class="ps-area-topo"><a class="button button-primary" href="%s">Adicionar área</a></p>', esc_url(self::url(['acao' => 'nova'])));
+        }
     }
 
     public function tela(): void
     {
+        if (($_GET['acao'] ?? '') === 'nova') {
+            if (!current_user_can(get_taxonomy(self::TAX)->cap->edit_terms)) {
+                wp_die('Você não pode criar áreas.', 403);
+            }
+            [$erros, $v] = $this->devolucao(0);
+            echo '<div class="wrap ps-editor ps-area">';
+            $this->trilha(['Nova área']);
+            $this->formulario(null, $erros, $v);
+            echo '</div>';
+            return;
+        }
         $termo = get_term((int) ($_GET['id'] ?? 0), self::TAX);
         if (!$termo instanceof \WP_Term) {
             wp_die('Área não encontrada.', 404);
@@ -202,33 +213,29 @@ final class AreasDoAcervo implements Registrable
         };
 
         printf('<form method="post" action="%s" class="ps-area-form form-conta%s" data-form-conta data-regras="%s" novalidate>',
-            esc_url(admin_url('admin-post.php')), $t ? ' ps-area-editar' : ' ps-cartao ps-area-nova', esc_attr(wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
+            esc_url(admin_url('admin-post.php')), ' ps-area-editar', esc_attr(wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
         wp_nonce_field(self::NONCE . $id, '_ps_area');
         printf('<input type="hidden" name="action" value="ps_area_salvar"><input type="hidden" name="id" value="%d">', $id);
         $geral = (string) ($erros['geral'] ?? '');
         printf('<div class="aviso-erro ps-alerta" id="erro-geral" role="alert" tabindex="-1"%s>%s</div>', $geral === '' ? ' hidden' : '',
             $geral === '' ? '' : '<div class="alerta-corpo"><strong class="alerta-titulo">' . esc_html($geral) . '</strong></div>');
 
+        echo '<div class="ps-editor-grade"><div class="ps-editor-principal"><section class="ps-cartao ps-area-dados"><h2>Dados da área</h2>';
+        $this->camposDados($c, $t);
+        echo '</section></div><aside class="ps-editor-lado">';
+        printf('<section class="ps-cartao ps-situacao"><h2>%s</h2>', $t ? 'Salvar' : 'Criar');
         if ($t) {
-            echo '<div class="ps-editor-grade"><div class="ps-editor-principal"><section class="ps-cartao ps-area-dados"><h2>Dados da área</h2>';
-            $this->camposDados($c, $t);
-            echo '</section></div><aside class="ps-editor-lado">';
-            echo '<section class="ps-cartao ps-situacao"><h2>Salvar</h2>';
             printf('<p class="ps-area-link"><a href="%s" target="_blank" rel="noopener">Ver no site<span class="screen-reader-text"> (abre em nova aba)</span></a></p>', esc_url(home_url('/saberes/' . $t->slug . '/')));
-            echo '<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Salvando…">Salvar área</button></div>';
-            if (current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
-                printf('<p class="ps-lixeira"><a href="%s">Excluir área</a></p>', esc_url(self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor'])));
-            }
-            echo '</section><section class="ps-cartao ps-area-cartao"><h2>Cartão na página inicial</h2>';
-            $this->camposCartao($c, $atual['capa']);
-            echo '</section></aside></div>';
-        } else {
-            echo '<h2>Nova área</h2>';
-            $this->camposDados($c, null);
-            echo '<h3 class="ps-area-grupo">Cartão na página inicial</h3>';
-            $this->camposCartao($c, '');
-            echo '<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Criando…">Criar área</button></div>';
         }
+        printf('<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Salvando…">%s</button></div>', $t ? 'Salvar área' : 'Criar área');
+        if ($t && current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
+            printf('<p class="ps-lixeira"><a href="%s">Excluir área</a></p>', esc_url(self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor'])));
+        } elseif (!$t) {
+            printf('<p class="ps-lixeira ps-cancelar"><a href="%s">Cancelar</a></p>', esc_url($this->lista()));
+        }
+        echo '</section><section class="ps-cartao ps-area-cartao"><h2>Cartão na página inicial</h2>';
+        $this->camposCartao($c, $atual['capa']);
+        echo '</section></aside></div>';
         echo '</form>';
     }
 
@@ -365,7 +372,7 @@ final class AreasDoAcervo implements Registrable
         if ($erros) {
             $chaves = ['nome', 'endereco', 'pai', 'descricao', 'rotulo', 'claro', 'endereco__nao', 'descricao__nao', 'rotulo__nao', 'capa__nao'];
             set_transient($this->chave($novo ? 0 : $id), ['erros' => $erros, 'valores' => array_intersect_key($entrada, array_flip($chaves))], 300);
-            wp_safe_redirect($novo ? $this->lista() : self::url(['id' => $id]));
+            wp_safe_redirect($novo ? self::url(['acao' => 'nova']) : self::url(['id' => $id]));
             exit;
         }
         wp_safe_redirect($novo ? add_query_arg('ps_criada', 1, $this->lista()) : self::url(['id' => $id, 'feito' => 1]));

@@ -154,9 +154,9 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
     <?php endif; ?>
 
     <?php
-    $publicados = $vm->publicados();
-    if ($publicados) {
-        get_template_part('parts/saber/publicados', null, ['itens' => $publicados, 'seta' => $seta]);
+    $publicados = $vm->paginaPublicados();
+    if (!empty($publicados['itens'])) {
+        get_template_part('parts/saber/publicados', null, ['itens' => $publicados['itens'], 'paginacao' => $publicados['paginacao'], 'links' => $publicados['links'], 'seta' => $seta]);
     }
     if ($aba = $vm->abaAtiva()) {
         get_template_part('parts/saber/blocos', null, ['c' => $aba, 'seta' => $seta, 'titulo' => $aba['titulo'] ?? '', 'descricao' => $aba['descricao'] ?? '']);

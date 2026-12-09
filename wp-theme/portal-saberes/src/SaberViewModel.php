@@ -128,15 +128,26 @@ final class SaberViewModel
         return $c;
     }
 
-    /** Saberes publicados no painel para a área (ou para o subtópico ativo). */
+    /** Saberes publicados no painel para a área (ou para o subtópico ativo): a página pedida. */
     public function publicados(): array
+    {
+        return $this->paginaPublicados()['itens'] ?? [];
+    }
+
+    /** @return array{itens?:list<array>,paginacao?:\PortalSaberes\Domain\Paginacao,links?:array} */
+    public function paginaPublicados(): array
     {
         if ($this->area === null) {
             return [];
         }
-        $id = $this->abas() ? $this->abaAtivaId($this->abas()) : '';
-        return Portal::saberesPorArea($id !== '' && term_exists($id, 'area_saber') ? $id : $this->slug);
+        if ($this->paginaPublicados === null) {
+            $id = $this->abas() ? $this->abaAtivaId($this->abas()) : '';
+            $this->paginaPublicados = Portal::paginaDeSaberes($id !== '' && term_exists($id, 'area_saber') ? $id : $this->slug);
+        }
+        return $this->paginaPublicados;
     }
+
+    private ?array $paginaPublicados = null;
 
     public function vazio(): bool
     {

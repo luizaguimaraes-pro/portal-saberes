@@ -55,7 +55,14 @@ final class EnderecoDoSaber implements Registrable
     public static function url(\WP_Post $post): string
     {
         $area = $post->post_type === 'saber' ? self::area($post) : null;
-        return $area ? home_url('/saberes/' . $area->slug . '/') . '#' . self::ancora($post) : '';
+        if (!$area) {
+            return '';
+        }
+        // O cartão fica na página da lista em que o saber aparece
+        $pagina = $post->post_status === 'publish'
+            ? \PortalSaberes\Domain\Paginacao::paginaDaPosicao((new \PortalSaberes\Infrastructure\SaberRepository())->posicaoNaArea($post, $area->slug), \PortalSaberes\Portal::POR_PAGINA)
+            : 1;
+        return home_url('/saberes/' . $area->slug . '/' . ($pagina > 1 ? 'pagina/' . $pagina . '/' : '')) . '#' . self::ancora($post);
     }
 
     public function endereco(string $link, \WP_Post $post): string
