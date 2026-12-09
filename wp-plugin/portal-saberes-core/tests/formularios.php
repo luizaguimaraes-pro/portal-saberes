@@ -115,7 +115,11 @@ $t('opcional recusado passa e fica vazio', ($x = PedidoMaterial::de($def, ['c_id
 $t('retrato mostra "Não informado"', in_array(['chave' => 'c_dia', 'rotulo' => 'Data da visita', 'valor' => 'Não informado'], PedidoMaterial::de($def, ['c_dia__nao' => '1'] + $valido)->respostas(true), true));
 $t('obrigatório ignora "Não informar"', isset(PedidoMaterial::de($def, ['c_temas' => [], 'c_temas__nao' => '1'] + $valido)->validar()['c_temas']));
 $t('regra do navegador avisa', !empty($def->regrasNavegador()['c_idade']['naoInformar']) && empty($def->regrasNavegador()['nome']['naoInformar']));
-$ed2 = fn(array $e) => PortalSaberes\Domain\Conteudo\EdicaoConteudo::de($e + ['titulo' => 'Saber bom', 'acao' => 'rascunho'], [])->validar();
+$ed2 = fn(array $e) => PortalSaberes\Domain\Conteudo\EdicaoConteudo::de($e + ['titulo' => 'Saber bom', 'acao' => 'publicar', 'conteudo' => '<p>Texto</p>'], [])->validar();
+$t('rascunho com resumo vazio passa (só pede título)', $ed2(['acao' => 'rascunho', 'resumo' => '']) === []);
+$t('rascunho ainda confere o que foi escrito', isset($ed2(['acao' => 'rascunho', 'resumo' => str_repeat('a', 601)])['resumo']));
+$t('mídia vazia no rascunho passa', PortalSaberes\Domain\MidiaSaber::validar(['ps_youtube_url' => '', 'ps_pdf_url' => '', 'ps_tipo_midia' => ''], false) === []);
+$t('mídia inválida no rascunho é recusada', isset(PortalSaberes\Domain\MidiaSaber::validar(['ps_pdf_url' => 'javascript:x'], false)['ps_pdf_url']));
 $t('resumo vazio sem marcar é recusado', isset($ed2(['resumo' => ''])['resumo']));
 $t('resumo recusado passa', $ed2(['resumo' => '', 'resumo__nao' => '1']) === []);
 $t('formato longo é recusado', isset($m(['ps_tipo_midia' => str_repeat('a', 41)])['ps_tipo_midia']));

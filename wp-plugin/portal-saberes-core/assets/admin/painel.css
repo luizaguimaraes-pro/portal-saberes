@@ -66,20 +66,7 @@ body.ps-painel.ps-painel select { appearance: none; -webkit-appearance: none; pa
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23181613' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; }
 body.ps-painel.ps-painel select:hover { border-color: var(--ps-tinta); }
 body.ps-painel.ps-painel select[multiple] { background-image: none; padding: 6px; }
-body.ps-painel.ps-painel input[type="checkbox"], body.ps-painel.ps-painel input[type="radio"] {
-  appearance: none; -webkit-appearance: none; width: 20px; height: 20px; min-width: 20px; margin: 0; display: inline-grid; place-content: center;
-  border: 1.5px solid rgba(24, 22, 19, .45); background: #fff; box-shadow: none; cursor: pointer; vertical-align: middle; transition: background-color .15s, border-color .15s; }
-body.ps-painel.ps-painel input[type="checkbox"] { border-radius: 5px; }
-body.ps-painel.ps-painel input[type="radio"] { border-radius: 50%; }
-body.ps-painel.ps-painel input[type="checkbox"]:hover, body.ps-painel.ps-painel input[type="radio"]:hover { border-color: var(--ps-tinta); }
-body.ps-painel.ps-painel input[type="checkbox"]::before { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .12s; float: none; }
-body.ps-painel.ps-painel input[type="checkbox"]:checked { background: var(--ps-tinta); border-color: var(--ps-tinta); }
-body.ps-painel.ps-painel input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
-body.ps-painel.ps-painel input[type="radio"]::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ps-urucum); transform: scale(0); transition: transform .12s; float: none; margin: 0; }
-body.ps-painel.ps-painel input[type="radio"]:checked { border-color: var(--ps-urucum); }
-body.ps-painel.ps-painel input[type="radio"]:checked::before { transform: scale(1); }
-body.ps-painel.ps-painel input[type="checkbox"]:disabled, body.ps-painel.ps-painel input[type="radio"]:disabled { opacity: .45; cursor: not-allowed; }
-body.ps-painel.ps-painel .wp-list-table .check-column input[type="checkbox"] { margin: 2px 0 0 8px; }
+/* Checkbox e rádio: componente único do portal (assets/css/componentes.css), igual ao site */
 body.ps-painel.ps-painel .leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Rascunho que chegou pelo envio: faixa de urucum e selo "Pendente" */
@@ -137,3 +124,11 @@ body.ps-painel.ps-painel .row-actions .ps-acao-perigo { color: #9A2F18; }
 body.ps-painel.ps-painel .row-actions .ps-acao-perigo:hover { border-color: #9A2F18; background: #FBEDE7; color: #9A2F18; }
 body.ps-painel.ps-painel .tablenav .actions { display: flex; align-items: center; gap: 8px; overflow: visible; }
 body.ps-painel.ps-painel .tablenav .lista-caixa.compacta { margin: 0; }
+
+/* Filtros da listagem antes do script da lista própria rodar: o <select> nativo já tem a mesma cara do
+   componente compacto (componentes.css), então a troca no carregamento não pisca. */
+body.ps-painel.ps-painel .tablenav select:not(.lista-nativa) {
+  box-sizing: border-box; width: 190px; min-width: 190px; height: 38px; min-height: 38px; margin: 0; padding: 0 38px 0 14px; line-height: 36px;
+  border: 1px solid rgba(24, 22, 19, .35); border-radius: 999px; background-color: #fff; background-position: right 14px center;
+  font: 600 14px/36px var(--ps-sans); color: var(--ps-tinta); vertical-align: middle; }
+body.ps-painel.ps-painel .tablenav .lista-caixa.compacta { width: 190px; min-width: 190px; height: 38px; }

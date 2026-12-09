@@ -15,7 +15,8 @@ $seta = (string) ($args['seta'] ?? '');
   <div class="bloco-cab"><span class="rotulo">Novos no acervo</span><h2 id="titulo-publicados">Publicados pela comunidade</h2></div>
   <div class="publicados">
     <?php foreach ($itens as $it) : ?>
-    <article class="publicado">
+    <article class="publicado<?php echo !empty($it['previa']) ? ' em-previa' : ''; ?>"<?php echo !empty($it['ancora']) ? ' id="' . esc_attr($it['ancora']) . '"' : ''; ?>>
+      <?php if (!empty($it['previa'])) : ?><p class="aviso-previa">Prévia: só você está vendo. Ainda não está publicado.</p><?php endif; ?>
       <?php if (!empty($it['youtubeId'])) : ?>
       <div class="video-quadro"><iframe src="<?php echo esc_url(SaberViewModel::YOUTUBE_EMBED . $it['youtubeId']); ?>" title="<?php echo esc_attr($it['titulo']); ?>" loading="lazy" allowfullscreen></iframe></div>
       <?php elseif (!empty($it['thumb'])) : ?>

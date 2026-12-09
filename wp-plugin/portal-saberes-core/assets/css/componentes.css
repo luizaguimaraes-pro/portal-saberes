@@ -37,28 +37,41 @@
   border: solid var(--pc-urucum); border-width: 0 2px 2px 0; translate: 0 -65%; rotate: 45deg; }
 /* Versão compacta (barras de filtro do painel) */
 .lista-caixa.compacta { display: inline-block; min-width: 180px; vertical-align: middle; }
-.lista-caixa.compacta .lista-botao { min-height: 38px; padding: 0 38px 0 14px; font-size: 14px; font-weight: 600; border-radius: 999px; background: #fff; }
-.lista-caixa.compacta::after { right: 16px; width: 7px; height: 7px; }
+.lista-caixa.compacta .lista-botao { box-sizing: border-box; height: 38px; min-height: 38px; padding: 0 38px 0 14px; font-size: 14px; font-weight: 600; line-height: 36px; border-radius: 999px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23181613' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.lista-caixa.compacta::after { display: none; } /* seta no fundo do botão, igual à do <select> nativo antes do script */
 .lista-caixa.compacta .lista-opcoes { min-width: 220px; right: auto; }
 .lista-caixa.compacta .lista-opcoes [role="option"] { padding: 9px 34px 9px 12px; font-size: 14px; }
 @keyframes pc-abrir-lista { from { opacity: 0; transform: translateY(-4px); } }
 
-/* ---- "Não informar": um botão de alternar em forma de pílula ----
-   :is(html, body.ps-painel.ps-painel) dá o mesmo peso no site e no painel (onde o painel estiliza todo checkbox). */
-:is(html, body.ps-painel.ps-painel) .nao-informar { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 0 0 0 auto; padding: 5px 12px 5px 6px;
+/* ---- Checkbox e rádio: um desenho só, no site e no painel (cor de destaque vinda do tema) ---- */
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"]) {
+  appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; flex: none; box-sizing: border-box;
+  width: 20px; height: 20px; min-width: 20px; margin: 0; padding: 0; vertical-align: middle;
+  border: 1.5px solid rgba(24, 22, 19, .42); border-radius: 6px; background: #fff; box-shadow: none; cursor: pointer; accent-color: auto;
+  transition: background-color var(--pc-rapido), border-color var(--pc-rapido), box-shadow var(--pc-rapido); }
+:is(html, body.ps-painel.ps-painel) input[type="radio"] { border-radius: 50%; }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"])::before {
+  content: ""; float: none; display: block; width: 5px; height: 10px; margin: -2px 0 0; border: solid #fff; border-width: 0 2px 2px 0; border-radius: 0;
+  background: none; transform: rotate(45deg) scale(0); transition: transform var(--pc-rapido) var(--pc-sai); }
+:is(html, body.ps-painel.ps-painel) input[type="radio"]::before { width: 10px; height: 10px; margin: 0; border: 0; border-radius: 50%; background: var(--pc-urucum); transform: scale(0); }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"]):hover { border-color: var(--pc-tinta); }
+:is(html, body.ps-painel.ps-painel) input[type="checkbox"]:checked { background: var(--pc-urucum); border-color: var(--pc-urucum); }
+:is(html, body.ps-painel.ps-painel) input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
+:is(html, body.ps-painel.ps-painel) input[type="radio"]:checked { border-color: var(--pc-urucum); }
+:is(html, body.ps-painel.ps-painel) input[type="radio"]:checked::before { transform: scale(1); }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"]):focus { outline: none; box-shadow: none; }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--pc-urucum); outline-offset: 2px; }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"])[aria-invalid="true"], :is(html, body.ps-painel.ps-painel) .campo.com-erro input:is([type="checkbox"], [type="radio"]) { border-color: var(--pc-erro); }
+:is(html, body.ps-painel.ps-painel) input:is([type="checkbox"], [type="radio"]):disabled { cursor: not-allowed; opacity: .45; }
+
+/* ---- "Não informar": pílula com a caixa padrão; marcada, fica como uma escolha marcada do tema ---- */
+:is(html, body.ps-painel.ps-painel) .nao-informar { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 0 0 0 auto; padding: 5px 12px 5px 7px;
   border: 1px solid rgba(24, 22, 19, .2); border-radius: 999px; background: #fff; font: 600 13px/1.2 var(--pc-sans); color: var(--pc-grafite);
   cursor: pointer; user-select: none; white-space: nowrap; transition: background-color var(--pc-rapido), border-color var(--pc-rapido), color var(--pc-rapido); }
 :is(html, body.ps-painel.ps-painel) .nao-informar:hover { border-color: var(--pc-tinta); color: var(--pc-tinta); }
-:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex: none;
-  width: 18px; height: 18px; min-width: 18px; margin: 0; border: 1.5px solid rgba(24, 22, 19, .4); border-radius: 50%; background: #fff; box-shadow: none; cursor: pointer;
-  transition: background-color var(--pc-rapido), border-color var(--pc-rapido); }
-:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]::before { content: ""; width: 4px; height: 8px; margin: -2px 0 0; border: solid var(--pc-tinta); border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0); transition: transform var(--pc-rapido) var(--pc-sai); float: none; }
-:is(html, body.ps-painel.ps-painel) .nao-informar:has(input:checked) { background: var(--pc-tinta); border-color: var(--pc-tinta); color: #fff; }
-:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:checked { background: #fff; border-color: #fff; }
-:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
-:is(html, body.ps-painel.ps-painel) .nao-informar:has(input:focus-visible) { outline: 2px solid var(--pc-urucum); outline-offset: 2px; }
-:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:focus { outline: none; box-shadow: none; }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"] { width: 18px; height: 18px; min-width: 18px; border-radius: 5px; }
+:is(html, body.ps-painel.ps-painel) .nao-informar:has(input:checked) { border-color: var(--pc-urucum); background: var(--pc-papel); color: var(--pc-tinta); box-shadow: inset 0 0 0 1px var(--pc-urucum); }
 :is(html, body.ps-painel.ps-painel) .campo .campo-linha:has(.nao-informar) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 :is(html, body.ps-painel.ps-painel) fieldset.campo > .nao-informar { margin: 4px 0 0; justify-self: start; }
 
@@ -72,6 +85,16 @@
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado :is(.campo-dica, .campo-contador) { opacity: .45; }
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado .escolha { opacity: .5; pointer-events: none; }
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado > .campo-linha label:not(.nao-informar) { color: var(--pc-cinza); }
+
+/* ---- Ajuda abaixo do campo: o que informar e um exemplo ---- */
+.campo-ajuda { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; margin: 2px 0 0; padding: 10px 12px;
+  border-radius: var(--pc-raio); background: var(--pc-papel-2); font: 500 13px/1.5 var(--pc-sans); color: var(--pc-grafite); }
+.campo-ajuda::before { content: "i"; grid-row: 1 / span 2; display: grid; place-content: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--pc-tinta); color: #fff; font: italic 700 12px/1 var(--pc-serifa); }
+.campo-ajuda p { grid-column: 2; margin: 0; }
+.campo-ajuda-exemplo { color: var(--pc-tinta); overflow-wrap: anywhere; }
+.campo-ajuda-exemplo strong { font-weight: 700; }
+.campo.recusado .campo-ajuda { opacity: .5; }
 
 /* ---- Alerta ---- */
 .ps-alerta, .aviso-erro { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; margin: 0;

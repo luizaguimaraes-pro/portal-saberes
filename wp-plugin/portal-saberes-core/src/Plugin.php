@@ -82,6 +82,7 @@ final class Plugin
             new Apresentacao\Blindagem($telasAcervo = new Apresentacao\TelasDoAcervo()),
             new Admin\PainelVisual($telasAcervo),
             new Admin\ListaDoAcervo($telasAcervo),
+            new Http\EnderecoDoSaber(), // saber aparece no cartão da página da área
             new Apresentacao\Identidade(), // cores e fontes vêm do tema (add_theme_support('portal-saberes'))
             new Admin\EditorConteudo(new Envio\SalvarConteudo($anexoSeguro), $povos),
             new Seguranca\FreioLogin($limiteLogin),

@@ -49,7 +49,8 @@ r=$(curl -s -b "$D/fk" -o /dev/null -w '%{http_code}' "${B%/xokleng}/kaingang/en
 login ps_prof; login ps_kaingang
 
 # --- Página do conteúdo ---
-pg(){ curl -s -b "${2:-/dev/null}" -o /dev/null -w '%{http_code}' "$B/acervo/teste-acesso-$1/"; }
+# O endereço antigo leva quem pode ver ao cartão na página da área (301 para /saberes/): conta como 200
+pg(){ local r; r=$(curl -s -b "${2:-/dev/null}" -o /dev/null -w '%{http_code}|%{redirect_url}' "$B/acervo/teste-acesso-$1/"); [[ ${r%%|*} == 301 && ${r#*|} == */saberes/* ]] && echo 200 || echo "${r%%|*}"; }
 ok "anon publico" "$(pg publico)" 200
 r=$(curl -s -o /dev/null -w '%{http_code}|%{redirect_url}' "$B/acervo/teste-acesso-povo/"); ok "anon povo -> entrar" "${r%%|*}" 302
 tem "anon povo leva redirect_to" "${r#*|}" "entrar/?redirect_to="
@@ -68,7 +69,7 @@ ok "lista kaingang" "$(lista saberes/cura/ $D/ps_kaingang)" "Teste acesso public
 ok "busca rest anon" "$(curl -s "$B/wp-json/wp/v2/search?search=Teste%20acesso" | grep -o "Teste acesso [a-z]*" | sort -u | tr "\n" " ")" "Teste acesso publico "
 rest(){ curl -s "$B/wp-json/wp/v2/saber?search=Teste%20acesso&per_page=20" | grep -o '"rendered":"Teste acesso [a-z]*' | sed 's/.*acesso //' | sort | tr '\n' ' '; }
 ok "rest lista anon" "$(rest)" "publico "
-pid(){ curl -s -b "$D/ps_prof" "$B/acervo/teste-acesso-$1/" | grep -o "?p=[0-9]*" | head -1 | cut -d= -f2; }
+pid(){ curl -s -I -b "$D/ps_prof" "$B/acervo/teste-acesso-$1/" | grep -io "?p=[0-9]*" | head -1 | cut -d= -f2; }
 ok "rest item povo anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/$(pid povo))" 401
 ok "rest item publico anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/$(pid publico))" 200
 ok "oembed povo anon" "$(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/oembed/1.0/embed?url=$B/acervo/teste-acesso-povo/")" 404

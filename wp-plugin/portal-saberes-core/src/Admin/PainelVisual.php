@@ -25,6 +25,8 @@ final class PainelVisual implements Registrable
             add_filter('admin_body_class', static fn(string $c): string => $c . ' ps-painel');
             add_filter('get_user_option_admin_color', static fn(): string => 'fresh', PHP_INT_MAX);
             add_action('admin_enqueue_scripts', [$this, 'estilos'], 100);
+            add_filter('admin_footer_text', static fn(): string => 'Portal Saberes', PHP_INT_MAX);
+            add_filter('update_footer', static fn(): string => '', PHP_INT_MAX);
         });
         add_filter('block_editor_settings_all', [$this, 'canvas'], PHP_INT_MAX, 2);
     }

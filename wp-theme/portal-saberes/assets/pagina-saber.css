@@ -150,6 +150,11 @@ svg { flex: none; }
 
 /* Publicados pela comunidade */
 .publicado { display: grid; align-content: start; gap: 8px; }
+/* Cartão aberto pelo "Ver no site" do painel (#<nome-do-saber>) e prévia de quem edita */
+.publicado { scroll-margin-top: calc(var(--topo) + 24px); border-radius: var(--raio); transition: box-shadow 400ms var(--sai, ease); }
+.publicado:target { box-shadow: 0 0 0 2px var(--urucum), 0 0 0 10px var(--papel); }
+.publicado.em-previa { padding: 12px; border: 1px dashed var(--urucum); background: #fff; }
+.aviso-previa { margin: 0; font: 700 13px/1.4 var(--sans); color: var(--urucum); }
 .publicado-foto { display: block; aspect-ratio: 4 / 3; overflow: hidden; border: var(--fio); margin-bottom: 6px; }
 .publicado-foto img { width: 100%; height: 100%; object-fit: cover; }
 .publicado .video-quadro { margin-bottom: 6px; }

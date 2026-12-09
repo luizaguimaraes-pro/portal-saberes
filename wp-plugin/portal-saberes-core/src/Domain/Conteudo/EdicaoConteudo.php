@@ -91,7 +91,9 @@ final class EdicaoConteudo
     {
         $erros = $this->invalidos;
         foreach (self::regras() as $campo => $regra) {
-            if ($m = $regra->validar($this->{$campo}, in_array($campo, $this->recusados, true))) {
+            // Rascunho não cobra a escolha dos opcionais (vazio vale como "Não informar"); só confere o que foi escrito
+            $recusado = in_array($campo, $this->recusados, true) || (!$this->publica() && $this->{$campo} === '');
+            if ($m = $regra->validar($this->{$campo}, $recusado)) {
                 $erros[$campo] = $m;
             }
         }

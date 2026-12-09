@@ -28,12 +28,12 @@ final class MidiaSaber
     }
 
     /** @return array<string,string> campo => mensagem */
-    public static function validar(array $entrada): array
+    public static function validar(array $entrada, bool $exigirEscolha = true): array
     {
         $erros = [];
         foreach (self::regras() as $campo => $regra) {
             // Só confere o que veio da tela: sem o campo e sem "Não informar", o quadro não estava nela
-            $recusado = Regra::recusado($entrada, $campo);
+            $recusado = Regra::recusado($entrada, $campo) || (!$exigirEscolha && Regra::texto($entrada[$campo] ?? '') === '');
             if ((isset($entrada[$campo]) || $recusado) && ($m = $regra->validar(Regra::texto($entrada[$campo] ?? ''), $recusado))) {
                 $erros[$campo] = $m;
             }

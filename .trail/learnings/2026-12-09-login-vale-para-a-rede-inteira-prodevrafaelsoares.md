@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 117, tokens: 1640172 }
+cost: { minutes: 130, tokens: 1763821 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -50,6 +50,10 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - Campo opcional = preencher ou marcar "Não informar". Marcado, o campo é desabilitado e não vai ao servidor; o servidor também ignora o valor se a caixa vier marcada. Vale para o envio e o pedido (campos do editor de formulários), o resumo e a mídia do editor do acervo. As telas de conta não têm campo opcional hoje.
 - Ao editar um conteúdo já salvo, o campo vazio vem com "Não informar" marcado, para não cobrar quem só quer atualizar.
 - Listagens do acervo em português pelo próprio plugin, só nessas telas. Edição rápida e edição em massa foram tiradas e bloqueadas no servidor, porque gravam sem a validação do editor.
+- O tema não tem página própria para um saber. O endereço do saber passou a ser o cartão na página da área (/saberes/<área>/#<nome-do-saber>), trocado em post_type_link. Assim "Ver no site", cartões e busca apontam para o mesmo lugar, e o endereço antigo /acervo/<slug>/ redireciona (301).
+- A prévia de rascunho ou pendente é a mesma página com ?previa=<UUID>. A chave é aleatória e guardada no saber, só vale para quem pode editar, e o endereço não expõe o id. A usuária pediu endereços sem número interno nem prefixo técnico.
+- Rascunho pede só título. Os opcionais vazios não cobram "Não informar" no rascunho, mas o que foi escrito continua conferido.
+- Checkbox e rádio têm um desenho único nos componentes do plugin, com a cor de destaque do tema. O painel não tem mais regra própria.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -97,3 +101,8 @@ In the code: Domain/Conteudo/EdicaoConteudo.php (publica, validar), Domain/Midia
 - O menu lateral e a barra do topo do WordPress continuam em inglês até instalar o idioma pt_BR. O plugin traduz só as telas do acervo.
 
 In the code: Domain/Formulario/Regra.php (naoInformar, recusado, comNaoInformar), Apresentacao/NaoInformar.php, Apresentacao/Identidade.php, Admin/ListaDoAcervo.php, assets/css/componentes.css, assets/js/formulario.js (recusa, avisar), assets/js/seletor.js (data-lista, disabled), wp-theme functions.php (add_theme_support).
+- O redirecionamento do endereço antigo roda depois da proteção de acesso (template_redirect 20) e não age quando ela respondeu 403. Antes ele passava por cima do "entrar" e do "sem acesso".
+- Os filtros da listagem são trocados pelo script no fim da página. O <select> nativo tem a mesma medida do componente compacto para não piscar ao carregar.
+- Teste HTTP que salva pelo editor manda todos os campos. Mandar o texto vazio apaga o conteúdo (aconteceu com o 124 e foi restaurado à mão).
+
+In the code: Http/EnderecoDoSaber.php, Infrastructure/SaberRepository.php (ancora, previa), parts/saber/publicados.php, assets/css/componentes.css (checkbox/rádio, ajuda), Apresentacao/Ajuda.php, tests/acesso-http.sh (pg, pid).

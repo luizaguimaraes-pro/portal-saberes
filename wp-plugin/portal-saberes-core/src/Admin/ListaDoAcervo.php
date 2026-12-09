@@ -105,14 +105,14 @@ final class ListaDoAcervo implements Registrable
         if (current_user_can('edit_post', $post->ID)) {
             $saida['editar'] = sprintf('<a class="ps-acao" href="%s">Editar<span class="screen-reader-text"> %s</span></a>', esc_url(EditorConteudo::url(['id' => $post->ID])), $titulo);
         }
-        if (is_post_type_viewable($post->post_type)) {
+        if (is_post_type_viewable($post->post_type) && ($post->post_type !== 'saber' || \PortalSaberes\Http\EnderecoDoSaber::area($post) !== null)) {
             $publicado = $post->post_status === 'publish';
             $saida['ver'] = sprintf('<a class="ps-acao" href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> %s (abre em nova aba)</span></a>',
                 esc_url($publicado ? (string) get_permalink($post) : (string) get_preview_post_link($post)), $publicado ? 'Ver no site' : 'Prévia', $titulo);
         }
         if (current_user_can('delete_post', $post->ID)) {
             $saida['lixeira'] = sprintf('<a class="ps-acao ps-acao-perigo" href="%s">Lixeira<span class="screen-reader-text"> %s</span></a>',
-                esc_url(EditorConteudo::url(['id' => $post->ID, 'acao' => 'excluir'])), $titulo);
+                esc_url(EditorConteudo::url(['id' => $post->ID, 'acao' => 'excluir', 'de' => 'lista'])), $titulo);
         }
         return $saida;
     }

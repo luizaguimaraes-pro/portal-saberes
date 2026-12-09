@@ -57,6 +57,7 @@
     const rotulo = botao ? botao.textContent : "";
     const nomes = Object.keys(regras).filter((n) => form.elements[n]);
     const tocado = {};
+    let rascunho = false;
     form.noValidate = true; // com JS, mensagens próprias; sem JS, vale a validação nativa do HTML
 
     const mostrar = (nome, msg) => {
@@ -77,7 +78,8 @@
       const regra = regras[nome];
       const caixa = regra.naoInformar ? recusa(nome) : null;
       const v = valorRegra(nome);
-      const msg = caixa?.checked ? "" : (regra.naoInformar && vazio(v) ? (regra.msg?.recusa || "Preencha ou marque “Não informar”.") : validar(form, regra, v));
+      // Botão de rascunho (data-rascunho): opcional vazio não precisa da escolha; o que foi escrito ainda é conferido
+      const msg = caixa?.checked || (rascunho && regra.naoInformar && vazio(v)) ? "" : (regra.naoInformar && vazio(v) ? (regra.msg?.recusa || "Preencha ou marque “Não informar”.") : validar(form, regra, v));
       mostrar(nome, msg);
       return msg;
     };
@@ -206,6 +208,7 @@
     let enviando = false;
     form.addEventListener("submit", (e) => {
       if (enviando) { e.preventDefault(); return; } // evita duplo envio
+      rascunho = !!e.submitter?.hasAttribute("data-rascunho");
       const erros = nomes.filter((nome) => { tocado[nome] = true; return checar(nome); });
       if (erros.length) {
         e.preventDefault();

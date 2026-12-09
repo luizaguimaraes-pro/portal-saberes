@@ -59,7 +59,7 @@
 .medidor span { display: block; height: 100%; width: 0; background: var(--urucum); transition: width var(--medio) var(--sai), background-color var(--medio) var(--sai); }
 .medidor.pronto span { background: var(--ok); }
 .lembrar { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-weight: 600; font-size: 15px; }
-.lembrar input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--urucum); flex: none; }
+.lembrar input { margin-top: 1px; }
 .lembrar small { display: block; font-weight: 500; font-size: 13px; color: var(--cinza); }
 .armadilha { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .btn-largo { width: 100%; min-height: 52px; font-size: 16px; }
@@ -107,7 +107,7 @@ fieldset.campo legend { font-weight: 700; font-size: 15px; padding: 0; margin-bo
 .escolha:hover { border-color: var(--tinta); }
 .escolha:has(input:checked) { border-color: var(--urucum); background: var(--papel); box-shadow: inset 3px 0 0 var(--urucum); }
 .escolha:has(input:focus-visible) { outline: 2px solid var(--urucum); outline-offset: 2px; }
-.escolha input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--urucum); flex: none; }
+.escolha input { margin-top: 2px; }
 .escolha strong { display: block; font-size: 15px; }
 .escolha small { display: block; font-size: 14px; color: var(--cinza); margin-top: 2px; }
 .campo.com-erro .escolha { border-color: var(--erro); }

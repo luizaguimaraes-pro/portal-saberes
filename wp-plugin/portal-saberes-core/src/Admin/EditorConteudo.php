@@ -172,8 +172,9 @@ final class EditorConteudo implements Registrable
             $recusado = $volta ? Regra::recusado($v, 'resumo') : (!$novo && $resumo === '');
             $this->campoErro('resumo', $erros, function () use ($resumo, $recusado) {
                 echo '<div class="campo-linha"><label for="resumo">Resumo</label>' . NaoInformar::html('resumo', $recusado) . '</div>';
-                echo '<p class="campo-dica" id="dica-resumo">Aparece nas listas e na prévia do link.</p>';
-                printf('<textarea id="resumo" name="resumo" rows="2" maxlength="600" placeholder="Uma ou duas frases sobre o conteúdo" aria-describedby="dica-resumo erro-resumo">%s</textarea>', esc_textarea($resumo));
+                printf('<textarea id="resumo" name="resumo" rows="2" maxlength="600" placeholder="Informe um resumo" aria-describedby="ajuda-resumo erro-resumo">%s</textarea>', esc_textarea($resumo));
+                echo \PortalSaberes\Apresentacao\Ajuda::html('resumo', 'Escreva uma ou duas frases contando do que se trata. Aparece nas listas do acervo e quando o link é compartilhado.',
+                    'Canto entoado na colheita do milho, gravado com os anciãos da aldeia em 2024.');
             });
         }
         // Texto
@@ -198,16 +199,24 @@ final class EditorConteudo implements Registrable
         // Situação e ações
         echo '<section class="ps-cartao ps-situacao"><h2>Situação</h2>';
         printf('<p class="ps-situacao-atual ps-situacao-%s">%s</p>', esc_attr($post->post_status), esc_html($situacoes[$post->post_status] ?? $post->post_status));
-        if ($post->post_status === 'publish') {
-            printf('<p><a href="%s" target="_blank" rel="noopener">Ver no site</a></p>', esc_url(get_permalink($post)));
+        // Onde o conteúdo aparece: saber só tem lugar no site quando tem área (cartão na página da área)
+        if (!$novo && is_post_type_viewable($post->post_type)) {
+            $semLugar = $post->post_type === 'saber' && \PortalSaberes\Http\EnderecoDoSaber::area($post) === null;
+            if ($semLugar) {
+                echo '<p class="campo-dica">Escolha uma área para o saber aparecer no site.</p>';
+            } else {
+                $publicado = $post->post_status === 'publish';
+                printf('<p><a class="ps-ver" href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> (abre em nova aba)</span></a></p>',
+                    esc_url($publicado ? (string) get_permalink($post) : (string) get_preview_post_link($post)), $publicado ? 'Ver no site' : 'Ver prévia');
+            }
         }
         echo '<div class="ps-acoes">';
         printf('<button class="button button-primary" type="submit" name="acao" value="publicar" data-rotulo-enviando="Salvando…">%s</button>',
             esc_html($podePublicar ? ($post->post_status === 'publish' ? 'Atualizar' : 'Publicar') : 'Enviar para a curadoria'));
-        echo '<button class="button" type="submit" name="acao" value="rascunho" data-rotulo-enviando="Salvando…">' . esc_html($post->post_status === 'publish' ? 'Voltar a rascunho' : 'Salvar rascunho') . '</button>';
+        echo '<button class="button" type="submit" name="acao" value="rascunho" data-rascunho data-rotulo-enviando="Salvando…">' . esc_html($post->post_status === 'publish' ? 'Voltar a rascunho' : 'Salvar rascunho') . '</button>';
         echo '</div>';
         if (!$novo && current_user_can('delete_post', $post->ID)) {
-            printf('<p class="ps-lixeira"><a href="%s">Mandar para a lixeira</a></p>', esc_url(self::url(['id' => $post->ID, 'acao' => 'excluir'])));
+            printf('<p class="ps-lixeira"><a href="%s">Mandar para a lixeira</a></p>', esc_url(self::url(['id' => $post->ID, 'acao' => 'excluir', 'de' => 'editor'])));
         }
         echo '</section>';
         foreach ($quadros['side'] as $q) {
@@ -237,7 +246,9 @@ final class EditorConteudo implements Registrable
         wp_nonce_field(self::NONCE . 'lixeira_' . $post->ID, '_ps_editor');
         printf('<input type="hidden" name="action" value="ps_editor_lixeira"><input type="hidden" name="post_ID" value="%d">', $post->ID);
         echo '<div class="ps-acoes"><button class="button ps-botao-perigo" type="submit">Mandar para a lixeira</button>';
-        printf('<a class="button" href="%s">Cancelar</a></div></form></section></div>', esc_url(self::url(['id' => $post->ID])));
+        // Cancelar volta para onde a pessoa estava: a listagem ou o editor (valor fora da lista = editor)
+        $voltar = ($_GET['de'] ?? '') === 'lista' ? admin_url('edit.php?post_type=' . $post->post_type) : self::url(['id' => $post->ID]);
+        printf('<a class="button" href="%s">Cancelar</a></div></form></section></div>', esc_url($voltar));
     }
 
     // ---- gravar ----
@@ -261,7 +272,7 @@ final class EditorConteudo implements Registrable
             }
         }
         $edicao = EdicaoConteudo::de($entrada, $termos);
-        $erros = $edicao->validar() + MidiaSaber::validar($entrada);
+        $erros = $edicao->validar() + MidiaSaber::validar($entrada, $edicao->publica());
         $res = $erros ? ['erros' => $erros] : $this->salvar->salvar($edicao, $id, get_current_user_id());
         if (isset($res['erros'])) {
             set_transient($this->chave($id), ['erros' => $res['erros'], 'valores' => array_intersect_key($entrada, array_flip(['titulo', 'resumo', 'conteudo', 'termos', ...array_keys(MidiaSaber::CAMPOS), ...array_map(static fn(string $c): string => $c . Regra::RECUSA, ['resumo', ...array_keys(MidiaSaber::CAMPOS)])]))], 300);
@@ -354,13 +365,13 @@ final class EditorConteudo implements Registrable
             echo '<ul class="ps-anexos">';
             foreach ($anexos as $a) {
                 $imagem = wp_attachment_is_image($a->ID);
-                printf('<li class="ps-anexo">%s<span class="ps-anexo-nome">%s<small>%s</small></span>',
+                printf('<li class="ps-anexo">%s<span class="ps-anexo-nome"><span class="ps-anexo-titulo">%s</span><small>%s</small><small class="ps-anexo-sai">Sai do conteúdo ao salvar.</small></span>',
                     $imagem ? wp_get_attachment_image($a->ID, 'thumbnail', false, ['alt' => '']) : '<span class="ps-anexo-tipo" aria-hidden="true">' . esc_html(strtoupper((string) pathinfo((string) get_attached_file($a->ID), PATHINFO_EXTENSION))) . '</span>',
                     esc_html($a->post_title), esc_html(size_format((int) @filesize((string) get_attached_file($a->ID)), 1) ?: ''));
                 if ($imagem) {
                     printf('<label class="ps-anexo-capa"><input type="radio" name="capa" value="%d"%s> Capa</label>', $a->ID, checked($capa, $a->ID, false));
                 }
-                printf('<label class="ps-anexo-tirar"><input type="checkbox" name="remover[]" value="%d"> Tirar</label></li>', $a->ID);
+                printf('<label class="ps-anexo-tirar"><input type="checkbox" name="remover[]" value="%d" autocomplete="off"><span class="tirar-nao">Tirar</span><span class="tirar-sim">Desfazer</span></label></li>', $a->ID);
             }
             echo '</ul>';
         }

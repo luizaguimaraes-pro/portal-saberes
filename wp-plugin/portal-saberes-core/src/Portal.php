@@ -78,7 +78,7 @@ final class Portal
 
     public static function saberesPorArea(string $area, int $limite = 40): array
     {
-        return (new SaberRepository())->publicadosPorArea($area, $limite);
+        return (new SaberRepository())->publicadosPorArea($area, $limite, Http\EnderecoDoSaber::previaPedida($area));
     }
 
     /** Página do acervo-base do povo atual (área, quem-somos, notícias) ou null. */

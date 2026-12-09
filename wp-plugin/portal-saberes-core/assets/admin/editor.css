@@ -97,7 +97,15 @@ body.ps-painel.ps-painel .ps-anexo-tipo { display: grid; place-items: center; ba
 body.ps-painel.ps-painel .ps-anexo-nome { display: grid; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 body.ps-painel.ps-painel .ps-anexo-nome small { font-weight: 500; color: var(--ps-cinza); }
 body.ps-painel.ps-painel .ps-anexo-capa, body.ps-painel.ps-painel .ps-anexo-tirar { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer; }
-body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) { opacity: .5; }
+/* Marcado para sair: só o arquivo fica apagado; a caixa continua viva para desfazer */
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) > :is(img, .ps-anexo-tipo) { opacity: .4; filter: grayscale(1); }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-nome { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-titulo { text-decoration: line-through; }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-capa { opacity: .4; }
+body.ps-painel.ps-painel .ps-anexo-sai { display: none; color: #9A2F18; font-weight: 700; text-decoration: none; }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-sai { display: block; }
+body.ps-painel.ps-painel .ps-anexo-tirar .tirar-sim, body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-nao { display: none; }
+body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-sim { display: inline; color: #9A2F18; }
 body.ps-painel.ps-painel .seletor { position: absolute; width: 1px; height: 1px; opacity: 0; }
 body.ps-painel.ps-painel .soltar { display: grid; justify-items: center; gap: 6px; padding: 22px 16px; text-align: center; cursor: pointer; border: 1.5px dashed rgba(24, 22, 19, .35); border-radius: var(--ps-raio); background: var(--ps-papel); }
 body.ps-painel.ps-painel .soltar:hover, body.ps-painel.ps-painel .soltar.sobre { border-color: var(--ps-urucum); background: #fff; }
