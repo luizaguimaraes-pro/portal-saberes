@@ -2,6 +2,17 @@
 RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteBase /
+
+# Segurança (antes de tudo; [F] = 403):
+#  - XML-RPC: o portal não usa e ele aceita dezenas de senhas numa requisição
+#  - arquivos que só anunciam a versão do WordPress
+#  - pastas internas do plugin (testes e configuração) e arquivos ocultos (.git, .env...)
+#  - PHP dentro de uploads: arquivo enviado nunca é executado
+RewriteRule ^([_0-9a-zA-Z-]+/)?xmlrpc\.php$ - [F,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?(readme\.html|license\.txt|wp-config-sample\.php)$ - [F,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?wp-content/plugins/portal-saberes-core/(tests|config)/ - [F,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?wp-content/uploads/.*\.(php|phtml|phar)$ - [F,L,NC]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
 RewriteRule ^index\.php$ - [L]
 
 # arquivos enviados e /wp-admin sem barra final

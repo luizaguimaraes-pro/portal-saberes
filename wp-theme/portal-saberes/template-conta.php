@@ -21,7 +21,7 @@ $prefixo = PortalSaberesTema\ConteudoPadrao::PREFIXO_TELA[$tela] ?? 'entrar';
 $tx = static fn(string $k): string => str_replace('{usuario}', '<strong>' . esc_html($c['sessao']['nome']) . '</strong>', esc_html($capa->texto($k)));
 $tema = trailingslashit(get_template_directory_uri());
 $versao = static fn(string $f): string => $tema . $f . '?v=' . filemtime(get_theme_file_path($f));
-$parte = in_array($tela, ['saiu', 'enviado', 'nova-senha-ok', 'link-invalido', 'sem-acesso'], true) ? 'resultado' : $tela;
+$parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'link-invalido', 'sem-acesso', 'fora-do-povo', 'material-enviado', 'envio-sem-povo', 'pedido-enviado'], true) ? 'resultado' : $tela;
 ?><!doctype html>
 <html lang="pt-BR">
 <head>
@@ -73,6 +73,7 @@ $parte = in_array($tela, ['saiu', 'enviado', 'nova-senha-ok', 'link-invalido', '
 </main>
 
 <script src="<?php echo esc_url($versao('assets/conta.js')); ?>" defer></script>
+<?php if ($tela === 'enviar') : ?><script src="<?php echo esc_url($versao('assets/envio.js')); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>

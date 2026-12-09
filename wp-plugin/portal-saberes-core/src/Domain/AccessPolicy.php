@@ -37,4 +37,19 @@ final class AccessPolicy
     {
         return !$v->logado;
     }
+
+    /**
+     * Entrou, mas não faz parte deste povo. O login vale para a rede toda (uma sessão só);
+     * a permissão é de cada povo. Avisar logo ao entrar evita descobrir o bloqueio só no conteúdo.
+     */
+    public function foraDoPovo(Visitante $v): bool
+    {
+        return $v->logado && !$v->membroDoPovo && !$v->curador;
+    }
+
+    /** Enviar material ao acervo de um povo: só quem entrou e faz parte dele (ou a curadoria). */
+    public function podeEnviar(Visitante $v): bool
+    {
+        return $v->logado && ($v->membroDoPovo || $v->curador);
+    }
 }

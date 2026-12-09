@@ -1,0 +1,43 @@
+---
+title: Login vale para a rede inteira; a permissão é de cada povo
+author: Prodevrafaelsoares
+date: 2026-12-09
+branch: feat/rede-acesso-midia
+cost: { minutes: 23, tokens: 454477 }
+id: l-20ffc0a0
+scope: repo
+status: active
+src: agent
+touches:
+  - wp-plugin/portal-saberes-core/src/Domain/AccessPolicy.php
+  - wp-plugin/portal-saberes-core/src/Infrastructure/TenantRepository.php
+  - wp-plugin/portal-saberes-core/src/Http/EstadoConta.php
+  - wp-plugin/portal-saberes-core/src/Http/LoginController.php
+  - wp-plugin/portal-saberes-core/src/Plugin.php
+  - wp-plugin/portal-saberes-core/src/Portal.php
+  - wp-theme/portal-saberes/parts/conta/resultado.php
+  - wp-plugin/portal-saberes-core/tests/fixtures-acesso.php
+  - wp-plugin/portal-saberes-core/tests/contas-teste.php
+  - docs/CONTAS-TESTE.md
+---
+
+## Decided
+Uma sessão só para todas as aldeias (multisite em subdiretório, cookie com caminho `/`). Autenticação é da rede; autorização é por povo (membro do site). Quem entra num povo do qual não faz parte vê na hora a tela "fora do povo", com links para os povos dela, em vez de descobrir o bloqueio só no conteúdo.
+O freio de senha fica no filtro `authenticate` do WordPress, com um contador só (espaço "login") para todas as portas: /entrar/, wp-login.php, XML-RPC e REST. Errar por uma porta bloqueia as outras. Quem conta erro e zera ao acertar é o FreioLogin; o LoginController só consulta antes (para a mensagem com Retry-After) e traduz o erro do freio em 429.
+O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel neste povo (ou o aviso "você não faz parte deste povo"), os povos da conta com "você está aqui", atalhos do painel só para quem edita (colaboração, curadoria, administração), "Sair" e "Sair de todos os aparelhos". A pessoa escolheu os quatro blocos.
+
+## Tried and ruled out
+Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
+Contar só no LoginController: medido em 9/12/2026, 7 senhas erradas seguidas no wp-login.php, 7 numa única requisição XML-RPC (system.multicall) e 7 pela REST com senha de aplicativo passavam sem bloqueio, e nem somavam no contador do /entrar/.
+Manter o botão levando direto à tela "Sair da sua conta?": a conta de outro povo não tinha como saber que estava fora do povo, nem como ir para o próprio acervo. Na capa com a pintura, o botão abria o painel "Área da comunidade"; esse painel virou um item do menu, para não perder o acesso.
+
+## Watch out
+O portal comum (site principal) não é de nenhum povo e as contas normalmente não são membros dele: o aviso só vale quando o site atual é um povo. Conta de teste cadastrada em outro site por sobra de teste manual faz os testes de acesso darem 200 onde deviam dar 403; o fixture agora limpa isso.
+
+In the code: AccessPolicy::foraDoPovo (regra), LoginController::foraDoPovo (só em site de povo, POST → redirect → GET), TenantRepository::daPessoa (povos da conta), tela EstadoConta::FORA_DO_POVO, textos fora_* no ConteudoPadrao do tema. Testes: tests/dominio.php e tests/acesso-http.sh (seção "Sessão única na rede").
+O filtro roda na prioridade 99, depois de o WordPress conferir a senha (20 e 30): numa prioridade mais baixa, wp_authenticate_username_password sobrescreve o WP_Error e o bloqueio some. Não chamar `falhou()` no controller: o `wp_login_failed` já conta, e seria erro em dobro. Os nomes de usuário vazam por /wp-json/wp/v2/users e ?author=N; a lista REST continua para quem tem `edit_posts`, porque o editor de blocos usa a lista de autores.
+
+In the code: src/Seguranca/ (FreioLogin, PortasFechadas, SemEnumeracaoUsuarios, CabecalhosSeguranca), registrados em Plugin::boot com o mesmo LimiteTentativas do LoginController; docker/htaccess-multisite (xmlrpc, readme, tests/ e config/ do plugin, PHP em uploads, arquivos ocultos); DISALLOW_FILE_EDIT no docker-compose. Testes: seção "Segurança da instalação" em tests/acesso-http.sh.
+A capa apaga o contorno de foco de tudo com !important; o menu precisa do próprio :focus-visible com !important. A capa também põe caixa alta e espaçamento no body; o menu volta ao normal. "Sair de todos os aparelhos" destrói todas as sessões da conta (WP_Session_Tokens::destroy_all) e mostra a tela saiu-todos.
+
+In the code: parts/menu-conta.php, assets/menu-conta.css e menu-conta.js (tema); Portal::sessao/menuConta, Infrastructure/PapelAtual, TenantRepository::daPessoa (marca o povo atual), SairController::urlTodos (plugin). Testes: seção "Menu da conta" em tests/acesso-http.sh.

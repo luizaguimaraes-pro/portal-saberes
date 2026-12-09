@@ -52,6 +52,10 @@ $ps_link = static function (array $i): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap">
 
+  <?php if ($ps_sessao['logado']) : ?>
+  <link rel="stylesheet" href="<?php echo esc_url($ps_theme . 'assets/menu-conta.css?v=' . filemtime(get_theme_file_path('assets/menu-conta.css'))); ?>">
+  <script src="<?php echo esc_url($ps_theme . 'assets/menu-conta.js?v=' . filemtime(get_theme_file_path('assets/menu-conta.js'))); ?>" defer></script>
+  <?php endif; ?>
   <style>
     :root {
       --papel: #FAF8F3;
@@ -1760,11 +1764,32 @@ $ps_link = static function (array $i): string {
       .menu-cenario a:not(.atalho-todas):hover { transform: none; color: var(--tinta); text-decoration-color: var(--urucum); }
     }
 
-    /* Menu móvel */
+    /* Menu móvel: tela cheia e opaco; a página por trás não aparece nem rola */
     .painel-menu {
       background: var(--papel);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+      justify-content: safe center;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: max(96px, env(safe-area-inset-top));
+      padding-bottom: max(32px, env(safe-area-inset-bottom));
+    }
+    html.menu-movel-aberto,
+    html.menu-movel-aberto body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    html.menu-movel-aberto body {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+    html.menu-movel-aberto .topo-acoes {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
     }
 
     .painel-menu ul { gap: 0; }
@@ -2696,14 +2721,8 @@ $ps_link = static function (array $i): string {
         <a <?php echo $ps_link($item); ?>><?php echo esc_html($item['titulo']); ?></a>
       <?php endforeach; ?>
     </nav>
-    <?php if ($ps_sessao['logado'] && $ps->temPintura()) : ?>
-    <button class="btn-entrar btn-conta" type="button" data-abrir="comunidade" aria-label="<?php echo esc_attr('Área da comunidade · ' . $ps_sessao['nome']); ?>">
-      <svg aria-hidden="true"><use href="#i-pessoa" /></svg><span><?php echo esc_html($ps_sessao['primeiroNome']); ?></span>
-    </button>
-    <?php elseif ($ps_sessao['logado']) : ?>
-    <a class="btn-entrar btn-conta" href="<?php echo esc_url($ps_sessao['urlConta']); ?>" aria-label="<?php echo esc_attr($ps_sessao['nome'] . ' · ' . $ps->texto('botao_sair')); ?>">
-      <svg aria-hidden="true"><use href="#i-pessoa" /></svg><span><?php echo esc_html($ps_sessao['primeiroNome']); ?></span>
-    </a>
+    <?php if ($ps_sessao['logado']) : // menu da conta: quem sou aqui, meus povos, atalhos, sair ?>
+    <?php get_template_part('parts/menu-conta', null, ['sessao' => $ps_sessao, 'comunidade' => $ps->temPintura()]); ?>
     <?php elseif ($ps->temPintura()) : ?>
     <button class="btn-entrar" type="button" data-abrir="comunidade">
       <svg aria-hidden="true"><use href="#i-cadeado" /></svg><span><?php echo $ps_t('botao_entrar'); ?></span>
@@ -3228,11 +3247,37 @@ $ps_link = static function (array $i): string {
     const painelMenu = $("#painel-menu");
     const botaoMenu = $("#botao-menu");
 
+    // O que fica atrás do menu aberto: não rola, não recebe toque nem foco (inert)
+    const atrasDoMenu = Array.from(document.body.children)
+      .filter((el) => el !== painelMenu && el.id !== "topo-acoes" && !["SCRIPT", "STYLE", "LINK"].includes(el.tagName));
+    // Trava a rolagem fixando o body onde está (o Safari antigo ignora overflow:hidden no toque) e devolve ao fechar
+    let yAntesDoMenu = 0;
+    function travarRolagem(travar) {
+      const html = document.documentElement;
+      if (travar === html.classList.contains("menu-movel-aberto")) return;
+      if (travar) {
+        yAntesDoMenu = scrollY;
+        document.body.style.top = `-${yAntesDoMenu}px`;
+      }
+      html.classList.toggle("menu-movel-aberto", travar);
+      if (!travar) {
+        document.body.style.top = "";
+        html.style.scrollBehavior = "auto"; // volta sem animar
+        scrollTo(0, yAntesDoMenu);
+        html.style.scrollBehavior = "";
+      }
+    }
     function abreMenuMovel(abrir) {
       if (!painelMenu || !botaoMenu) return;
       painelMenu.classList.toggle("aberto", abrir);
       botaoMenu.setAttribute("aria-expanded", String(abrir));
+      botaoMenu.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+      travarRolagem(abrir);
+      for (const el of atrasDoMenu) el.inert = abrir;
+      if (abrir) painelMenu.querySelector("a, button")?.focus({ preventScroll: true });
     }
+    // Girou o celular ou alargou a janela até o menu de desktop: não deixa a página travada
+    matchMedia("(min-width: 1025px)").addEventListener("change", (m) => { if (m.matches) abreMenuMovel(false); });
     if (botaoMenu && painelMenu) {
       botaoMenu.addEventListener("click", () => abreMenuMovel(botaoMenu.getAttribute("aria-expanded") !== "true"));
       painelMenu.addEventListener("click", (e) => {

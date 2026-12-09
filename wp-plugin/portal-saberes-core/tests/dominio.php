@@ -60,6 +60,11 @@ foreach ($tabela as $perfil => [$pub, $povo, $prof]) {
 confere('visiveis membro', array_map(fn($n) => $n->value, $p->visiveis($perfis['membro'])), ['publico', 'povo']);
 confere('anonimo precisa entrar', $p->precisaEntrar($perfis['anonimo']), true);
 confere('logado não precisa entrar', $p->precisaEntrar($perfis['logado-outro']), false);
+// Sessão única na rede, permissão por povo: só quem entrou sem fazer parte daqui vê o aviso
+foreach (['anonimo' => false, 'logado-outro' => true, 'prof-outro' => true, 'membro' => false, 'professor' => false, 'curador' => false] as $perfil => $esperado) {
+    confere("$perfil fora do povo", $p->foraDoPovo($perfis[$perfil]), $esperado);
+}
+confere('curador sem ser membro não é fora', $p->foraDoPovo(new V(logado: true, curador: true)), false);
 
 // Entrada desconhecida nunca abre mais que o padrão
 confere('nivel lixo -> padrão', N::deEntrada('admin', N::Povo), N::Povo);

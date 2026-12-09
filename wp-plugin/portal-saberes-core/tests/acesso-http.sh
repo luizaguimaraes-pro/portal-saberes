@@ -38,6 +38,14 @@ r=$(post "$D/m" --data-urlencode 'identificador=ps_membro' --data-urlencode "sen
 ok "redirect externo vira capa" "${r#*|}" "$B/"
 r=$(post "$D/e" --data-urlencode 'identificador=ps_membro@exemplo.org' --data-urlencode "senha=$SENHA" --data-urlencode "redirect_to=$B/saberes/arte/"); ok "login por email" "$r" "302|$B/saberes/arte/"
 r=$(curl -s -b "$D/m" -o /dev/null -w '%{http_code}|%{redirect_url}' "$B/entrar/"); ok "logado em /entrar/ volta" "${r%%|*}" 302
+
+# --- Sessão única na rede, permissão por povo ---
+r=$(post "$D/fk" --data-urlencode 'identificador=ps_kaingang' --data-urlencode "senha=$SENHA" --data-urlencode "redirect_to=$B/"); ok "fora do povo: login ok" "${r%%|*}" 302
+tem "fora do povo: volta para entrar" "${r#*|}" "$B/entrar/?redirect_to="
+c=$(curl -s -b "$D/fk" -w '|%{http_code}' "${r#*|}"); ok "fora do povo: tela 200" "${c##*|}" 200
+tem "fora do povo: avisa" "$c" "ainda não faz parte deste povo"
+tem "fora do povo: leva ao próprio povo" "$c" "/kaingang/"
+r=$(curl -s -b "$D/fk" -o /dev/null -w '%{http_code}' "${B%/xokleng}/kaingang/entrar/"); ok "mesma sessão no próprio povo" "$r" 302
 login ps_prof; login ps_kaingang
 
 # --- Página do conteúdo ---
@@ -115,5 +123,42 @@ if [ -n "$PS_WP" ]; then
   ok "link usado não vale de novo" "$r" 410
   $PS_WP user update ps_membro --user_pass="$SENHA" >/dev/null 2>&1
 fi
+
+# --- Menu da conta ---
+c=$(curl -s -b "$D/ps_prof" "$B/")
+tem "menu: papel neste povo" "$c" "Professor indígena no acervo"
+tem "menu: povo atual marcado" "$c" "você está aqui"
+tem "menu: sair de todos" "$c" "Sair de todos os aparelhos"
+naotem "menu: professor sem atalho do painel" "$c" "Enviar novo registro"
+tem "menu: fora do povo avisa" "$(curl -s -b "$D/ps_kaingang" "$B/")" "Você não faz parte do povo"
+naotem "menu: anônimo não tem menu" "$(curl -s "$B/")" "menu-conta-painel"
+# Sair de todos: duas sessões da mesma conta; sair por uma derruba a outra
+login ps_membro; cp "$D/ps_membro" "$D/outro"; login ps_membro
+u=$(curl -s -b "$D/ps_membro" "$B/" | grep -o 'href="[^"]*todos=1[^"]*"' | head -1 | sed 's/href="//;s/"$//;s/&#038;/\&/g;s/&amp;/\&/g')
+r=$(curl -s -b "$D/ps_membro" -c "$D/ps_membro" -o /dev/null -w '%{http_code}|%{redirect_url}' "$u"); ok "sair de todos" "$r" "302|$B/sair/?feito=todos"
+tem "sair de todos: tela" "$(curl -s "$B/sair/?feito=todos")" "Você saiu de todos os aparelhos"
+ok "outra sessão caiu" "$(curl -s -b "$D/outro" -o /dev/null -w '%{http_code}' "$B/acervo/teste-acesso-povo/")" 302
+
+# --- Segurança da instalação ---
+R="${B%/xokleng}"
+# Um contador para todas as portas: errar no wp-login.php bloqueia também o /entrar/
+U=ps_porta_$RANDOM
+for i in 1 2 3 4 5; do curl -s -o /dev/null --data-urlencode "log=${U}" --data-urlencode "pwd=errada${i}" "$B/wp-login.php"; done
+r=$(post "$D/p" --data-urlencode "identificador=${U}" --data-urlencode 'senha=x'); ok "erros no wp-login.php contam no /entrar/" "${r%%|*}" 429
+ok "xmlrpc fechado" "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '<methodCall><methodName>system.listMethods</methodName></methodCall>' "$R/xmlrpc.php")" 403
+ok "xmlrpc fechado no povo" "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'x' "$B/xmlrpc.php")" 403
+ok "REST não lista usuários" "$(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/wp/v2/users")" 404
+ok "REST não mostra usuário 1" "$(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/wp/v2/users/1")" 404
+r=$(curl -s -o /dev/null -w '%{http_code}|%{redirect_url}' "$R/?author=1"); ok "?author=1 não revela login" "$r" "404|"
+naotem "mapa do site sem autores" "$(curl -s "$B/wp-sitemap.xml")" "wp-sitemap-users"
+ok "readme.html fechado" "$(curl -s -o /dev/null -w '%{http_code}' "$R/readme.html")" 403
+ok "testes do plugin fechados" "$(curl -s -o /dev/null -w '%{http_code}' "$R/wp-content/plugins/portal-saberes-core/tests/acesso-http.sh")" 403
+ok "config do plugin fechada" "$(curl -s -o /dev/null -w '%{http_code}' "$R/wp-content/plugins/portal-saberes-core/config/portal.php")" 403
+ok "arquivo oculto fechado" "$(curl -s -o /dev/null -w '%{http_code}' "$R/.htaccess")" 403
+ok "senha de aplicativo desligada" "$(curl -s -o /dev/null -w '%{http_code}' -u "ps_membro:${SENHA}" "$B/wp-json/wp/v2/settings")" 401
+c=$(curl -s -D - "$B/" -o "$D/capa")
+tem "nosniff" "$c" "X-Content-Type-Options: nosniff"; tem "frame" "$c" "X-Frame-Options: SAMEORIGIN"
+tem "referrer" "$c" "Referrer-Policy: strict-origin"; tem "permissions" "$c" "Permissions-Policy:"
+naotem "sem X-Pingback" "$c" "X-Pingback"; naotem "sem versão do WordPress" "$(cat "$D/capa")" 'name="generator"'
 
 echo "$OK ok, $NOK falhas"; rm -rf "$D"; [ $NOK -eq 0 ]

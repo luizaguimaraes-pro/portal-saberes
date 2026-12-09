@@ -5,6 +5,7 @@ namespace PortalSaberes\Infrastructure\Armazenamento;
 
 use PortalSaberes\Domain\Armazenamento;
 use PortalSaberes\Domain\ChaveObjeto;
+use PortalSaberes\Domain\Visibilidade;
 
 /** Armazenamento em S3 (MinIO, AWS S3, Cloudflare R2...). Envio por streaming: vídeos grandes não vão para a memória. */
 final class S3Armazenamento implements Armazenamento
@@ -22,10 +23,15 @@ final class S3Armazenamento implements Armazenamento
             throw new \RuntimeException("Arquivo local não encontrado: $caminhoLocal");
         }
         $url = $this->url($this->c->endpoint, $chave);
-        $cab = $this->assinatura->cabecalhos('PUT', $url, hash_file('sha256', $caminhoLocal), [
+        $extras = [
             'content-type' => $tipoMime ?: 'application/octet-stream',
             'cache-control' => 'public, max-age=31536000, immutable', // nome muda quando o arquivo muda
-        ]);
+        ];
+        if ($chave->visibilidade() === Visibilidade::Restrito) {
+            $extras['x-amz-server-side-encryption'] = 'AES256';
+            $extras['cache-control'] = 'private, max-age=31536000, immutable';
+        }
+        $cab = $this->assinatura->cabecalhos('PUT', $url, hash_file('sha256', $caminhoLocal), $extras);
         $fp = fopen($caminhoLocal, 'rb');
         try {
             [$status, $corpo] = $this->requisitar('PUT', $url, $cab, [

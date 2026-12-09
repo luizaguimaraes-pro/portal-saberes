@@ -8,11 +8,27 @@ $u = $c['urls'];
 // tela => [ícone, [rótulo, url, classe]...]
 $acoes = [
     'saiu'          => ['ok', [['Voltar à capa', $u['capa'], 'primario'], ['Entrar de novo', $u['entrar'], 'contorno']]],
+    'saiu-todos'    => ['ok', [['Voltar à capa', $u['capa'], 'primario'], ['Entrar de novo', $u['entrar'], 'contorno']]],
     'enviado'       => ['carta', [['Voltar para entrar', $u['entrar'], 'primario'], ['Pedir outro link', $u['recuperar'], 'contorno']]],
     'nova-senha-ok' => ['ok', [['Entrar no acervo', $u['entrar'], 'primario']]],
     'link-invalido' => ['alerta', [['Pedir outro link', $u['recuperar'], 'primario'], ['Voltar para entrar', $u['entrar'], 'contorno']]],
     'sem-acesso'    => ['cadeado', [['Voltar à capa', $u['capa'], 'primario'], ['Entrar com outra conta', $u['trocar'], 'contorno']]],
+    'material-enviado' => ['ok', [['Enviar outro material', $u['enviar'], 'primario'], ['Voltar à capa', $u['capa'], 'contorno']]],
+    'pedido-enviado' => ['carta', [['Voltar à capa', $u['capa'], 'primario']]],
+    'envio-sem-povo' => ['cadeado', [
+        ...array_map(static fn(array $p): array => ['Enviar ao acervo ' . $p['nome'], trailingslashit($p['url']) . 'enviar/', 'contorno'], array_slice($c['povos'], 0, 3)),
+        ['Voltar à capa', $u['capa'], 'contorno'],
+    ]],
+    // Os povos da pessoa vêm primeiro: é o caminho que ela provavelmente procurava
+    'fora-do-povo'  => ['cadeado', [
+        ...array_map(static fn(array $p): array => ['Ir para o acervo ' . $p['nome'], $p['url'], 'contorno'], array_slice($c['povos'], 0, 3)),
+        ['Ver o acervo aberto daqui', $u['capa'], 'contorno'],
+        ['Entrar com outra conta', $u['trocar'], 'contorno'],
+    ]],
 ][$c['tela']] ?? ['ok', [['Voltar à capa', $u['capa'], 'primario']]];
+if (in_array($c['tela'], ['fora-do-povo', 'envio-sem-povo'], true)) {
+    $acoes[1][0][2] = 'primario'; // o primeiro caminho é o destaque
+}
 $icones = [
     'ok'      => 'M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z',
     'carta'   => 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z',

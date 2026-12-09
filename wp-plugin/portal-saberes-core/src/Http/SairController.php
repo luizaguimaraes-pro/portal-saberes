@@ -26,10 +26,16 @@ final class SairController extends ControladorConta
         }, 10, 2);
     }
 
+    /** Sai deste e de todos os outros aparelhos (link com nonce, como o "sair" comum). */
+    public static function urlTodos(): string
+    {
+        return self::url(['_wpnonce' => wp_create_nonce(self::NONCE), 'todos' => '1']);
+    }
+
     protected function atender(): void
     {
         if (!empty($_GET['feito']) || !is_user_logged_in()) {
-            $this->tela(EstadoConta::SAIU);
+            $this->tela(($_GET['feito'] ?? '') === 'todos' ? EstadoConta::SAIU_TODOS : EstadoConta::SAIU);
             return;
         }
         $origem = $this->ehPost() ? $this->post() : wp_unslash($_GET);
@@ -37,8 +43,13 @@ final class SairController extends ControladorConta
         if (is_string($nonce) && wp_verify_nonce($nonce, self::NONCE)) {
             $temDestino = !empty($origem['redirect_to']);
             $destino = $this->destino($origem['redirect_to'] ?? '');
+            $todos = !empty($origem['todos']);
+            if ($todos) {
+                // Encerra também as sessões abertas em outros aparelhos (ex.: telecentro), não só este cookie
+                \WP_Session_Tokens::get_instance(get_current_user_id())->destroy_all();
+            }
             wp_logout();
-            $this->irPara($temDestino ? $destino : self::url(['feito' => '1']));
+            $this->irPara($temDestino && !$todos ? $destino : self::url(['feito' => $todos ? 'todos' : '1']));
         }
         $this->tela(EstadoConta::SAIR);
         $this->formulario(self::NONCE, []);

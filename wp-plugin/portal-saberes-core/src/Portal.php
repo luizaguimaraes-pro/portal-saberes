@@ -11,6 +11,7 @@ use PortalSaberes\Infrastructure\AcervoRepository;
 use PortalSaberes\Infrastructure\AreaRepository;
 use PortalSaberes\Infrastructure\Config;
 use PortalSaberes\Infrastructure\PainelRepository;
+use PortalSaberes\Infrastructure\PapelAtual;
 use PortalSaberes\Infrastructure\PerguntaRepository;
 use PortalSaberes\Infrastructure\SaberRepository;
 use PortalSaberes\Infrastructure\TenantRepository;
@@ -80,7 +81,7 @@ final class Portal
         global $wp; // caminho relativo ao site atual (REQUEST_URI já traz o /povo/ e duplicaria)
         $aqui = home_url(user_trailingslashit((string) ($wp->request ?? '')));
         $nome = $v->logado ? (string) ($u->display_name ?: $u->user_login) : '';
-        return [
+        $sessao = [
             'logado'       => $v->logado,
             'nome'         => $nome,
             'primeiroNome' => $nome !== '' ? (string) strtok($nome, ' ') : '',
@@ -88,6 +89,31 @@ final class Portal
             'urlEntrar'    => wp_login_url($aqui),
             'urlSair'      => wp_logout_url(), // sai direto e mostra "Você saiu" (SairController)
             'urlConta'     => \PortalSaberes\Http\SairController::url(), // sem nonce: pede confirmação
+        ];
+        return $v->logado ? $sessao + self::menuConta($u, $v) : $sessao;
+    }
+
+    /**
+     * Menu da conta no topo: quem a pessoa é aqui, os povos dela, atalhos de quem edita e as saídas.
+     * Só para quem entrou. "Fora do povo" usa a mesma regra do aviso no login (AccessPolicy).
+     */
+    private static function menuConta(\WP_User $u, \PortalSaberes\Domain\Visitante $v): array
+    {
+        $povoAtual = (new TenantRepository())->atual();
+        $atalhos = [];
+        if ($povoAtual !== null && (new \PortalSaberes\Domain\AccessPolicy())->podeEnviar($v)) {
+            $atalhos[] = ['rotulo' => 'Enviar material ao acervo', 'url' => \PortalSaberes\Http\EnviarController::url()];
+        }
+        if (current_user_can('edit_posts')) {
+            $atalhos[] = ['rotulo' => 'Abrir o painel do acervo', 'url' => admin_url()];
+        }
+        return [
+            'papel'        => PapelAtual::rotulo($u),
+            'povoAtual'    => $povoAtual?->nome ?? '',
+            'foraDoPovo'   => $povoAtual !== null && (new \PortalSaberes\Domain\AccessPolicy())->foraDoPovo($v),
+            'povos'        => (new TenantRepository())->daPessoa($u->ID),
+            'atalhos'      => $atalhos,
+            'urlSairTodos' => \PortalSaberes\Http\SairController::urlTodos(),
         ];
     }
 
@@ -108,6 +134,8 @@ final class Portal
             'lembrar'    => $e->lembrar,
             'destino'    => $e->destino ?: home_url('/'),
             'usuario'    => $e->usuario,
+            'povos'      => $e->povos,
+            'extra'      => $e->extra,
             'sessao'     => self::sessao(),
             'urls'       => [
                 'capa'      => home_url('/'),
@@ -115,6 +143,8 @@ final class Portal
                 'recuperar' => RecuperarSenhaController::url(),
                 'sair'      => wp_logout_url(),
                 'trocar'    => wp_logout_url(wp_login_url($e->destino ?: home_url('/'))),
+                'enviar'    => \PortalSaberes\Http\EnviarController::url(),
+                'pedir'     => \PortalSaberes\Http\PedirController::url(),
             ],
         ];
     }

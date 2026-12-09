@@ -17,6 +17,8 @@ x-wp-env: &wp-env
     define('PATH_CURRENT_SITE', '/');
     define('SITE_ID_CURRENT_SITE', 1);
     define('BLOG_ID_CURRENT_SITE', 1);
+    // Painel não edita PHP de tema/plugin: código só entra por deploy (conta de admin roubada não vira execução de código)
+    define('DISALLOW_FILE_EDIT', true);
 
 services:
   db:
@@ -39,6 +41,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${PS_MINIO_USUARIO_ROOT}
       MINIO_ROOT_PASSWORD: ${PS_MINIO_SENHA_ROOT}
+      MINIO_KMS_SECRET_KEY: ${PS_MINIO_KMS_CHAVE}
     ports:
       - "${PS_MINIO_PORTA_API:-9000}:9000"              # API: navegadores baixam a mídia pública daqui
       - "127.0.0.1:${PS_MINIO_PORTA_CONSOLE:-9001}:9001" # console de administração: só nesta máquina
@@ -63,16 +66,41 @@ services:
     depends_on:
       db: { condition: service_healthy }
       minio-init: { condition: service_completed_successfully }
+      clamav: { condition: service_started }
     ports: ["${PS_PORTA}:80"]
     env_file: .env
     environment:
       <<: *wp-env
       WORDPRESS_DEBUG: ${PS_DEBUG:-0}
+      # Envio de material: antivírus e quarentena (fora da pasta pública; some ao reiniciar o contêiner)
+      PS_CLAMAV_HOST: clamav
+      PS_CLAMAV_PORTA: "3310"
+      PS_QUARENTENA: /tmp/ps-quarentena
     volumes:
       - wp:/var/www/html
       - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
       - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
       - ./docker/htaccess-multisite:/var/www/html/.htaccess:ro
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Antivírus dos arquivos enviados ao acervo. Só a rede interna fala com ele (sem porta publicada).
+  # Na primeira subida baixa as assinaturas (alguns minutos); até lá o envio é recusado, nunca aceito sem exame.
+  # Usa ~1 a 1,5 GB de RAM. Limites de 1100 MB: o maior arquivo aceito é um vídeo de 1 GB.
+  clamav:
+    image: clamav/clamav:stable
+    environment:
+      CLAMD_CONF_StreamMaxLength: 1100M
+      CLAMD_CONF_MaxScanSize: 1100M
+      CLAMD_CONF_MaxFileSize: 1100M
+      CLAMD_CONF_ReadTimeout: "300"
+      CLAMD_CONF_AlertEncrypted: "yes"
+      CLAMD_CONF_AlertBrokenExecutables: "yes"
+    volumes: [clamav:/var/lib/clamav]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      retries: 20
+      start_period: 300s
 
   # Prepara a rede de forma idempotente (instala, ativa plugin/tema, cria os sites dos povos) e sai.
   setup:
@@ -89,6 +117,7 @@ services:
     entrypoint: ["sh", "/setup.sh"]
 
 volumes:
+  clamav:
   db:
   wp:
   midia:

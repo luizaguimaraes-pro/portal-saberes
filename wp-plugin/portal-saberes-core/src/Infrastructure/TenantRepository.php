@@ -55,6 +55,29 @@ final class TenantRepository
         return $lista;
     }
 
+    /**
+     * Povos dos quais a pessoa faz parte (menu da conta, aviso "fora do povo"). `atual` marca o site aberto.
+     * @return list<array{nome:string,url:string,atual:bool}>
+     */
+    public function daPessoa(int $usuarioId): array
+    {
+        if (!is_multisite() || $usuarioId <= 0) {
+            return [];
+        }
+        $lista = [];
+        foreach (get_blogs_of_user($usuarioId) as $site) {
+            $id = (int) $site->userblog_id;
+            if (!empty($site->archived) || !empty($site->deleted)) {
+                continue;
+            }
+            $povo = $this->montar((string) get_blog_option($id, self::OPCAO_POVO, ''), (string) get_blog_option($id, self::OPCAO_NOME, ''), []);
+            if ($povo) {
+                $lista[] = ['nome' => $povo->nome, 'url' => get_home_url($id, '/'), 'atual' => $id === get_current_blog_id()];
+            }
+        }
+        return $lista;
+    }
+
     public static function slugValido(string $slug): bool
     {
         return isset(Config::povos()[$slug]);

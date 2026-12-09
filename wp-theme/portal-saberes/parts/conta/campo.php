@@ -1,7 +1,8 @@
 <?php
 /**
  * Campo de formulário das telas de conta. $args: c (estado), nome, rotulo, tipo, autocomplete,
- * dica (texto abaixo), link ([texto, url] à direita do rótulo), senha (bool: botão Mostrar + Caps Lock).
+ * dica (texto abaixo), link ([texto, url] à direita do rótulo), senha (bool: botão Mostrar + Caps Lock),
+ * texto (bool: escrita comum, com corretor e maiúscula automática — títulos e nomes).
  * Erro do servidor já vem marcado (aria-invalid + mensagem): funciona sem JS.
  */
 if (!defined('ABSPATH')) {
@@ -16,7 +17,7 @@ $ids = trim(($args['dica'] ?? '') !== '' ? "dica-$nome " : '') . " erro-$nome" .
 ?>
 <div class="campo<?php echo $erro !== '' ? ' com-erro' : ''; ?>">
   <div class="campo-linha">
-    <label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?></label>
+    <label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo $regra && empty($regra['obrigatorio']) ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label>
     <?php if (!empty($args['link'])) : ?><a class="link-discreto" href="<?php echo esc_url($args['link'][1]); ?>"><?php echo esc_html($args['link'][0]); ?></a><?php endif; ?>
   </div>
   <?php if (($args['dica'] ?? '') !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['dica']); ?></p><?php endif; ?>
@@ -26,7 +27,7 @@ $ids = trim(($args['dica'] ?? '') !== '' ? "dica-$nome " : '') . " erro-$nome" .
       <?php echo isset($regra['max']) ? 'maxlength="' . (int) $regra['max'] . '"' : ''; ?>
       <?php echo isset($regra['min']) ? 'minlength="' . (int) $regra['min'] . '"' : ''; ?>
       autocomplete="<?php echo esc_attr($args['autocomplete'] ?? 'off'); ?>"
-      <?php echo $senha ? '' : 'autocapitalize="none" autocorrect="off" spellcheck="false"'; ?>
+      <?php echo $senha || !empty($args['texto']) ? '' : 'autocapitalize="none" autocorrect="off" spellcheck="false"'; ?>
       value="<?php echo $senha ? '' : esc_attr($c['valores'][$nome] ?? ''); ?>"
       aria-describedby="<?php echo esc_attr(trim($ids)); ?>"<?php echo $erro !== '' ? ' aria-invalid="true"' : ''; ?>>
     <?php if ($senha) : ?><button class="ver-senha" type="button" aria-controls="<?php echo esc_attr($nome); ?>" aria-pressed="false" data-ver-senha hidden>Mostrar</button><?php endif; ?>

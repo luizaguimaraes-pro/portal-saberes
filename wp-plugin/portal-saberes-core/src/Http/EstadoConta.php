@@ -11,13 +11,20 @@ final class EstadoConta
 {
     public const ENTRAR        = 'entrar';
     public const SEM_ACESSO    = 'sem-acesso';
+    public const FORA_DO_POVO  = 'fora-do-povo';
     public const SAIR          = 'sair';
     public const SAIU          = 'saiu';
+    public const SAIU_TODOS    = 'saiu-todos';
     public const RECUPERAR     = 'recuperar';
     public const ENVIADO       = 'enviado';
     public const NOVA          = 'nova-senha';
     public const NOVA_OK       = 'nova-senha-ok';
     public const LINK_INVALIDO = 'link-invalido';
+    public const ENVIAR        = 'enviar';
+    public const ENVIADO_MATERIAL = 'material-enviado';
+    public const ENVIO_SEM_POVO = 'envio-sem-povo';
+    public const PEDIR         = 'pedir';
+    public const PEDIDO_OK     = 'pedido-enviado';
 
     public bool $ativo = false;
     public string $tela = self::ENTRAR;
@@ -33,4 +40,8 @@ final class EstadoConta
     public array $regras = [];
     /** Login da conta em recuperação (campo oculto, ajuda gerenciadores de senha). */
     public string $usuario = '';
+    /** @var list<array{nome:string,url:string}> povos de quem entrou, quando está fora deste */
+    public array $povos = [];
+    /** Dados próprios de cada tela (opções de campos, limites de arquivo, endereços da API...). */
+    public array $extra = [];
 }

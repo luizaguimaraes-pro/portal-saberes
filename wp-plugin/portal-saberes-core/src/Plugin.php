@@ -28,10 +28,22 @@ final class Plugin
     public static function boot(): void
     {
         $niveis = new Infrastructure\NivelRepository();
-        $guarda = new Http\AccessGuard(new Domain\AccessPolicy(), self::visitantes(), $niveis, self::estadoConta());
+        $politica = new Domain\AccessPolicy();
+        $limiteLogin = Infrastructure\LimiteTentativas::daConfig('login'); // um contador para todas as portas de login
+        $guarda = new Http\AccessGuard($politica, self::visitantes(), $niveis, self::estadoConta());
         $s3 = Infrastructure\Armazenamento\S3Config::doAmbiente();
         $arm = $s3 ? new Infrastructure\Armazenamento\S3Armazenamento($s3) : null;
         $offload = $arm ? new Midia\OffloadMidia($arm, $s3->linkSegundos, $niveis, $guarda) : null;
+        // Envio de material: arquivos chegam em partes, são inspecionados e só então viram saber pendente
+        $povos = new Infrastructure\TenantRepository();
+        $arquivos = new Infrastructure\ArquivoRepository();
+        $quarentena = Infrastructure\Quarentena::doAmbiente();
+        $recebimento = new Envio\RecebimentoArquivos(
+            $arquivos, $quarentena,
+            new Domain\Arquivo\InspetorArquivo(Infrastructure\ClamAv::doAmbiente()),
+            new Infrastructure\ImagemSegura(),
+        );
+        $pedidos = new Infrastructure\PedidoRepository();
         (new self([
             new Infrastructure\ContentTypes(),
             self::setup(),
@@ -43,12 +55,29 @@ final class Plugin
             new Admin\AcessoMetaBox($niveis),
             $guarda,
             // Telas de conta: cada uma é um controller; o tema desenha (template-conta.php)
-            new Http\LoginController(self::estadoConta(), Infrastructure\LimiteTentativas::daConfig('login')),
+            new Http\LoginController(
+                self::estadoConta(), $limiteLogin,
+                $politica, self::visitantes(), new Infrastructure\TenantRepository(),
+            ),
             new Http\SairController(self::estadoConta()),
             new Http\RecuperarSenhaController(self::estadoConta(), Infrastructure\LimiteTentativas::daConfig('senha')),
             new Http\NovaSenhaController(self::estadoConta()),
             new Http\TemplateConta(self::estadoConta()),
             new Http\WpLoginRedirect(),
+            // Envio de material ao acervo e pedido de material em alta resolução
+            new Envio\Manutencao($recebimento),
+            new Http\EnvioArquivosRest($recebimento, $politica, self::visitantes(), $povos),
+            new Http\EnviarController(self::estadoConta(), $politica, self::visitantes(), $povos, $arquivos,
+                new Envio\PublicacaoEnvio($arquivos, $quarentena, $niveis)),
+            new Http\PedirController(self::estadoConta(), $pedidos, $povos, $guarda),
+            new Envio\Notificacoes(),
+            new Admin\PedidosPagina($pedidos),
+            new Admin\EnvioMetaBox(),
+            // Segurança da instalação: freio em toda autenticação, portas sem uso fechadas, sem expor logins e versão
+            new Seguranca\FreioLogin($limiteLogin),
+            new Seguranca\PortasFechadas(),
+            new Seguranca\SemEnumeracaoUsuarios(),
+            new Seguranca\CabecalhosSeguranca(),
             // Mídia: armazenamento S3 (desligado sem PS_S3_* no .env)
             new Midia\SaudeArmazenamento($arm),
             ...($offload ? [$offload] : []),

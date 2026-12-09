@@ -1,20 +1,31 @@
 /* Validação das telas de conta no navegador.
    As regras e mensagens vêm do servidor (data-regras, montadas no plugin a partir do Domain),
    então front e back dizem exatamente a mesma coisa. O servidor SEMPRE valida de novo.
-   Formato da regra: { aparar, obrigatorio, min, max, padrao, email, igual: "<campo>", diferente: "<campo>", msg: {...} } */
+   Formato da regra: { aparar, obrigatorio, min, max, padrao, email, opcoes, igual: "<campo>", diferente: "<campo>", msg: {...} }
+   Campos: input, textarea, select, grupo de rádio e caixa de marcar (vale "" quando desmarcada). */
 (() => {
   const tamanho = (s) => [...s].length; // conta como o mb_strlen do PHP
+  // Valor como o servidor recebe: caixa desmarcada não envia nada
+  const valorDe = (el) => {
+    if (!el) return "";
+    if (el instanceof RadioNodeList) return el.value;
+    if (el.type === "checkbox") return el.checked ? el.value : "";
+    return el.value;
+  };
+  const elementoDe = (el) => (el instanceof RadioNodeList ? el[0] : el);
+  const cadaElemento = (el) => (el instanceof RadioNodeList ? [...el] : [el]);
 
   const validar = (form, regra, bruto) => {
     const v = regra.aparar ? bruto.trim() : bruto;
-    const outro = (nome) => (form.elements[nome] ? form.elements[nome].value : "");
+    const outro = (nome) => valorDe(form.elements[nome]);
     const m = regra.msg || {};
     if (regra.obrigatorio && v === "") return m.vazio || "";
     if (v === "") return "";
     if (regra.min && tamanho(v) < regra.min) return m.curto;
     if (regra.max && tamanho(v) > regra.max) return m.longo;
-    if (regra.padrao && !new RegExp(regra.padrao).test(v)) return m.invalido;
-    if (regra.email && v.includes("@") && !new RegExp(regra.email).test(v)) return m.email;
+    if (regra.opcoes && !regra.opcoes.includes(v)) return m.invalido || "Escolha uma das opções.";
+    if (regra.padrao && !new RegExp(regra.padrao, "u").test(v)) return m.invalido;
+    if (regra.email && !new RegExp(regra.email, "u").test(v)) return m.email || "Este e-mail parece incompleto. Ele deve ser como nome@provedor.com";
     if (regra.diferente && outro(regra.diferente) && v.trim().toLowerCase() === outro(regra.diferente).toLowerCase()) return m.diferente;
     if (regra.igual && v !== outro(regra.igual)) return m.igual;
     return "";
@@ -30,32 +41,52 @@
     form.noValidate = true; // com JS, mensagens próprias; sem JS, vale a validação nativa do HTML
 
     const mostrar = (nome, msg) => {
-      const input = form.elements[nome];
-      const campo = input.closest(".campo");
+      const lista = form.elements[nome];
+      const campo = elementoDe(lista).closest(".campo");
       campo.classList.toggle("com-erro", !!msg);
-      campo.classList.toggle("valido", !msg && input.value !== "" && tocado[nome]);
-      if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+      campo.classList.toggle("valido", !msg && valorDe(lista) !== "" && tocado[nome]);
+      cadaElemento(lista).forEach((el) => { if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); });
       const alvo = document.getElementById("erro-" + nome);
       if (alvo) alvo.textContent = msg;
     };
-    const checar = (nome) => { const msg = validar(form, regras[nome], form.elements[nome].value); mostrar(nome, msg); return msg; };
+    const checar = (nome) => { const msg = validar(form, regras[nome], valorDe(form.elements[nome])); mostrar(nome, msg); return msg; };
     // Campos que dependem de outro (confirmação) são revalidados quando o outro muda
     const dependentes = (nome) => nomes.filter((n) => regras[n].igual === nome && tocado[n]);
 
     nomes.forEach((nome) => {
-      const input = form.elements[nome];
-      if (input.getAttribute("aria-invalid") === "true") tocado[nome] = true; // erro vindo do servidor
-      input.addEventListener("blur", () => { if (input.value !== "" || tocado[nome]) { tocado[nome] = true; checar(nome); } });
-      // Depois do primeiro aviso, o erro some assim que a pessoa corrige (sem acusar enquanto digita)
-      input.addEventListener("input", () => {
-        if (tocado[nome]) checar(nome);
-        dependentes(nome).forEach(checar);
-        if (geral && !geral.hidden && !form.querySelector('[aria-invalid="true"]')) geral.hidden = true;
+      const lista = form.elements[nome];
+      if (elementoDe(lista).getAttribute("aria-invalid") === "true") tocado[nome] = true; // erro vindo do servidor
+      const escolha = lista instanceof RadioNodeList || ["checkbox", "select-one"].includes(lista.type);
+      cadaElemento(lista).forEach((input) => {
+        // Escolhas (rádio, caixa, lista) validam ao mudar; texto, ao sair do campo
+        input.addEventListener(escolha ? "change" : "blur", () => {
+          if (escolha || valorDe(lista) !== "" || tocado[nome]) { tocado[nome] = true; checar(nome); }
+        });
+        // Depois do primeiro aviso, o erro some assim que a pessoa corrige (sem acusar enquanto digita)
+        input.addEventListener("input", () => {
+          if (tocado[nome]) checar(nome);
+          dependentes(nome).forEach(checar);
+          if (geral && !geral.hidden && !form.querySelector('[aria-invalid="true"]')) geral.hidden = true;
+        });
       });
     });
 
+    // Contador de caracteres em textos longos (área de texto com máximo)
+    nomes.filter((n) => regras[n].max && form.elements[n]?.tagName === "TEXTAREA").forEach((nome) => {
+      const area = form.elements[nome];
+      const conta = document.createElement("p");
+      conta.className = "campo-contador"; conta.setAttribute("aria-hidden", "true");
+      area.closest(".campo").querySelector(".campo-erro").before(conta);
+      const atualizar = () => {
+        const n = tamanho(area.value);
+        conta.textContent = `${n} de ${regras[nome].max}`;
+        conta.classList.toggle("passou", n > regras[nome].max);
+      };
+      area.addEventListener("input", atualizar); atualizar();
+    });
+
     // Medidor de tamanho para senha nova (regra com mínimo)
-    nomes.filter((n) => regras[n].min).forEach((nome) => {
+    nomes.filter((n) => regras[n].min && form.elements[n]?.type === "password").forEach((nome) => {
       const input = form.elements[nome];
       const medidor = document.createElement("div");
       medidor.className = "medidor"; medidor.setAttribute("aria-hidden", "true"); medidor.innerHTML = "<span></span>";
@@ -99,9 +130,12 @@
         e.preventDefault();
         if (geral) { geral.textContent = erros.length > 1 ? "Preencha os campos marcados." : "Confira o campo marcado."; geral.hidden = false; }
         form.classList.remove("tremer"); void form.offsetWidth; form.classList.add("tremer");
-        form.elements[erros[0]].focus();
+        elementoDe(form.elements[erros[0]]).focus();
         return;
       }
+      // Etapa própria da tela (ex.: arquivos ainda enviando) pode segurar o envio
+      const extra = new CustomEvent("conta:antes-de-enviar", { cancelable: true });
+      if (!form.dispatchEvent(extra)) { e.preventDefault(); return; }
       enviando = true;
       if (botao) { botao.setAttribute("aria-busy", "true"); botao.textContent = botao.dataset.rotuloEnviando || rotulo; }
     });

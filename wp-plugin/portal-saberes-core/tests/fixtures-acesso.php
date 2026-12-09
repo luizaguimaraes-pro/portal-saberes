@@ -45,7 +45,12 @@ foreach ($usuarios as $login => [$site, $papel]) {
     $id = $id ?: (int) wp_create_user($login, $senha, "$login@exemplo.org");
     wp_set_password($senha, $id);
     wp_update_user(['ID' => $id, 'display_name' => ucfirst(substr($login, 3))]);
-    remove_user_from_blog($id, get_main_site_id());
+    // Só o povo dela: sobra de teste manual em outro site faria a conta "ver" o que não devia
+    foreach (array_keys(get_blogs_of_user($id)) as $blog) {
+        if ((int) $blog !== $sites[$site]) {
+            remove_user_from_blog($id, (int) $blog);
+        }
+    }
     add_user_to_blog($sites[$site], $id, $papel);
 }
 WP_CLI::success($remover ? 'Dados de teste removidos.' : 'Dados de teste criados.');
