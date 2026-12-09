@@ -42,7 +42,7 @@
   border: solid var(--pc-urucum); border-width: 0 2px 2px 0; translate: 0 -65%; rotate: 45deg; }
 /* Versão compacta (barras de filtro do painel) */
 .lista-caixa.compacta { display: inline-block; min-width: 180px; vertical-align: middle; }
-.lista-caixa.compacta .lista-botao { box-sizing: border-box; height: 38px; min-height: 38px; padding: 0 38px 0 14px; font-size: 14px; font-weight: 600; line-height: 36px; border-radius: 999px;
+.lista-caixa.compacta .lista-botao { box-sizing: border-box; height: 38px; min-height: 38px; padding: 0 38px 0 14px; font-size: 14px; font-weight: 600; line-height: 36px; border-radius: 999px; border-color: rgba(24, 22, 19, .3);
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23181613' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; }
 .lista-caixa.compacta::after { display: none; } /* seta no fundo do botão, igual à do <select> nativo antes do script */
 .lista-caixa.compacta .lista-opcoes { min-width: 220px; right: auto; }
@@ -92,7 +92,7 @@
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado > .campo-linha label:not(.nao-informar) { color: var(--pc-cinza); }
 
 /* ---- Campo de texto (uma linha e texto longo): o mesmo no site e no painel ---- */
-:root { --pc-raio-campo: 10px; }
+:root { --pc-raio-campo: 10px; --pc-altura-campo: 48px; --pc-altura-barra: 38px; } /* campo de formulário | controle de barra (filtros, ações, busca) */
 :is(html, body.ps-painel.ps-painel) .campo :is(input:is([type="text"], [type="email"], [type="url"], [type="tel"], [type="number"], [type="password"], [type="search"], [type="date"]), textarea:not(.ps-editor-titulo)) {
   box-sizing: border-box; display: block; width: 100%; max-width: none; min-height: 48px; margin: 0; padding: 11px 14px;
   font: 500 16px/1.45 var(--pc-sans); color: var(--pc-tinta); background: #fff; border: 1px solid rgba(24, 22, 19, .22); border-radius: var(--pc-raio-campo); box-shadow: none;
@@ -101,7 +101,7 @@
 :is(html, body.ps-painel.ps-painel) .campo :is(input, textarea:not(.ps-editor-titulo)):hover { border-color: rgba(24, 22, 19, .4); }
 :is(html, body.ps-painel.ps-painel) .campo :is(input:not([type="checkbox"]):not([type="radio"]), textarea:not(.ps-editor-titulo)):focus { outline: none; border-color: var(--pc-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); background-color: #fff; }
 :is(html, body.ps-painel.ps-painel) .campo.valido :is(input:not([type="checkbox"]):not([type="radio"]), textarea) { border-color: var(--pc-ok); }
-:is(html, body.ps-painel.ps-painel) .lista-botao, :is(html, body.ps-painel.ps-painel.ps-painel) .lista-caixa:not(.compacta) > select:not(.lista-nativa) { border-radius: var(--pc-raio-campo); border-color: rgba(24, 22, 19, .22); background-color: #fff; min-height: 48px; font-size: 16px; }
+:is(html, body.ps-painel.ps-painel) .lista-caixa:not(.compacta) > .lista-botao, :is(html, body.ps-painel.ps-painel.ps-painel) .lista-caixa:not(.compacta) > select:not(.lista-nativa) { border-radius: var(--pc-raio-campo); border-color: rgba(24, 22, 19, .22); background-color: #fff; min-height: 48px; font-size: 16px; }
 
 /* ---- Erro em qualquer tipo de campo (o validador põe .com-erro no .campo e aria-invalid no controle) ----
    Peso alto para valer sobre os campos do editor do painel e do tema. */

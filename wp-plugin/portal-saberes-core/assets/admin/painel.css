@@ -144,3 +144,16 @@ body.ps-painel.ps-painel .tablenav-pages .tablenav-pages-navspan { opacity: .4; 
 body.ps-painel.ps-painel .tablenav-pages .paging-input { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px; color: var(--ps-grafite); }
 body.ps-painel.ps-painel .tablenav-pages .current-page { width: 52px; height: 36px; min-height: 36px; padding: 0 6px; text-align: center; border-radius: 999px; }
 body.ps-painel.ps-painel .tablenav-pages.one-page .pagination-links { display: none; }
+
+/* Simetria dos controles de barra: botão, seletor compacto e busca com a mesma altura (38px), pílula e alinhados ao centro */
+body.ps-painel.ps-painel.wp-core-ui .button, body.ps-painel.ps-painel .page-title-action { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: var(--pc-altura-barra, 38px); min-height: var(--pc-altura-barra, 38px); vertical-align: middle; }
+body.ps-painel.ps-painel .search-box { display: flex; align-items: center; gap: 8px; }
+body.ps-painel.ps-painel .search-box input[type="search"] { box-sizing: border-box; height: var(--pc-altura-barra, 38px); min-height: var(--pc-altura-barra, 38px); margin: 0; padding: 0 16px;
+  border-radius: 999px; font-size: 14px; }
+body.ps-painel.ps-painel .tablenav .actions { display: inline-flex; align-items: center; gap: 8px; padding: 0; }
+body.ps-painel.ps-painel .tablenav .actions .button { margin: 0; }
+body.ps-painel.ps-painel .tablenav .tablenav-pages { min-height: var(--pc-altura-barra, 38px); }
+body.ps-painel.ps-painel .tablenav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+body.ps-painel.ps-painel .tablenav .tablenav-pages { margin-left: auto; float: none; }
+body.ps-painel.ps-painel .tablenav br.clear { display: none; }

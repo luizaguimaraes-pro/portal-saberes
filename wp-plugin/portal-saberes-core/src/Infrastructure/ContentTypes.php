@@ -19,7 +19,7 @@ final class ContentTypes implements Registrable
     {
         register_post_type('saber', [
             'labels' => [
-                'name' => 'Saberes (Copa)', 'singular_name' => 'Saber', 'add_new' => 'Novo saber',
+                'name' => 'Saberes (Copa)', 'singular_name' => 'Saber', 'add_new' => 'Novo saber', 'search_items' => 'Buscar saberes', 'not_found' => 'Nenhum saber encontrado.', 'not_found_in_trash' => 'A lixeira está vazia.',
                 'add_new_item' => 'Adicionar novo saber', 'edit_item' => 'Editar saber', 'all_items' => 'Todos os saberes',
             ],
             'public' => true,
@@ -48,7 +48,7 @@ final class ContentTypes implements Registrable
 
         register_post_type('memoria_raiz', [
             'labels' => [
-                'name' => 'Raiz (Privado)', 'singular_name' => 'Memória da Raiz', 'add_new' => 'Nova memória',
+                'name' => 'Raiz (Privado)', 'singular_name' => 'Memória da Raiz', 'add_new' => 'Nova memória', 'search_items' => 'Buscar memórias', 'not_found' => 'Nenhuma memória encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
                 'add_new_item' => 'Adicionar memória (Raiz)', 'all_items' => 'Todas as memórias',
             ],
             'public' => false,
@@ -63,7 +63,7 @@ final class ContentTypes implements Registrable
         // Perguntas frequentes da página inicial (ordem pelo campo "Ordem")
         register_post_type('pergunta', [
             'labels' => [
-                'name' => 'Perguntas (FAQ)', 'singular_name' => 'Pergunta', 'add_new' => 'Nova pergunta',
+                'name' => 'Perguntas (FAQ)', 'singular_name' => 'Pergunta', 'add_new' => 'Nova pergunta', 'search_items' => 'Buscar perguntas', 'not_found' => 'Nenhuma pergunta encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
                 'add_new_item' => 'Adicionar pergunta', 'all_items' => 'Todas as perguntas',
             ],
             'public' => false,
@@ -76,7 +76,7 @@ final class ContentTypes implements Registrable
         // Painéis que abrem ao clicar nos desenhos da pintura (um por ponto; não se criam novos)
         register_post_type('painel_cena', [
             'labels' => [
-                'name' => 'Painéis da pintura', 'singular_name' => 'Painel da pintura',
+                'name' => 'Painéis da pintura', 'singular_name' => 'Painel da pintura', 'search_items' => 'Buscar painéis',
                 'edit_item' => 'Editar painel da pintura', 'all_items' => 'Painéis da pintura',
             ],
             'public' => false,
