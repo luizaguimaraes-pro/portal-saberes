@@ -18,6 +18,11 @@
   background: var(--pc-papel); border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--pc-raio); cursor: pointer; box-shadow: none;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   transition: border-color var(--pc-rapido) var(--pc-sai), box-shadow var(--pc-rapido) var(--pc-sai), background-color var(--pc-rapido) var(--pc-sai); }
+/* <select> nativo antes do seletor.js: mesmo desenho do botão, para não "piscar" ao carregar a página */
+:is(html, body.ps-painel.ps-painel.ps-painel) .lista-caixa:not(.compacta) > select:not(.lista-nativa) {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; max-width: none; min-height: 50px; margin: 0; padding: 0 44px 0 14px;
+  font: 500 17px/1.3 var(--pc-sans); color: var(--pc-tinta); background: var(--pc-papel); background-image: none;
+  border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--pc-raio); box-shadow: none; cursor: pointer; }
 .lista-botao.vazio { color: var(--pc-cinza); }
 .lista-botao:hover { border-color: var(--pc-tinta); }
 .lista-botao:focus-visible, .lista-botao[aria-expanded="true"] { outline: none; border-color: var(--pc-tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .25); background-color: #fff; }

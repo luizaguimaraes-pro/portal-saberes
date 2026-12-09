@@ -127,3 +127,16 @@ In the code: assets/js/formulario.js (irParaErro, psIrParaErro), Http/Controlado
 - tests/acesso-http.sh usa outro host por padrão. Rode com `PS_URL=http://192.168.3.202`.
 
 In the code: src/Admin/AreasDoAcervo.php, src/Domain/Conteudo/EdicaoArea.php, assets/admin/areas.{css,js}
+
+## Capa da área pela esteira segura, sem wp.media (2026-12-09)
+
+### Decided
+- A capa da área sobe pelo mesmo componente de envio do acervo (envio.js, com quarentena e ClamAV), configurado com `max: 1`, `campo: 'capa'` e só as extensões de imagem. O servidor confere o código (AnexoSeguro::conferir) e recusa o que não for imagem (ehImagem). Só então anexa e grava a URL no meta da área.
+- O wp.media foi abandonado: ele aceita qualquer arquivo da biblioteca e não passa pelo antivírus.
+- Com uma capa já salva, manter a imagem conta como campo preenchido (`EdicaoArea::de(..., $temCapa)`).
+
+### Watch out
+- Todo `<select>` dentro de `.lista-caixa` precisa do CSS nativo em componentes.css (`.lista-caixa:not(.compacta) > select:not(.lista-nativa)`). Sem ele, a página "pisca" sem estilo no F5 até o seletor.js rodar. Para conferir, tire os `<script>` da página e tire um print.
+- Um código de envio só vale uma vez: depois de anexado, sai da quarentena.
+
+In the code: src/Admin/AreasDoAcervo.php (camposCartao, gravar), assets/js/envio.js (cfg.max === 1 troca o arquivo; cfg.campo), assets/admin/areas.js

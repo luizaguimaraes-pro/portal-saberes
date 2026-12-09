@@ -40,7 +40,7 @@
   async function triagem(arquivo) {
     const ext = extensao(arquivo.name);
     const tipo = cfg.extensoes[ext];
-    if (!tipo) return "Este tipo de arquivo não é aceito. Envie imagem (JPG, PNG, WebP), áudio (MP3, M4A, WAV, OGG), vídeo (MP4, WebM) ou PDF.";
+    if (!tipo) return cfg.recusaTipo || "Este tipo de arquivo não é aceito. Envie imagem (JPG, PNG, WebP), áudio (MP3, M4A, WAV, OGG), vídeo (MP4, WebM) ou PDF.";
     const limite = cfg.limites[tipo];
     if (arquivo.size === 0) return "O arquivo está vazio.";
     if (arquivo.size > limite.mb * 1024 * 1024) return `${limite.rotulo} podem ter até ${limite.mb >= 1024 ? limite.mb / 1024 + " GB" : limite.mb + " MB"}.`;
@@ -123,9 +123,10 @@
       if (res.corpo.estado === "aprovado") {
         estado(li, "pronta", `Pronto (${tamanhoLegivel(arquivo.size)})`, 1);
         const campo = document.createElement("input");
-        Object.assign(campo, { type: "hidden", name: "arquivos[]", value: li.dataset.codigo });
+        Object.assign(campo, { type: "hidden", name: cfg.campo || "arquivos[]", value: li.dataset.codigo });
         li.append(campo);
         limparErro();
+        zona.dispatchEvent(new CustomEvent("envio:mudou", { bubbles: true }));
         return;
       }
       delete li.dataset.codigo; // recusado: o servidor já apagou da quarentena
@@ -144,7 +145,16 @@
     trabalhando = false;
   }
 
+  // Um arquivo só (ex.: capa): o novo toma o lugar do anterior
+  const tirar = (li) => {
+    li._controle?.abort();
+    if (li.dataset.codigo) chamar(`${cfg.api}/${li.dataset.codigo}`, { method: "DELETE" }).catch(() => {});
+    li.remove();
+  };
+
   async function receber(arquivos) {
+    if (zona.closest(".recusado")) return;
+    if (cfg.max === 1 && arquivos.length) { arquivos = arquivos.slice(0, 1); fichas().forEach(tirar); }
     for (const arquivo of arquivos) {
       const li = criarFicha(arquivo.name);
       if (ocupadas() > cfg.max) { estado(li, "recusada", `Envie no máximo ${cfg.max} arquivos por vez.`, 0); continue; }
@@ -166,12 +176,11 @@
     const botao = e.target.closest("[data-tirar]");
     if (!botao) return;
     const li = botao.closest(".ficha");
-    li._controle?.abort();
     // Pronto ou a meio caminho: avisa o servidor para apagar da quarentena
-    if (li.dataset.codigo) chamar(`${cfg.api}/${li.dataset.codigo}`, { method: "DELETE" }).catch(() => {});
     const proxima = li.nextElementSibling?.querySelector("[data-tirar]") || li.previousElementSibling?.querySelector("[data-tirar]") || seletor;
-    li.remove();
+    tirar(li);
     proxima.focus();
+    zona.dispatchEvent(new CustomEvent("envio:mudou", { bubbles: true }));
   });
 
   const pendentes = () => fichas().some((f) => f.classList.contains("enviando") || f.classList.contains("examinando"));
@@ -189,6 +198,7 @@
 
   // O resto do formulário já passou na validação; aqui só a parte dos arquivos
   form.addEventListener("conta:antes-de-enviar", (e) => {
+    if (zona.closest(".recusado")) return; // "Não informar" marcado: nada a enviar
     let msg = "";
     if (pendentes()) msg = "Espere os arquivos terminarem de subir.";
     else if (!prontas() && cfg.minimo !== 0) msg = "Anexe pelo menos um arquivo."; // minimo 0: anexar é opcional (editor do acervo)

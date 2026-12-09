@@ -52,7 +52,7 @@ final class Plugin
             new Http\Router(),
             new Admin\TenantSettings(),
             new Admin\MediaMetaBox(),
-            new Admin\AreasDoAcervo(),
+            new Admin\AreasDoAcervo($anexoSeguro, $povos),
             new Admin\PainelMetaBox(),
             new Admin\AcessoMetaBox($niveis),
             $guarda,

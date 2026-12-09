@@ -1,25 +1,79 @@
-/* Áreas do acervo: o formulário do portal no lugar do formulário do WordPress. */
+/* Áreas do acervo: lista com o formulário do portal ao lado e tela de edição em duas colunas.
+   Prefixo body.ps-painel.ps-painel: mesmo peso das regras do painel (painel.css / editor.css). */
+
+/* ---- Lista ---- */
 body.taxonomy-area_saber #addtag,
 body.taxonomy-area_saber .form-wrap > h2,
 body.taxonomy-area_saber #col-left .form-wrap > p,
 body.taxonomy-area_saber .inline-edit-row { display: none !important; }
-body.taxonomy-area_saber #col-left .ps-alerta { margin: 0 0 16px; }
 
-.ps-area-form { display: grid; gap: 4px; }
-.ps-area-form > h2 { margin: 0 0 8px; }
-.ps-area-form .ps-campos { display: grid; gap: 18px; }
-.ps-area-form textarea { min-height: 96px; resize: vertical; }
-.ps-area-form .ps-acoes { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
-.ps-area-form .ps-acoes .ps-lixeira { margin: 0 0 0 auto; }
+@media (min-width: 1100px) {
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-container { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 32px; align-items: start; }
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-left,
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-right { float: none; width: auto; }
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-left { position: sticky; top: 48px; max-height: calc(100vh - 64px); overflow: auto; overscroll-behavior: contain; border-radius: var(--ps-raio); }
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-left .col-wrap,
+  body.ps-painel.ps-painel.taxonomy-area_saber #col-right .col-wrap { padding: 0; }
+}
+body.ps-painel.ps-painel.taxonomy-area_saber #col-left .ps-alerta { margin: 0 0 16px; }
 
-.ps-capa { display: flex; gap: 8px; }
-.ps-capa input { flex: 1; min-width: 0; }
-.ps-capa .button { flex: none; }
-.campo.recusado .ps-capa .button { pointer-events: none; opacity: .5; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-ps_capa { width: 76px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-slug { width: 150px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-posts { width: 104px; text-align: right; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-name { width: 270px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description { color: var(--ps-grafite); }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description,
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-slug { color: var(--ps-cinza); font-size: 13px; word-break: break-all; }
+body.ps-painel.ps-painel.taxonomy-area_saber .row-actions { flex-wrap: nowrap; }
 
-.ps-claro { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.ps-claro span { display: grid; gap: 2px; }
-.ps-claro small { color: var(--pc-texto-suave, #5c5a55); font-size: 13px; }
+body.ps-painel.ps-painel .ps-miniatura { display: block; width: 64px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--ps-papel-2); }
+body.ps-painel.ps-painel .ps-sem-capa { display: grid; place-items: center; font: 500 20px/1 var(--ps-serifa); color: var(--ps-cinza); border: 1px dashed rgba(24, 22, 19, .25); box-sizing: border-box; }
 
-.wrap.ps-area { max-width: 760px; }
-@media (max-width: 600px) { .ps-capa { flex-direction: column; } }
+/* ---- Formulário (criar e editar) ---- */
+body.ps-painel.ps-painel .ps-area-form .campo + .campo { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-area-form h2 { margin: 0 0 16px; }
+body.ps-painel.ps-painel .ps-area-form textarea { min-height: 110px; resize: vertical; }
+body.ps-painel.ps-painel .ps-area-grupo { margin: 32px 0 16px; padding-top: 20px; border-top: var(--ps-fio); font: 500 19px/1.3 var(--ps-serifa); }
+body.ps-painel.ps-painel .ps-area-nova .ps-acoes { margin-top: 24px; }
+body.ps-painel.ps-painel .ps-area-nova .ps-acoes .button-primary { width: 100%; justify-content: center; }
+
+/* Endereço com o começo do link à vista */
+body.ps-painel.ps-painel .ps-endereco { display: flex; align-items: stretch; }
+body.ps-painel.ps-painel .ps-endereco > span { display: flex; align-items: center; padding: 0 4px 0 14px; color: var(--ps-cinza); font-size: 15px;
+  border: 1px solid rgba(24, 22, 19, .35); border-right: 0; border-radius: var(--ps-raio) 0 0 var(--ps-raio); background: var(--ps-papel-2); white-space: nowrap; }
+body.ps-painel.ps-painel .ps-endereco > input { flex: 1; min-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+body.ps-painel.ps-painel .campo.recusado .ps-endereco > span { border-style: dashed; opacity: .6; }
+
+/* Edição: campos curtos com largura de leitura, não a linha toda */
+@media (min-width: 1100px) {
+  body.ps-painel.ps-painel .ps-area-editar .ps-medio > :is(input, .lista-caixa, .ps-endereco) { max-width: 560px; }
+}
+body.ps-painel.ps-painel .ps-area-editar .ps-situacao .ps-acoes .button-primary { width: 100%; justify-content: center; }
+body.ps-painel.ps-painel .ps-area-link { margin: 0 0 14px; }
+body.ps-painel.ps-painel .ps-area-link a { font-weight: 600; color: var(--ps-tinta); text-underline-offset: 4px; }
+body.ps-painel.ps-painel .ps-area-editar .ps-lixeira { margin: 14px 0 0; text-align: center; }
+
+/* Prévia do cartão da página inicial */
+body.ps-painel.ps-painel .ps-previa-cartao { position: relative; display: grid; align-items: end; aspect-ratio: 16 / 10; margin: 0 0 20px; overflow: hidden;
+  border-radius: var(--ps-raio); background: var(--ps-grafite); color: #fff; isolation: isolate; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-imagem { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; transition: opacity .2s; }
+body.ps-painel.ps-painel .ps-previa-cartao::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(24, 22, 19, .82), rgba(24, 22, 19, .1) 70%); }
+body.ps-painel.ps-painel .ps-previa-cartao figcaption { display: grid; gap: 4px; padding: 16px; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-rotulo { font-size: 12px; font-weight: 600; opacity: .85; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-rotulo:empty { display: none; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-nome { font: 500 24px/1.15 var(--ps-serifa); }
+body.ps-painel.ps-painel .ps-previa-cartao.claro { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-previa-cartao.claro::after { background: linear-gradient(to top, rgba(250, 248, 243, .9), rgba(250, 248, 243, .1) 70%); }
+
+/* Capa: envio seguro */
+body.ps-painel.ps-painel .ps-capa .seletor { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+body.ps-painel.ps-painel .ps-capa.recusado .soltar { cursor: not-allowed; opacity: .55; border-style: dashed; background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(24, 22, 19, .04) 6px 12px); }
+body.ps-painel.ps-painel .ps-capa .fichas:empty { display: none; }
+
+body.ps-painel.ps-painel .ps-claro { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+body.ps-painel.ps-painel .ps-claro span { display: grid; gap: 2px; }
+body.ps-painel.ps-painel .ps-claro small { color: var(--ps-cinza); font-size: 13px; }
+
+body.ps-painel.ps-painel .wrap.ps-area { max-width: 1240px; }
+body.ps-painel.ps-painel .ps-area-nova .ps-previa-cartao { aspect-ratio: 16 / 8; }

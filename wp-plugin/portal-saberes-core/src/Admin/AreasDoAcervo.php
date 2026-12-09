@@ -8,6 +8,10 @@ use PortalSaberes\Apresentacao\NaoInformar;
 use PortalSaberes\Domain\AreaMeta;
 use PortalSaberes\Domain\Conteudo\EdicaoArea;
 use PortalSaberes\Domain\Formulario\Regra;
+use PortalSaberes\Envio\AnexoSeguro;
+use PortalSaberes\Http\EnvioArquivosRest;
+use PortalSaberes\Infrastructure\AreaRepository;
+use PortalSaberes\Infrastructure\TenantRepository;
 use PortalSaberes\Portal;
 use PortalSaberes\Registrable;
 
@@ -18,12 +22,15 @@ use PortalSaberes\Registrable;
  * - excluir: confirmação que explica o que acontece;
  * - sem edição rápida (gravaria sem validação).
  * Rótulo, capa e cartão claro (AreaMeta) ficam no mesmo formulário.
+ * A capa sobe pela esteira segura (envio.js: quarentena + antivírus) e só aceita imagem.
  */
 final class AreasDoAcervo implements Registrable
 {
     public const TAX = 'area_saber';
     public const PAGINA = 'ps-area';
     private const NONCE = 'ps_area_';
+
+    public function __construct(private AnexoSeguro $anexos, private TenantRepository $povos) {}
 
     public function register(): void
     {
@@ -43,6 +50,9 @@ final class AreasDoAcervo implements Registrable
         });
         add_filter('get_edit_term_link', static fn(string $l, int $id, string $tax): string => $tax === self::TAX ? self::url(['id' => $id]) : $l, 10, 3);
         add_action(self::TAX . '_pre_add_form', [$this, 'formularioNovo']);
+        add_filter('manage_edit-' . self::TAX . '_columns', static fn(array $c): array => ['cb' => $c['cb'] ?? '', 'ps_capa' => 'Capa', 'name' => 'Nome',
+            'description' => 'Descrição', 'slug' => 'Endereço', 'posts' => 'Conteúdos']);
+        add_filter('manage_' . self::TAX . '_custom_column', [$this, 'coluna'], 10, 3);
         add_filter(self::TAX . '_row_actions', [$this, 'acoes'], 20, 2);
         add_action('wp_ajax_inline-save-tax', static function (): void {
             if (($_POST['taxonomy'] ?? '') === self::TAX) {
@@ -76,13 +86,14 @@ final class AreasDoAcervo implements Registrable
             return;
         }
         $raiz = dirname(__DIR__, 2);
-        wp_enqueue_style('ps-editor', plugins_url('assets/admin/editor.css', $raiz . '/portal-saberes-core.php'), ['ps-painel'], (string) filemtime($raiz . '/assets/admin/editor.css'));
-        wp_enqueue_style('ps-areas', plugins_url('assets/admin/areas.css', $raiz . '/portal-saberes-core.php'), ['ps-editor'], (string) filemtime($raiz . '/assets/admin/areas.css'));
-        wp_enqueue_media();
-        foreach (['formulario', 'seletor'] as $c) {
+        $url = static fn(string $f): string => plugins_url($f, $raiz . '/portal-saberes-core.php');
+        $versao = static fn(string $f): string => (string) filemtime($raiz . '/' . $f);
+        wp_enqueue_style('ps-editor', $url('assets/admin/editor.css'), ['ps-painel'], $versao('assets/admin/editor.css'));
+        wp_enqueue_style('ps-areas', $url('assets/admin/areas.css'), ['ps-editor'], $versao('assets/admin/areas.css'));
+        foreach (['formulario', 'seletor', 'envio'] as $c) {
             wp_enqueue_script("ps-$c", Portal::componente($c), [], null, true);
         }
-        wp_enqueue_script('ps-areas', plugins_url('assets/admin/areas.js', $raiz . '/portal-saberes-core.php'), ['ps-formulario'], (string) filemtime($raiz . '/assets/admin/areas.js'), true);
+        wp_enqueue_script('ps-areas', $url('assets/admin/areas.js'), ['ps-formulario', 'ps-envio'], $versao('assets/admin/areas.js'), true);
     }
 
     // ---- telas ----
@@ -164,7 +175,7 @@ final class AreasDoAcervo implements Registrable
         echo '</ol></nav>';
     }
 
-    /** Formulário de criar (termo null) ou editar, com os componentes do portal. */
+    /** Formulário de criar (termo null, na lista) ou editar (duas colunas: dados | cartão e ações). */
     private function formulario(?\WP_Term $t, array $erros, array $v): void
     {
         $id = $t?->term_id ?? 0;
@@ -174,55 +185,119 @@ final class AreasDoAcervo implements Registrable
             'rotulo' => $t ? (string) get_term_meta($id, AreaMeta::ROTULO, true) : '', 'capa' => $t ? (string) get_term_meta($id, AreaMeta::CAPA, true) : '',
             'claro' => $t && get_term_meta($id, AreaMeta::CLARO, true) ? '1' : '',
         ];
-        $val = static fn(string $c): string => (string) ($voltou ? ($v[$c] ?? '') : $atual[$c]);
-        // "Não informar": volta como estava no envio; ao editar, campo já vazio vem marcado
-        $recusado = static fn(string $c): bool => $voltou ? Regra::recusado($v, $c) : ($t !== null && $atual[$c] === '');
+        $c = new class($erros, $voltou ? $v : $atual, $voltou ? static fn(string $n): bool => Regra::recusado($v, $n) : static fn(string $n): bool => $t !== null && $atual[$n] === '') {
+            public function __construct(public array $erros, public array $val, public \Closure $recusado) {}
+            public function val(string $n): string { return is_scalar($this->val[$n] ?? null) ? (string) $this->val[$n] : ''; }
+            public function attrs(string $n): string
+            {
+                return sprintf(' id="%1$s" name="%1$s" aria-describedby="%2$s erro-%1$s"%3$s', esc_attr($n), esc_attr(Ajuda::id($n)), isset($this->erros[$n]) ? ' aria-invalid="true"' : '');
+            }
+            public function campo(string $n, string $rotulo, string $controle, string $ajuda, string $exemplo, bool $opcional, string $classe = ''): void
+            {
+                $erro = (string) ($this->erros[$n] ?? '');
+                printf('<div class="campo%s%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>%s%s<p class="campo-erro" id="erro-%s">%s</p></div>',
+                    $classe !== '' ? ' ' . $classe : '', $erro !== '' ? ' com-erro' : '', esc_attr($n), esc_html($rotulo),
+                    $opcional ? NaoInformar::html($n, ($this->recusado)($n)) : '', $controle, Ajuda::html($n, $ajuda, $exemplo), esc_attr($n), esc_html($erro));
+            }
+        };
 
-        printf('<form method="post" action="%s" class="ps-cartao ps-area-form form-conta" data-form-conta data-regras="%s" novalidate>',
-            esc_url(admin_url('admin-post.php')), esc_attr(wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
-        printf('<h2>%s</h2>', $t ? 'Dados da área' : 'Nova área');
+        printf('<form method="post" action="%s" class="ps-area-form form-conta%s" data-form-conta data-regras="%s" novalidate>',
+            esc_url(admin_url('admin-post.php')), $t ? ' ps-area-editar' : ' ps-cartao ps-area-nova', esc_attr(wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
         wp_nonce_field(self::NONCE . $id, '_ps_area');
         printf('<input type="hidden" name="action" value="ps_area_salvar"><input type="hidden" name="id" value="%d">', $id);
         $geral = (string) ($erros['geral'] ?? '');
         printf('<div class="aviso-erro ps-alerta" id="erro-geral" role="alert" tabindex="-1"%s>%s</div>', $geral === '' ? ' hidden' : '',
             $geral === '' ? '' : '<div class="alerta-corpo"><strong class="alerta-titulo">' . esc_html($geral) . '</strong></div>');
-        echo '<div class="ps-campos">';
 
-        $campo = function (string $nome, string $rotulo, string $controle, string $ajuda, string $exemplo, bool $opcional) use ($erros, $recusado): void {
-            $erro = (string) ($erros[$nome] ?? '');
-            printf('<div class="campo%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>%s%s<p class="campo-erro" id="erro-%s">%s</p></div>',
-                $erro !== '' ? ' com-erro' : '', esc_attr($nome), esc_html($rotulo), $opcional ? NaoInformar::html($nome, $recusado($nome)) : '',
-                $controle, Ajuda::html($nome, $ajuda, $exemplo), esc_attr($nome), esc_html($erro));
-        };
-        $attrs = static fn(string $nome) => sprintf(' id="%1$s" name="%1$s" aria-describedby="%2$s erro-%1$s"%3$s', esc_attr($nome), esc_attr(Ajuda::id($nome)), isset($erros[$nome]) ? ' aria-invalid="true"' : '');
+        if ($t) {
+            echo '<div class="ps-editor-grade"><div class="ps-editor-principal"><section class="ps-cartao ps-area-dados"><h2>Dados da área</h2>';
+            $this->camposDados($c, $t);
+            echo '</section></div><aside class="ps-editor-lado">';
+            echo '<section class="ps-cartao ps-situacao"><h2>Salvar</h2>';
+            printf('<p class="ps-area-link"><a href="%s" target="_blank" rel="noopener">Ver no site<span class="screen-reader-text"> (abre em nova aba)</span></a></p>', esc_url(home_url('/saberes/' . $t->slug . '/')));
+            echo '<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Salvando…">Salvar área</button></div>';
+            if (current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
+                printf('<p class="ps-lixeira"><a href="%s">Excluir área</a></p>', esc_url(self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor'])));
+            }
+            echo '</section><section class="ps-cartao ps-area-cartao"><h2>Cartão na página inicial</h2>';
+            $this->camposCartao($c, $atual['capa']);
+            echo '</section></aside></div>';
+        } else {
+            echo '<h2>Nova área</h2>';
+            $this->camposDados($c, null);
+            echo '<h3 class="ps-area-grupo">Cartão na página inicial</h3>';
+            $this->camposCartao($c, '');
+            echo '<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Criando…">Criar área</button></div>';
+        }
+        echo '</form>';
+    }
 
-        $campo('nome', 'Nome', sprintf('<input type="text"%s value="%s" maxlength="60" required autocomplete="off" placeholder="Informe o nome da área">', $attrs('nome'), esc_attr($val('nome'))),
-            'Como a área aparece no site: no cartão da página inicial, no título da página da área e nos filtros do acervo.', 'Cantos e danças', false);
-        $campo('endereco', 'Endereço da página', sprintf('<input type="text"%s value="%s" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Informe o endereço">', $attrs('endereco'), esc_attr($val('endereco'))),
-            'Parte final do link da página da área. Se não informar, ele é criado a partir do nome.', 'cantos-e-dancas, que vira /saberes/cantos-e-dancas/', true);
-
+    private function camposDados(object $c, ?\WP_Term $t): void
+    {
+        $c->campo('nome', 'Nome', sprintf('<input type="text"%s value="%s" maxlength="60" required autocomplete="off" placeholder="Informe o nome da área">', $c->attrs('nome'), esc_attr($c->val('nome'))),
+            'Como a área aparece no site: no cartão da página inicial, no título da página da área e nos filtros do acervo.', 'Cantos e danças', false, 'ps-medio');
+        $c->campo('endereco', 'Endereço da página', sprintf('<div class="ps-endereco"><span aria-hidden="true">/saberes/</span><input type="text"%s value="%s" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Informe o endereço"></div>', $c->attrs('endereco'), esc_attr($c->val('endereco'))),
+            'Parte final do link da página da área. Se não informar, ele é criado a partir do nome.', 'cantos-e-dancas', true, 'ps-medio');
         $opcoes = '<option value="0">Nenhuma (área principal)</option>';
         $excluir = $t ? [$t->term_id, ...array_map('intval', get_term_children($t->term_id, self::TAX) ?: [])] : [];
         foreach (get_terms(['taxonomy' => self::TAX, 'hide_empty' => false, 'exclude' => $excluir, 'orderby' => 'name']) ?: [] as $p) {
-            $opcoes .= sprintf('<option value="%d"%s>%s</option>', $p->term_id, selected($val('pai'), (string) $p->term_id, false), esc_html($p->name));
+            $opcoes .= sprintf('<option value="%d"%s>%s</option>', $p->term_id, selected($c->val('pai'), (string) $p->term_id, false), esc_html($p->name));
         }
-        $campo('pai', 'Área-mãe', sprintf('<div class="lista-caixa"><select%s>%s</select></div>', $attrs('pai'), $opcoes),
-            'Use para organizar um subtema dentro de uma área maior. Para uma área principal, deixe “Nenhuma”.', 'Artesanato dentro de Arte', false);
-        $campo('descricao', 'Descrição', sprintf('<textarea%s rows="3" maxlength="600" placeholder="Informe a descrição">%s</textarea>', $attrs('descricao'), esc_textarea($val('descricao'))),
+        $c->campo('pai', 'Área-mãe', sprintf('<div class="lista-caixa"><select%s>%s</select></div>', $c->attrs('pai'), $opcoes),
+            'Use para organizar um subtema dentro de uma área maior. Para uma área principal, deixe “Nenhuma”.', 'Artesanato dentro de Arte', false, 'ps-medio');
+        $c->campo('descricao', 'Descrição', sprintf('<textarea%s rows="4" maxlength="600" placeholder="Informe a descrição">%s</textarea>', $c->attrs('descricao'), esc_textarea($c->val('descricao'))),
             'Texto de apresentação mostrado na página da área, abaixo do título.', 'Acampamentos antigos no Vale do Itajaí, contados pelos anciãos e por pesquisas arqueológicas.', true);
-        $campo('rotulo', 'Rótulo do cartão', sprintf('<input type="text"%s value="%s" maxlength="40" autocomplete="off" placeholder="Informe o rótulo">', $attrs('rotulo'), esc_attr($val('rotulo'))),
-            'Palavra curta que aparece no topo do cartão da área, na página inicial.', 'Alimentação tradicional', true);
-        $campo('capa', 'Imagem de capa', sprintf('<div class="ps-capa"><input type="text" inputmode="url"%s value="%s" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Escolha ou cole o link da imagem"><button type="button" class="button" data-ps-escolher="capa">Escolher da biblioteca</button></div>', $attrs('capa'), esc_attr($val('capa'))),
-            'Foto de fundo do cartão da área na página inicial. Prefira imagens horizontais e nítidas.', 'https://www.exemplo.org/fotos/aldeia.jpg', true);
-        printf('<div class="campo"><label class="ps-claro"><input type="checkbox" name="claro" value="1"%s><span><strong>Cartão claro</strong><small>Para imagens claras, como mapas: o texto do cartão fica escuro.</small></span></label></div>',
-            checked($val('claro'), '1', false));
+    }
 
-        echo '</div><div class="ps-acoes">';
-        printf('<button class="button button-primary" type="submit" data-rotulo-enviando="Salvando…">%s</button>', $t ? 'Salvar área' : 'Criar área');
-        if ($t && current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
-            printf('<a class="ps-lixeira" href="%s">Excluir área</a>', esc_url(self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor'])));
+    /** Rótulo, capa (envio seguro, só imagem) e cartão claro, com a prévia do cartão. */
+    private function camposCartao(object $c, string $capaAtual): void
+    {
+        $urlCapa = AreaRepository::url($capaAtual);
+        printf('<figure class="ps-previa-cartao%s" data-previa aria-hidden="true"><span class="previa-imagem"%s></span><figcaption><span class="previa-rotulo">%s</span><strong class="previa-nome">%s</strong></figcaption></figure>',
+            $c->val('claro') === '1' ? ' claro' : '', $urlCapa !== '' ? ' style="background-image:url(' . esc_url($urlCapa) . ')"' : '',
+            esc_html($c->val('rotulo')), esc_html($c->val('nome') ?: 'Nome da área'));
+        $c->campo('rotulo', 'Rótulo', sprintf('<input type="text"%s value="%s" maxlength="40" autocomplete="off" placeholder="Informe o rótulo">', $c->attrs('rotulo'), esc_attr($c->val('rotulo'))),
+            'Palavra curta que aparece no topo do cartão da área.', 'Alimentação tradicional', true);
+
+        $erro = (string) ($c->erros['capa'] ?? '');
+        printf('<div class="campo campo-arquivos ps-capa%s" data-tem-capa="%d"', $erro !== '' ? ' com-erro' : '', $urlCapa !== '' ? 1 : 0);
+        $podeEnviar = $this->povos->atual() !== null;
+        if ($podeEnviar) {
+            $x = EnvioArquivosRest::configNavegador(1);
+            $ext = array_keys(array_filter($x['extensoes'], static fn(string $tipo): bool => $tipo === 'imagem'));
+            $cfg = ['minimo' => 0, 'max' => 1, 'campo' => 'capa', 'api' => $x['api'], 'nonce' => $x['apiNonce'], 'parte' => $x['parte'],
+                'extensoes' => array_fill_keys($ext, 'imagem'), 'limites' => ['imagem' => $x['limites']['imagem']], 'recusaTipo' => 'A capa precisa ser uma imagem JPG, PNG ou WebP.'];
+            printf(' data-envio="%s"', esc_attr(wp_json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
         }
-        echo '</div></form>';
+        printf('><div class="campo-linha"><label for="capa-arquivo">Imagem de capa</label>%s</div>', NaoInformar::html('capa', ($c->recusado)('capa')));
+        if ($podeEnviar) {
+            $mb = (int) EnvioArquivosRest::configNavegador(1)['limites']['imagem']['mb'];
+            printf('<label class="soltar" for="capa-arquivo"><span class="soltar-texto"><strong>%s</strong> ou arraste para cá</span><span class="soltar-limites"><span>JPG, PNG ou WebP até %d MB</span></span></label>',
+                $urlCapa !== '' ? 'Trocar imagem' : 'Escolher imagem', $mb);
+            printf('<input class="seletor" id="capa-arquivo" type="file" accept="%s" aria-describedby="%s erro-capa" data-seletor><ul class="fichas" data-fichas aria-live="polite"></ul>',
+                esc_attr('.' . implode(',.', array_keys($cfg['extensoes']))), esc_attr(Ajuda::id('capa')));
+        } else {
+            echo '<p class="campo-dica" id="capa-arquivo">Imagens novas são enviadas no painel do povo.</p>';
+        }
+        echo Ajuda::html('capa', 'Foto de fundo do cartão. Prefira imagens horizontais e nítidas. Toda imagem passa pelo antivírus antes de ser aceita.', 'foto da aldeia em 1600 × 900 pixels');
+        printf('<p class="campo-erro" id="erro-capa" data-erro-arquivos>%s</p></div>', esc_html($erro));
+
+        printf('<div class="campo"><label class="ps-claro"><input type="checkbox" name="claro" value="1"%s><span><strong>Cartão claro</strong><small>Para imagens claras, como mapas: o texto do cartão fica escuro.</small></span></label></div>',
+            checked($c->val('claro'), '1', false));
+    }
+
+    /** Miniatura da capa na lista (ou a inicial do nome, quando não há capa). */
+    public function coluna(string $saida, string $coluna, int $id): string
+    {
+        if ($coluna !== 'ps_capa') {
+            return $saida;
+        }
+        $url = AreaRepository::url((string) get_term_meta($id, AreaMeta::CAPA, true));
+        if ($url !== '') {
+            return sprintf('<img class="ps-miniatura" src="%s" alt="" loading="lazy" width="64" height="44">', esc_url($url));
+        }
+        $nome = (string) get_term_field('name', $id, self::TAX);
+        return '<span class="ps-miniatura ps-sem-capa" aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($nome, 0, 1))) . '</span><span class="screen-reader-text">Sem capa</span>';
     }
 
     /** Ações de cada linha da lista: Editar, Ver no site, Excluir (com confirmação). */
@@ -250,10 +325,20 @@ final class AreasDoAcervo implements Registrable
         $entrada = wp_unslash($_POST);
         $excluir = $id ? [$id, ...array_map('intval', get_term_children($id, self::TAX) ?: [])] : [];
         $pais = array_values(array_diff(array_map('intval', get_terms(['taxonomy' => self::TAX, 'hide_empty' => false, 'fields' => 'ids']) ?: []), $excluir));
-        $area = EdicaoArea::de($entrada, $pais);
+        $area = EdicaoArea::de($entrada, $pais, $id > 0 && get_term_meta($id, AreaMeta::CAPA, true) !== '');
         $erros = $area->validar();
         if (!$erros) {
             $erros = $this->conferirRepetidos($area, $id);
+        }
+        // Capa nova: só um envio desta pessoa, aprovado pelo antivírus e íntegro, e só imagem
+        $envio = null;
+        if (!$erros && $area->capa !== '') {
+            $envio = $this->anexos->conferir($area->capa, get_current_user_id());
+            if ($envio === null) {
+                $erros['capa'] = 'A imagem não está mais disponível. Envie de novo.';
+            } elseif (!AnexoSeguro::ehImagem($envio)) {
+                $erros['capa'] = 'A capa precisa ser uma imagem JPG, PNG ou WebP.';
+            }
         }
         if (!$erros) {
             $dados = ['description' => $area->descricao, 'parent' => $area->pai] + ($area->endereco !== '' ? ['slug' => $area->endereco] : []);
@@ -263,13 +348,22 @@ final class AreasDoAcervo implements Registrable
             } else {
                 $id = (int) $r['term_id'];
                 update_term_meta($id, AreaMeta::ROTULO, sanitize_text_field($area->rotulo));
-                update_term_meta($id, AreaMeta::CAPA, preg_match('#^https?://#', $area->capa) ? esc_url_raw($area->capa) : $area->capa);
+                if (in_array('capa', $area->recusados, true)) {
+                    update_term_meta($id, AreaMeta::CAPA, '');
+                } elseif ($envio !== null) {
+                    $anexo = $this->anexos->anexar($area->capa, $envio, 0);
+                    if ($anexo > 0) {
+                        update_term_meta($id, AreaMeta::CAPA, (string) wp_get_attachment_url($anexo));
+                    } else {
+                        $erros = ['capa' => 'A área foi salva, mas a imagem não pôde ser guardada. Envie de novo.'];
+                    }
+                }
                 update_term_meta($id, AreaMeta::CLARO, $area->claro ? '1' : '');
             }
         }
-        $novo = (int) ($_POST['id'] ?? 0) === 0;
+        $novo = (int) ($_POST['id'] ?? 0) === 0 && !($id > 0 && isset($erros['capa']) && count($erros) === 1 && str_starts_with($erros['capa'], 'A área foi salva'));
         if ($erros) {
-            $chaves = ['nome', 'endereco', 'pai', 'descricao', 'rotulo', 'capa', 'claro', 'endereco__nao', 'descricao__nao', 'rotulo__nao', 'capa__nao'];
+            $chaves = ['nome', 'endereco', 'pai', 'descricao', 'rotulo', 'claro', 'endereco__nao', 'descricao__nao', 'rotulo__nao', 'capa__nao'];
             set_transient($this->chave($novo ? 0 : $id), ['erros' => $erros, 'valores' => array_intersect_key($entrada, array_flip($chaves))], 300);
             wp_safe_redirect($novo ? $this->lista() : self::url(['id' => $id]));
             exit;
