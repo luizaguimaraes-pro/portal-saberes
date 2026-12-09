@@ -1,0 +1,97 @@
+<?php
+declare(strict_types=1);
+
+namespace PortalSaberes\Infrastructure;
+
+use PortalSaberes\Registrable;
+
+/** Copa (CPT saber + taxonomia), Raiz (CPT memoria_raiz) e status Arquivo morto. */
+final class ContentTypes implements Registrable
+{
+    public const TAX_AREA = 'area_saber';
+
+    public function register(): void
+    {
+        add_action('init', [$this, 'registrar']);
+    }
+
+    public function registrar(): void
+    {
+        register_post_type('saber', [
+            'labels' => [
+                'name' => 'Saberes (Copa)', 'singular_name' => 'Saber', 'add_new' => 'Novo saber',
+                'add_new_item' => 'Adicionar novo saber', 'edit_item' => 'Editar saber', 'all_items' => 'Todos os saberes',
+            ],
+            'public' => true,
+            'has_archive' => false,
+            'show_in_rest' => true,
+            'menu_icon' => 'dashicons-palmtree',
+            'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'author'],
+            'rewrite' => ['slug' => 'acervo', 'with_front' => false],
+        ]);
+
+        register_taxonomy('area_saber', ['saber'], [
+            'labels' => [
+                'name' => 'Áreas de Saberes', 'singular_name' => 'Área de Saber', 'all_items' => 'Todas as áreas',
+                'edit_item' => 'Editar área', 'add_new_item' => 'Adicionar nova área',
+            ],
+            'hierarchical' => true,
+            'public' => true,
+            'show_in_rest' => true,
+            'show_admin_column' => true,
+            'rewrite' => ['slug' => 'area-saber', 'with_front' => false],
+        ]);
+
+        register_post_type('memoria_raiz', [
+            'labels' => [
+                'name' => 'Raiz (Privado)', 'singular_name' => 'Memória da Raiz', 'add_new' => 'Nova memória',
+                'add_new_item' => 'Adicionar memória (Raiz)', 'all_items' => 'Todas as memórias',
+            ],
+            'public' => false,
+            'publicly_queryable' => true,
+            'show_ui' => true,
+            'show_in_rest' => true,
+            'menu_icon' => 'dashicons-lock',
+            'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'author'],
+            'rewrite' => ['slug' => 'comunidade/memorias', 'with_front' => false],
+        ]);
+
+        // Perguntas frequentes da página inicial (ordem pelo campo "Ordem")
+        register_post_type('pergunta', [
+            'labels' => [
+                'name' => 'Perguntas (FAQ)', 'singular_name' => 'Pergunta', 'add_new' => 'Nova pergunta',
+                'add_new_item' => 'Adicionar pergunta', 'all_items' => 'Todas as perguntas',
+            ],
+            'public' => false,
+            'show_ui' => true,
+            'show_in_rest' => true,
+            'menu_icon' => 'dashicons-editor-help',
+            'supports' => ['title', 'editor', 'page-attributes'],
+        ]);
+
+        // Painéis que abrem ao clicar nos desenhos da pintura (um por ponto; não se criam novos)
+        register_post_type('painel_cena', [
+            'labels' => [
+                'name' => 'Painéis da pintura', 'singular_name' => 'Painel da pintura',
+                'edit_item' => 'Editar painel da pintura', 'all_items' => 'Painéis da pintura',
+            ],
+            'public' => false,
+            'show_ui' => true,
+            'show_in_rest' => false,
+            'menu_icon' => 'dashicons-art',
+            'supports' => ['title'],
+            'map_meta_cap' => true,
+            'capabilities' => ['create_posts' => 'do_not_allow'],
+        ]);
+
+        register_post_status('arquivo_morto', [
+            'label' => 'Arquivo morto',
+            'public' => false,
+            'internal' => true,
+            'exclude_from_search' => true,
+            'show_in_admin_all_list' => true,
+            'show_in_admin_status_list' => true,
+            'label_count' => _n_noop('Arquivo morto (%s)', 'Arquivo morto (%s)'),
+        ]);
+    }
+}

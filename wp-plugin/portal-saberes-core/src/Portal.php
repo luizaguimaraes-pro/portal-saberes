@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+namespace PortalSaberes;
+
+use PortalSaberes\Domain\NivelAcesso;
+use PortalSaberes\Http\ControladorConta;
+use PortalSaberes\Http\LoginController;
+use PortalSaberes\Http\RecuperarSenhaController;
+use PortalSaberes\Infrastructure\AcervoRepository;
+use PortalSaberes\Infrastructure\AreaRepository;
+use PortalSaberes\Infrastructure\Config;
+use PortalSaberes\Infrastructure\PainelRepository;
+use PortalSaberes\Infrastructure\PerguntaRepository;
+use PortalSaberes\Infrastructure\SaberRepository;
+use PortalSaberes\Infrastructure\TenantRepository;
+
+/**
+ * Fachada pública do plugin: o ÚNICO contrato que temas (ou um front-end headless futuro) usam.
+ * Retorna arrays simples, sem objetos do WordPress, para a apresentação não depender da infraestrutura.
+ */
+final class Portal
+{
+    public static function povo(): ?array
+    {
+        return (new TenantRepository())->atual()?->paraArray();
+    }
+
+    /** Povos da rede (para o portal comum). */
+    public static function povos(): array
+    {
+        return (new TenantRepository())->rede();
+    }
+
+    public static function areas(): array
+    {
+        return (new AreaRepository())->todas();
+    }
+
+    public static function perguntas(): array
+    {
+        return (new PerguntaRepository())->todas();
+    }
+
+    /** Painéis da pintura do site atual, com a imagem de cada item já resolvida. */
+    public static function paineis(): array
+    {
+        $fotos = array_column(self::areas(), 'foto', 'slug');
+        return (new PainelRepository($fotos, trailingslashit(home_url('/'))))->todos();
+    }
+
+    public static function saberesPorArea(string $area, int $limite = 40): array
+    {
+        return (new SaberRepository())->publicadosPorArea($area, $limite);
+    }
+
+    /** Página do acervo-base do povo atual (área, quem-somos, notícias) ou null. */
+    public static function acervo(string $slug): ?array
+    {
+        return (new AcervoRepository((string) (self::povo()['slug'] ?? '')))->pagina($slug);
+    }
+
+    /** Catálogo de povos conhecidos (slug => nome padrão). */
+    public static function catalogo(): array
+    {
+        return array_map(static fn(array $p) => (string) ($p['nome'] ?? ''), Config::povos());
+    }
+
+    /** Tipos de link do acervo: tipo => rótulo (para menus e botões). */
+    public static function tiposLink(): array
+    {
+        return array_map(static fn(array $t) => (string) $t[0], Config::tiposLink());
+    }
+
+    /** Quem está navegando, para o topo do site (entrar/sair). */
+    public static function sessao(): array
+    {
+        $u = wp_get_current_user();
+        $v = Plugin::visitantes()->obter();
+        global $wp; // caminho relativo ao site atual (REQUEST_URI já traz o /povo/ e duplicaria)
+        $aqui = home_url(user_trailingslashit((string) ($wp->request ?? '')));
+        $nome = $v->logado ? (string) ($u->display_name ?: $u->user_login) : '';
+        return [
+            'logado'       => $v->logado,
+            'nome'         => $nome,
+            'primeiroNome' => $nome !== '' ? (string) strtok($nome, ' ') : '',
+            'membro'       => $v->membroDoPovo || $v->curador,
+            'urlEntrar'    => wp_login_url($aqui),
+            'urlSair'      => wp_logout_url(), // sai direto e mostra "Você saiu" (SairController)
+            'urlConta'     => \PortalSaberes\Http\SairController::url(), // sem nonce: pede confirmação
+        ];
+    }
+
+    /** Tela de conta atual (entrar, sair, recuperar, nova senha, sem acesso) com tudo que o tema precisa. */
+    public static function conta(): array
+    {
+        $e = Plugin::estadoConta();
+        return [
+            'tela'       => $e->tela,
+            'acao'       => $e->acao,
+            'nonceCampo' => ControladorConta::NONCE_CAMPO,
+            'nonce'      => $e->nonceAcao !== '' ? wp_create_nonce($e->nonceAcao) : '',
+            'armadilha'  => ControladorConta::ARMADILHA,
+            'regras'     => $e->regras,
+            'erros'      => $e->erros,
+            'geral'      => $e->geral,
+            'valores'    => $e->valores,
+            'lembrar'    => $e->lembrar,
+            'destino'    => $e->destino ?: home_url('/'),
+            'usuario'    => $e->usuario,
+            'sessao'     => self::sessao(),
+            'urls'       => [
+                'capa'      => home_url('/'),
+                'entrar'    => LoginController::url(),
+                'recuperar' => RecuperarSenhaController::url(),
+                'sair'      => wp_logout_url(),
+                'trocar'    => wp_logout_url(wp_login_url($e->destino ?: home_url('/'))),
+            ],
+        ];
+    }
+
+    /** Níveis de acesso: valor => [rotulo, descricao]. */
+    public static function niveisAcesso(): array
+    {
+        return NivelAcesso::opcoes();
+    }
+}

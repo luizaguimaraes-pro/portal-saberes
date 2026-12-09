@@ -2,6 +2,25 @@
 if (!defined("ABSPATH")) exit;
 $ps_theme = trailingslashit(get_template_directory_uri());
 $ps_home = trailingslashit(home_url("/"));
+if (!ps_tema_plugin_ativo()) {
+  wp_die('Ative o plugin Portal Saberes — Core para exibir o portal.', 'Portal em manutenção', ['response' => 503]);
+}
+$ps = new PortalSaberesTema\HomeViewModel();
+if (!$ps->povo()) {            // site principal da rede = portal comum com os povos
+  get_template_part('parts/portal-comum', null, ['vm' => $ps]);
+  return;
+}
+$ps_areas = $ps->areas();
+$ps_paineis = $ps->paineis();
+$ps_povo = $ps->povo();
+$ps_titulo_pagina = $ps->texto('marca') . ' · ' . $ps->texto('hero_titulo');
+$ps_descricao = 'Portal de saberes do povo ' . $ps_povo['nome'] . ': ' . implode(', ', array_map(static fn($a) => mb_strtolower($a['titulo']), $ps_areas)) . '.';
+$ps_t = static fn(string $k): string => esc_html($ps->texto($k));
+$ps_sessao = $ps->sessao();
+$ps_link = static function (array $i): string {
+  return 'href="' . esc_url($i['url']) . '"' . ($i['atual'] ? ' aria-current="page"' : '')
+    . ($i['externo'] ? ' target="_blank" rel="noopener noreferrer"' : '');
+};
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -9,27 +28,29 @@ $ps_home = trailingslashit(home_url("/"));
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Saberes Laklãnõ Xokleng · Saberes do Passado, Palavras do Presente</title>
+  <title><?php echo esc_html($ps_titulo_pagina); ?></title>
   <meta name="description"
-    content="Portal de saberes do povo Laklãnõ Xokleng: arqueologia, arte, audiovisual, biblioteca, comida, cura, fotografias, línguas, mapa e sons, em áudio, vídeo, textos e fotos.">
+    content="<?php echo esc_attr($ps_descricao); ?>">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Saberes Laklãnõ Xokleng · Saberes do Passado, Palavras do Presente">
+  <meta property="og:title" content="<?php echo esc_attr($ps_titulo_pagina); ?>">
   <meta property="og:description"
-    content="Portal de saberes do povo Laklãnõ Xokleng: arqueologia, arte, audiovisual, biblioteca, comida, cura, fotografias, línguas, mapa e sons.">
-  <meta property="og:image" content="assets/og-saberes.jpg">
+    content="<?php echo esc_attr($ps_descricao); ?>">
+  <meta property="og:image" content="<?php echo esc_url(get_theme_file_uri('assets/og-saberes.jpg')); ?>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A2C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22V7M12 15c-3 0-6-1.5-7-6M12 15c3 0 6-1.5 7-6M12 11c-2 0-3.5-1-4-4M12 11c2 0 3.5-1 4-4M3 9h4M17 9h4M6 7h4M14 7h4M10 5h4'/%3E%3C/svg%3E">
 
+<?php if ($ps->temPintura()) : ?>
   <link rel="preload" as="image" href="<?php echo esc_url($ps_theme . 'assets/'); ?>cenario-aquarela-3840.webp" fetchpriority="high">
   <link rel="preload" as="image" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-animal-1.webp">
   <link rel="preload" as="image" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-porco-1.webp">
+<?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap">
 
   <style>
     :root {
@@ -41,7 +62,7 @@ $ps_home = trailingslashit(home_url("/"));
       --lapis: #26231E;
       --mata: #2F4A2C;
       --terra: #7A5232;
-      --urucum: #C44528;
+      --urucum: #B83E22;
       --urucum2: #D45234;
       --palha: #E9C46A;
       --sans: "Manrope", system-ui, -apple-system, sans-serif;
@@ -1584,8 +1605,1061 @@ $ps_home = trailingslashit(home_url("/"));
         transition-duration: 120ms !important;
       }
     }
+    /* =====================================================================
+       DIREÇÃO VISUAL — "acervo / caderno de campo"
+       Fios de tinta, fotos como pranchas, serifa editorial nos títulos,
+       cantos quase retos, movimento curto (150–200ms, ease-out, sem bounce).
+       ===================================================================== */
+    :root {
+      --serifa: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --fio: 1px solid rgba(24, 22, 19, 0.16);
+      --fio-forte: 1px solid var(--tinta);
+      --raio: 4px;
+      --sai: cubic-bezier(0.23, 1, 0.32, 1);
+      --toque: 44px;
+    }
+
+    :where(a, button, summary, input, [tabindex]):focus-visible {
+      outline: 2px solid var(--urucum);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ---------- Tipografia: serifa só onde é título ---------- */
+    .hero-cabecalho h1,
+    #secoes h2,
+    .cartao h3,
+    .rodape .marca span {
+      font-family: var(--serifa);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-cabecalho h1 {
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.08;
+    }
+
+    .hero-subtitulo {
+      font-weight: 600;
+      font-size: clamp(14px, 1.3vw, 18px);
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- Header: rótulo de papel, sem vidro nem pílula ---------- */
+    .menu-topo {
+      gap: 0;
+      padding: 0 6px;
+      min-height: var(--toque);
+      border-radius: var(--raio);
+      background: var(--papel);
+      border: var(--fio);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .topo-acoes.rolado .menu-topo {
+      background: var(--papel);
+      box-shadow: 0 1px 0 rgba(24, 22, 19, 0.06);
+    }
+
+    .menu-topo a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--toque);
+      padding: 0 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 6px;
+      transition: text-decoration-color 150ms var(--sai), color 150ms var(--sai);
+    }
+
+    .menu-topo a[aria-current="page"] {
+      text-decoration-color: currentColor;
+    }
+
+    /* ---------- Botões: retângulo de tinta, um só sistema ---------- */
+    .btn-entrar,
+    .botao-menu,
+    .menu-cenario .atalho-todas {
+      min-height: var(--toque);
+      height: auto;
+      border-radius: var(--raio);
+      box-shadow: none;
+      transition: background-color 150ms var(--sai), color 150ms var(--sai), transform 120ms var(--sai);
+    }
+
+    .btn-entrar {
+      gap: 8px;
+      padding: 0 18px;
+      background: var(--tinta);
+      border: var(--fio-forte);
+      color: var(--papel);
+    }
+
+    .btn-entrar svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .botao-menu {
+      width: var(--toque);
+      height: var(--toque);
+      background: var(--papel);
+      border: var(--fio-forte);
+    }
+
+    .menu-cenario .atalho-todas {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 0 16px;
+      background: var(--papel);
+      border: var(--fio-forte);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .atalho-todas svg {
+      width: 14px;
+      height: 14px;
+      transform: rotate(90deg);
+      transition: transform 160ms var(--sai);
+    }
+
+    .btn-entrar:active,
+    .botao-menu:active,
+    .menu-cenario .atalho-todas:active {
+      transform: scale(0.97);
+    }
+
+    .menu-cenario button,
+    .menu-cenario a:not(.atalho-todas) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 5px;
+      transition: color 150ms var(--sai), text-decoration-color 150ms var(--sai);
+    }
+
+    /* Hover só onde existe mouse: no toque ele "gruda" */
+    @media (hover: hover) {
+      .menu-topo a:hover { text-decoration-color: currentColor; }
+      .btn-entrar:hover { background: var(--urucum); border-color: var(--urucum); }
+      .botao-menu:hover,
+      .menu-cenario .atalho-todas:hover { background: #EFE8DA; }
+      .menu-cenario .atalho-todas:hover { transform: none; color: var(--tinta); }
+      .atalho-todas:hover svg { transform: rotate(90deg) translateX(2px); }
+      .menu-cenario button:hover,
+      .menu-cenario a:not(.atalho-todas):hover { transform: none; color: var(--tinta); text-decoration-color: var(--urucum); }
+    }
+
+    /* Menu móvel */
+    .painel-menu {
+      background: var(--papel);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .painel-menu ul { gap: 0; }
+
+    .painel-menu li { border-bottom: var(--fio); }
+
+    .painel-menu a,
+    .painel-menu button {
+      width: 100%;
+      min-height: 56px;
+      font-family: var(--serifa);
+      font-weight: 500;
+      font-size: 24px;
+    }
+
+    .painel-menu [aria-current="page"] { color: var(--urucum); }
+
+    /* ---------- Seções ---------- */
+    #secoes {
+      padding-block: clamp(64px, 9vw, 112px);
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    .secoes-cabeca {
+      align-items: end;
+      padding-bottom: 28px;
+      margin-bottom: 0;
+      border-bottom: var(--fio-forte);
+    }
+
+    .secoes-cabeca .etiqueta {
+      height: auto;
+      padding: 0;
+      background: none;
+      border-radius: 0;
+      color: var(--urucum);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      gap: 10px;
+    }
+
+    .secoes-cabeca .etiqueta::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .secoes-cabeca h2 {
+      margin-top: 14px;
+      font-size: clamp(34px, 4.4vw, 60px);
+      line-height: 1.02;
+      text-wrap: balance;
+    }
+
+    .secoes-cabeca p {
+      max-width: 38ch;
+      text-wrap: pretty;
+    }
+
+    /* ---------- Cards: prancha de acervo ---------- */
+    .cartoes {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      counter-reset: none;
+    }
+
+    .cartoes > li {
+      display: flex;
+      border-bottom: var(--fio);
+    }
+
+    .cartoes > li + li { border-left: var(--fio); }
+    .cartoes > li:nth-child(5n + 1) { border-left: 0; }
+
+    .cartao {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0;
+      min-height: 0;
+      padding: 20px 18px 24px;
+      border-radius: 0;
+      overflow: visible;
+      background: transparent;
+      color: var(--tinta);
+      box-shadow: none;
+      transition: background-color 200ms var(--sai);
+    }
+
+    .cartao:hover { transform: none; box-shadow: none; }
+
+    .cartao-quadro {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--papel-quente);
+    }
+
+    .cartao-quadro::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px rgba(24, 22, 19, 0.1);
+      pointer-events: none;
+    }
+
+    .cartao-quadro img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.88) contrast(1.02);
+      transition: transform 400ms var(--sai), filter 400ms var(--sai);
+    }
+
+    .cartao-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--grafite);
+    }
+
+    .cartao-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--urucum);
+    }
+
+    .cartao-rotulo {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cartao h3 {
+      margin-top: 6px;
+      font-size: clamp(22px, 1.9vw, 28px);
+      line-height: 1.1;
+    }
+
+    .cartao-texto {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--grafite);
+    }
+
+    .cartao-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--tinta);
+    }
+
+    .cartao-ver svg {
+      width: 14px;
+      height: 14px;
+      color: var(--urucum);
+      transition: transform 160ms var(--sai);
+    }
+
+    .cartao:focus-visible { outline-offset: -2px; }
+
+    @media (hover: hover) {
+      .cartao:hover { background: rgba(244, 239, 230, 0.7); }
+      .cartao:hover .cartao-quadro img { transform: scale(1.03); filter: none; }
+      .cartao:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      .cartao:hover .cartao-ver svg { transform: translateX(3px); }
+    }
+
+    /* ---------- Faixa de destaque: tipografia, não caixa ---------- */
+    .revelacao {
+      margin: clamp(64px, 9vw, 112px) 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px 48px;
+      align-items: end;
+    }
+
+    .revelacao h2 {
+      font-size: clamp(30px, 3.6vw, 48px);
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    .revelacao-lak {
+      margin: 0;
+      padding-left: 20px;
+      border-left: 2px solid var(--urucum);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--grafite);
+    }
+
+    .revelacao-lak span[lang] {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--serifa);
+      font-style: italic;
+      font-size: clamp(22px, 2vw, 28px);
+      line-height: 1.2;
+      color: var(--tinta);
+    }
+
+    /* ---------- FAQ: duas colunas, fios, sinal desenhado ---------- */
+    .faq {
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 24px 48px;
+      padding-top: 28px;
+      border-top: var(--fio-forte);
+    }
+
+    .faq h2 {
+      margin: 0;
+      font-size: clamp(26px, 2.6vw, 36px);
+      line-height: 1.1;
+    }
+
+    .faq details {
+      padding: 0;
+      border-bottom: var(--fio);
+    }
+
+    .faq details:first-child { border-top: var(--fio); }
+
+    .faq summary {
+      min-height: 60px;
+      padding: 16px 0;
+      font-size: 17px;
+      font-weight: 600;
+      transition: color 150ms var(--sai);
+    }
+
+    .faq-icone {
+      position: relative;
+      flex: none;
+      width: 14px;
+      height: 14px;
+      border: 0;
+    }
+
+    .faq summary span.faq-icone::before,
+    .faq details[open] summary span.faq-icone::before,
+    .faq-icone::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 14px;
+      height: 1.5px;
+      margin-top: -0.75px;
+      background: currentColor;
+      font-size: 0;
+    }
+
+    .faq-icone::after {
+      transform: rotate(90deg);
+      transition: transform 200ms var(--sai);
+    }
+
+    .faq details[open] .faq-icone::after { transform: rotate(0deg); }
+
+    .faq-resposta {
+      max-width: 62ch;
+      padding: 0 0 22px;
+      color: var(--grafite);
+      line-height: 1.6;
+    }
+
+    @media (hover: hover) {
+      .faq summary:hover { color: var(--urucum); }
+    }
+
+    /* Dica do cenário: etiqueta de papel, coerente com o header */
+    .dica-cenario {
+      border-radius: var(--raio);
+      background: var(--papel);
+      border: var(--fio);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    /* ---------- Rodapé ---------- */
+    .rodape li a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+    }
+
+    .rodape :focus-visible { outline-color: var(--palha); }
+
+    /* ---------- Responsivo ---------- */
+    @media (max-width: 1100px) {
+      .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cartoes > li:nth-child(5n + 1) { border-left: var(--fio); }
+      .cartoes > li:nth-child(odd) { border-left: 0; }
+      .cartao-quadro { aspect-ratio: 3 / 2; }
+    }
+
+    @media (max-width: 1024px) {
+      .secoes-cabeca { align-items: flex-start; }
+    }
+
+    @media (max-width: 760px) {
+      .revelacao,
+      .faq { grid-template-columns: 1fr; }
+    }
+
+    /* Celular: vira lista — foto à esquerda, legenda à direita */
+    @media (max-width: 560px) {
+      .cartoes { grid-template-columns: 1fr; }
+      .cartoes > li { border-left: 0 !important; }
+
+      .cartao {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        grid-template-areas: "q m" "q t" "q x" "q v";
+        grid-template-rows: auto auto 1fr auto;
+        column-gap: 16px;
+        padding: 18px 0;
+      }
+
+      .cartao-quadro { grid-area: q; aspect-ratio: 4 / 5; align-self: start; }
+      .cartao-meta { grid-area: m; margin-top: 0; }
+      .cartao h3 { grid-area: t; font-size: 22px; }
+      .cartao-texto { grid-area: x; -webkit-line-clamp: 2; }
+      .cartao-ver { grid-area: v; padding-top: 8px; }
+
+      .btn-entrar { padding: 0 14px; }
+    }
+
+    @media (pointer: coarse) {
+      .menu-cenario button,
+      .menu-cenario a,
+      .rodape li a { min-height: var(--toque); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cartao-quadro img,
+      .cartao-ver svg,
+      .atalho-todas svg { transition: none; transform: none !important; }
+    }
+    /* =====================================================================
+       PAINÉIS DA PINTURA — folha de papel sobre a aquarela
+       ===================================================================== */
+    .camada-zoom {
+      padding: clamp(16px, 3vw, 40px) clamp(12px, 4vw, 56px);
+      background: rgba(250, 248, 243, 0.16);
+    }
+
+    .painel-editorial,
+    .painel-memorias {
+      background: rgba(250, 248, 243, 0.97);
+      border: var(--fio);
+      border-radius: var(--raio);
+      padding: clamp(22px, 3vw, 44px);
+      box-shadow: 0 30px 60px -30px rgba(24, 22, 19, 0.35);
+    }
+
+    .painel-editorial {
+      grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 56px);
+    }
+
+    .editorial-esq h2,
+    .memorias-cabeca h2 {
+      font-family: var(--serifa);
+      font-weight: 500;
+      font-size: clamp(30px, 3vw, 44px);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+    }
+
+    .btn-voltar,
+    .memorias-cabeca .btn-voltar {
+      gap: 8px;
+      margin-top: 24px;
+      min-height: var(--toque);
+      padding: 0 14px 0 12px;
+      border: var(--fio-forte);
+      border-radius: var(--raio);
+      background: transparent;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background-color 150ms var(--sai), transform 120ms var(--sai);
+    }
+
+    .btn-voltar svg {
+      width: 14px;
+      height: 14px;
+      transform: rotate(180deg);
+    }
+
+    .btn-voltar:hover { opacity: 1; transform: none; }
+    .btn-voltar:active { transform: scale(0.97); }
+
+    .editorial-dir { max-width: none; padding-top: 6px; }
+
+    .editorial-dir h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--urucum);
+    }
+
+    .editorial-dir h3::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      flex: none;
+      background: currentColor;
+    }
+
+    .editorial-texto {
+      max-width: 62ch;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #2B2723;
+    }
+
+    .editorial-chamada {
+      margin-top: 24px;
+      padding-bottom: 14px;
+      border-bottom: var(--fio);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--grafite);
+    }
+
+    /* Carrossel: setas como botões, cards como pranchas */
+    .carrossel-pessoas { margin-top: 20px; gap: 12px; align-items: center; }
+
+    .seta-carrossel {
+      width: var(--toque);
+      height: var(--toque);
+      border: var(--fio-forte);
+      border-radius: var(--raio);
+      background: transparent;
+      transition: background-color 150ms var(--sai), transform 120ms var(--sai);
+    }
+
+    .seta-carrossel svg { width: 18px; height: 18px; }
+    .seta-carrossel:hover,
+    #carr-ant:hover,
+    #carr-prox:hover { opacity: 1; transform: none; }
+    .seta-carrossel:active { transform: scale(0.95); }
+
+    .grade-pessoas { gap: 16px; }
+
+    /* Carrossel: durante a troca a grade ganha 4 colunas fixas; sem min-width: 0, o palco e a
+       coluna do painel cresciam junto e o painel saía da tela. O palco recorta, a coluna não cresce. */
+    .painel-editorial > *, .carrossel-pessoas, .carrossel-palco { min-width: 0; }
+    .carrossel-palco { contain: paint; }
+
+    .card-pessoa {
+      align-items: stretch;
+      text-align: left;
+      gap: 0;
+      padding: 10px 10px 14px;
+      border-radius: 2px;
+      transition: background-color 180ms var(--sai);
+    }
+
+    .card-pessoa:hover { transform: none; }
+
+    .card-pessoa-quadro {
+      position: relative;
+      max-width: none;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border-radius: 2px;
+      background: var(--papel-quente);
+      transition: transform 160ms var(--sai);
+    }
+
+    .card-pessoa-quadro::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px rgba(24, 22, 19, 0.1);
+      pointer-events: none;
+    }
+
+    .card-pessoa-quadro img {
+      border-radius: 0;
+      transition: transform 400ms var(--sai);
+    }
+
+    .card-pessoa-legenda {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .card-pessoa-num {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--urucum);
+    }
+
+    .card-pessoa strong {
+      font-family: var(--serifa);
+      font-size: clamp(17px, 1.5vw, 21px);
+      line-height: 1.15;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      transition: text-decoration-color 150ms var(--sai);
+    }
+
+    .card-pessoa-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card-pessoa-ver svg {
+      width: 13px;
+      height: 13px;
+      color: var(--urucum);
+      transition: transform 160ms var(--sai);
+    }
+
+    /* Seleção: o mesmo retorno para mouse e teclado */
+    .card-pessoa:focus-visible { outline-offset: 0; }
+    .card-pessoa:focus-visible,
+    .card-pessoa:hover { background: #EFE8DA; }
+    .card-pessoa:focus-visible strong,
+    .card-pessoa:hover strong { text-decoration-color: currentColor; }
+    .card-pessoa:focus-visible .card-pessoa-ver svg,
+    .card-pessoa:hover .card-pessoa-ver svg { transform: translateX(3px); }
+    .card-pessoa:hover .card-pessoa-quadro img { transform: scale(1.03); }
+    .card-pessoa:active .card-pessoa-quadro { transform: scale(0.98); }
+
+    @media (hover: none) {
+      .card-pessoa:hover { background: transparent; }
+      .card-pessoa:hover .card-pessoa-quadro img { transform: none; }
+    }
+
+    .carrossel-pos {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      color: var(--grafite);
+    }
+
+    /* Ações da Área da comunidade */
+    .btn-acao-primaria,
+    .btn-acao-secundaria {
+      min-height: var(--toque);
+      padding: 0 18px;
+      border-radius: var(--raio);
+      transition: background-color 150ms var(--sai), transform 120ms var(--sai);
+    }
+
+    .btn-acao-primaria:hover { transform: none; background: #A93A20; }
+    .btn-acao-secundaria { background: transparent; border: var(--fio-forte); }
+    .btn-acao-secundaria:hover { background: #EFE8DA; }
+    .btn-acao-primaria:active,
+    .btn-acao-secundaria:active { transform: scale(0.97); }
+
+    /* Memórias: busca e resultados no mesmo sistema */
+    .opcao-midia { border-radius: var(--raio); transition: background-color 150ms var(--sai); }
+    .opcao-midia:hover { transform: none; opacity: 1; background: #EFE8DA; }
+    .opcao-midia span { font-weight: 700; letter-spacing: 0.02em; }
+    .barra-busca input { height: 52px; border-radius: var(--raio); border: var(--fio-forte); background: var(--branco); }
+    .barra-busca input:focus-visible { outline: 2px solid var(--urucum); outline-offset: 2px; }
+    .pilula-resultado { border-radius: var(--raio); border: var(--fio-forte); background: transparent; min-height: 36px; }
+    a.pilula-resultado:hover { background: #EFE8DA; }
+
+    @media (max-width: 680px) {
+      .painel-editorial { grid-template-columns: minmax(0, 1fr); }
+      .grade-pessoas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .card-pessoa { padding: 6px 6px 10px; }
+      .card-pessoa-quadro { max-width: none; }
+      .card-pessoa strong { font-size: 15px; }
+      .card-pessoa-ver { display: none; }
+      /* Setas abaixo dos cards: as pranchas ganham a largura toda */
+      .carrossel-pessoas { flex-wrap: wrap; gap: 12px 8px; }
+      .carrossel-palco { flex: 1 0 100%; order: -1; }
+      #carr-ant { margin-left: auto; }
+      .card-pessoa-legenda { flex-direction: column; gap: 2px; margin-top: 8px; }
+      .card-pessoa strong { overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.2; min-height: calc(1.2em * 3); }
+      .carrossel-pos { margin-top: -32px; text-align: left; pointer-events: none; }
+    }
+    @media (max-width: 480px) { /* mesma regra do JS: CARROSSEL_ESTREITO */
+      .grade-pessoas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-pessoa-quadro,
+      .card-pessoa-quadro img,
+      .card-pessoa-ver svg { transition: none; transform: none !important; }
+    }
+    /* =====================================================================
+       SELEÇÃO NA PINTURA — traço de nanquim desenhado à mão + rótulo legível
+       ===================================================================== */
+    .ponto-cena:focus-visible { outline: none; }
+
+    .ponto-cena .anel-destaque { stroke-width: 2.4px; }
+
+    .anel-eco {
+      opacity: 0;
+      stroke-width: 1.3px;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      pointer-events: none;
+      transition: opacity 200ms var(--sai), stroke-dashoffset 640ms var(--sai) 90ms;
+    }
+
+    .chamada-seta text {
+      font-family: var(--serifa);
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      paint-order: stroke;
+      stroke: #FAF8F3;
+      stroke-width: 6px;
+      stroke-linejoin: round;
+    }
+
+    .ponto-cena .chamada-seta path {
+      stroke-dasharray: 130;
+      stroke-dashoffset: 130;
+      transition: stroke-dashoffset 420ms var(--sai) 60ms;
+    }
+
+    .ponto-cena .chamada-seta {
+      transform: translateY(6px);
+      transition: opacity 220ms var(--sai) 80ms, transform 280ms var(--sai) 80ms;
+    }
+
+    .ponto-cena:is(:hover, :focus-visible, .destacado, .apresentando) .anel-destaque {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    .ponto-cena:is(:hover, :focus-visible, .destacado, .apresentando) .anel-eco {
+      opacity: 0.55;
+      stroke-dashoffset: 0;
+    }
+
+    .ponto-cena:is(:hover, :focus-visible, .destacado, .apresentando) .chamada-seta {
+      opacity: 1;
+      transform: none;
+    }
+
+    .ponto-cena:is(:hover, :focus-visible, .destacado, .apresentando) .chamada-seta path {
+      stroke-dashoffset: 0;
+    }
+
+    /* O desenho responde ao ponteiro (scale independente da animação de respiração) */
+    .porco-corpo-vivo { transition: scale 260ms var(--sai); }
+    .ponto-cena:is(:hover, :focus-visible) .porco-corpo-vivo { scale: 1.06; }
+
+    /* =====================================================================
+       EFEITOS GERAIS
+       ===================================================================== */
+    ::selection { background: rgba(196, 69, 40, 0.18); color: inherit; }
+
+    /* Textura de papel discreta nas seções (liga o branco à aquarela) */
+    #secoes {
+      background-color: var(--branco);
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .12 0 0 0 0 .09 0 0 0 0 .06 0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    }
+
+    /* Header recolhe ao descer e volta ao subir */
+    .topo-acoes.oculto {
+      opacity: 0;
+      transform: translateY(-140%);
+      pointer-events: none;
+    }
+
+    .topo-acoes.oculto:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+
+
+    /* =====================================================================
+       CENA VERTICAL — tablet em pé e celular (desktop/paisagem seguem com #cena-svg)
+       Mesma media query no JS: MODO_VERTICAL
+       ===================================================================== */
+    #cena-vertical { display: none; }
+    #cena-vertical text { font-family: var(--sans, "Manrope", system-ui, sans-serif); }
+    #cena-vertical .v-serifa { font-family: var(--serifa, "Newsreader", Georgia, serif); font-weight: 500; }
+    .v-rotulo text { font-size: 25px; font-weight: 700; fill: #181613; paint-order: stroke; stroke: #FAF8F3; stroke-width: 8px; stroke-linejoin: round; }
+    .v-num { fill: #B83E22; }
+    .v-ponto { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+    .v-anel, .v-pulso, .v-entrar rect { transform-box: fill-box; transform-origin: center; transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+    .v-ponto:active .v-anel, .v-entrar:active rect { transform: scale(.94); }
+    .v-ponto:focus-visible .v-anel, .v-entrar:focus-visible rect { stroke: #B83E22; stroke-width: 4; }
+    .v-entrar:focus-visible rect { outline: none; stroke: #181613; }
+    .v-ponto.ativo .v-anel { stroke: #B83E22; }
+
+    @media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
+      html { scroll-padding-top: 88px; } /* foco por Tab não esconde ponto sob o topo fixo */
+      #historia { height: auto; min-height: 0; background: #FAF8F3; }
+      .palco-aquarela { height: auto; overflow: visible; }
+      #cena-svg, .menu-cenario, .dica-cenario { display: none; }
+      #cena-vertical { display: block; position: relative; z-index: 2; width: 100%; height: auto; }
+      .hero-cabecalho { top: 76px; left: 20px; right: 20px; max-width: min(620px, calc(100% - 40px)); }
+      .hero-cabecalho h1 { font: 500 clamp(30px, 8vw, 44px)/1.04 var(--serifa, Georgia, serif); letter-spacing: -.02em; text-wrap: balance; }
+      .hero-subtitulo { margin-top: 8px; font-size: clamp(15px, 3.6vw, 18px); line-height: 1.35; }
+      /* Painel em tela cheia, fixo (não dentro do palco) */
+      /* Rótulos crescem com o desenho; no tablet, reduz para manter ~16px na tela */
+      @media (min-width: 600px) { .v-rotulo text { font-size: 18px; } #cena-vertical .v-raiz-texto text:not(.v-serifa) { font-size: 17px; } }
+      .admin-bar .camada-zoom { top: var(--wp-admin--admin-bar--height, 0px); }
+      .camada-zoom { position: fixed; inset: 0; z-index: 80; background: rgba(250, 248, 243, .98); overscroll-behavior: contain; padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .v-pulso { animation: v-pulso 2.6s cubic-bezier(.23, 1, .32, 1) infinite; animation-delay: calc(var(--i, 0) * 280ms); }
+      .v-nuvem { animation: v-deriva 38s ease-in-out infinite alternate; }
+      .v-sol-halo { transform-box: fill-box; transform-origin: center; animation: v-halo 6s ease-in-out infinite alternate; }
+      .v-sol-anel { transform-box: fill-box; transform-origin: center; animation: v-gira 32s linear infinite; }
+      .v-ave { animation: v-voa var(--d) linear infinite; animation-delay: var(--a); }
+      .v-ave path { transform-box: fill-box; transform-origin: center; animation: v-asa .42s ease-in-out infinite alternate; }
+      .v-grimpa { opacity: 0; animation: v-cai var(--d) linear infinite; animation-delay: var(--a); }
+      .v-quadro-2 { animation: v-piscar 4.2s steps(1) infinite; }
+      .v-caminho { animation: v-anda 26s linear infinite; }
+      .v-animal-dir { animation: v-vira 26s steps(1) infinite; }
+      .v-passo-1, .v-passo-2, .v-passo-3, .v-passo-4 { animation: v-passo .66s steps(1) infinite; }
+      .v-passo-2 { animation-delay: -.495s; } .v-passo-3 { animation-delay: -.33s; } .v-passo-4 { animation-delay: -.165s; }
+      .v-caminho:hover, .v-caminho:focus-within, .v-caminho:hover .v-animal-dir, .v-caminho:focus-within .v-animal-dir { animation-play-state: paused; }
+      /* Rótulos e raízes entram quando chegam à tela (classe v-anima posta pelo JS) */
+      .v-anima .v-rotulo text { opacity: 0; transform: translateY(6px); transition: opacity 320ms cubic-bezier(.23, 1, .32, 1), transform 320ms cubic-bezier(.23, 1, .32, 1); transition-delay: calc(var(--i, 0) * 60ms); }
+      .v-anima .visivel .v-rotulo text { opacity: 1; transform: none; }
+      .v-anima .v-raizes path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.77, 0, .175, 1); }
+      .v-anima .v-raizes path:nth-child(n+2) { transition-delay: .25s; } .v-anima .v-raizes path:nth-child(n+4) { transition-delay: .5s; }
+      .v-anima .v-raizes.visivel path { stroke-dashoffset: 0; }
+    }
+    @keyframes v-pulso { from { transform: scale(1); opacity: .85; } to { transform: scale(1.7); opacity: 0; } }
+    @keyframes v-deriva { from { transform: translateX(-24px); } to { transform: translateX(36px); } }
+    @keyframes v-halo { from { transform: scale(.94); opacity: .8; } to { transform: scale(1.06); opacity: 1; } }
+    @keyframes v-gira { to { transform: rotate(360deg); } }
+    @keyframes v-voa { from { transform: translate(-40px, var(--y)); } to { transform: translate(770px, calc(var(--y) - 40px)); } }
+    @keyframes v-asa { to { transform: scaleY(.35); } }
+    @keyframes v-cai {
+      0% { transform: translate(var(--x), 720px) rotate(0deg); opacity: 0; }
+      8% { opacity: .85; } 85% { opacity: .7; }
+      100% { transform: translate(calc(var(--x) + 70px), 1440px) rotate(240deg); opacity: 0; }
+    }
+    @keyframes v-piscar { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
+    @keyframes v-anda {
+      0% { transform: translate(130px, 1806px); } 44% { transform: translate(600px, 1806px); }
+      50% { transform: translate(600px, 1806px); } 94% { transform: translate(130px, 1806px); } 100% { transform: translate(130px, 1806px); }
+    }
+    @keyframes v-vira { 0% { transform: scaleX(1); } 47% { transform: scaleX(-1); } 97% { transform: scaleX(1); } }
+    @keyframes v-passo { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .v-caminho { transform: translate(300px, 1806px); } .v-quadro:not(.v-passo-1):not(:first-child) { opacity: 0; } .v-passo-2, .v-passo-3, .v-passo-4 { opacity: 0; } }
+    @media (prefers-reduced-motion: no-preference) { .v-passo-2, .v-passo-3, .v-passo-4 { opacity: 0; } }
+
+    /* Capa sem pintura: marca do povo à esquerda; o centro do header não bloqueia cliques */
+    .topo-acoes.com-marca { left: 32px; pointer-events: none; }
+    /* Barra do WordPress (só para quem edita): o topo fixo desce junto */
+    .admin-bar .topo-acoes { margin-top: var(--wp-admin--admin-bar--height, 0px); }
+    .btn-conta span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topo-acoes.com-marca > * { pointer-events: auto; }
+    .topo-acoes.com-marca.oculto > * { pointer-events: none; }
+    .marca-topo { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; font: 500 21px/1.1 var(--serifa); letter-spacing: -.01em; color: var(--tinta); text-decoration: none; }
+    @media (max-width: 900px) { .topo-acoes.com-marca { left: 16px; } .marca-topo { font-size: 18px; } }
+
+    /* Revelação ao rolar (só com JS ativo e sem movimento reduzido) */
+    .revela-js :is(.secoes-cabeca, .cartoes > li, .revelacao, .faq) {
+      transition: opacity 560ms var(--sai) var(--d, 0ms), transform 560ms var(--sai) var(--d, 0ms);
+    }
+
+    .revela-js :is(.secoes-cabeca, .cartoes > li, .revelacao, .faq):not(.visivel) {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anel-eco,
+      .ponto-cena .chamada-seta,
+      .ponto-cena .chamada-seta path { transition: none; }
+      .ponto-cena:is(:hover, :focus-visible) .porco-corpo-vivo { scale: 1; }
+    }
+    /* ---------- Capa sem pintura (povos cuja arte ainda será criada) ---------- */
+    .capa-simples {
+      background: var(--papel);
+      border-bottom: var(--fio-forte);
+      padding: clamp(120px, 16vw, 200px) clamp(20px, 4vw, 32px) clamp(56px, 8vw, 96px);
+    }
+
+    .capa-simples-interno { max-width: 1240px; margin: 0 auto; }
+
+    .etiqueta-capa {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--urucum);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .etiqueta-capa::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+
+    .capa-simples h1 {
+      max-width: 16ch;
+      margin-top: 16px;
+      font: 500 clamp(40px, 6.4vw, 88px)/1 var(--serifa);
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .capa-subtitulo { max-width: 52ch; margin-top: 18px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; font-weight: 500; color: var(--grafite); text-wrap: pretty; }
+
+    .atalho-capa {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: var(--toque);
+      margin-top: 32px;
+      padding: 0 18px;
+      border: var(--fio-forte);
+      border-radius: var(--raio);
+      font-size: 14px;
+      font-weight: 700;
+      transition: background-color 150ms var(--sai), transform 120ms var(--sai);
+    }
+
+    .atalho-capa svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform 160ms var(--sai); }
+    .atalho-capa:active { transform: scale(0.97); }
+
+    @media (hover: hover) {
+      .atalho-capa:hover { background: #EFE8DA; }
+      .atalho-capa:hover svg { transform: rotate(90deg) translateX(2px); }
+    }
+
+    /* Sem pintura o header fica sobre papel: precisa de fundo próprio */
+    .capa-simples ~ #secoes { margin-top: 0; }
+    /* Área ainda sem foto: inicial em serifa, como letra capitular de catálogo */
+    .cartao-sem-foto {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font: 500 clamp(56px, 6vw, 96px)/1 var(--serifa);
+      color: rgba(24, 22, 19, 0.16);
+    }
+
   </style>
-<?php wp_head(); ?>
+<?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
 </head>
 
 <body>
@@ -1596,6 +2670,10 @@ $ps_home = trailingslashit(home_url("/"));
       <symbol id="i-cadeado" viewBox="0 0 256 256">
         <path fill="currentColor"
           d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z" />
+      </symbol>
+      <symbol id="i-pessoa" viewBox="0 0 256 256">
+        <path fill="currentColor"
+          d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z" />
       </symbol>
       <symbol id="i-seta" viewBox="0 0 256 256">
         <path fill="currentColor"
@@ -1609,14 +2687,32 @@ $ps_home = trailingslashit(home_url("/"));
   </svg>
 
   <!-- Ações de topo: links discretos + pílula "Entrar" igual ao vídeo -->
-  <header class="topo-acoes" id="topo-acoes">
+  <header class="topo-acoes<?php echo $ps->temPintura() ? '' : ' com-marca'; ?>" id="topo-acoes">
+    <?php if (!$ps->temPintura()) : // sem a pintura, nada na capa diz de quem é o site ?>
+    <a class="marca-topo" href="<?php echo esc_url(home_url('/')); ?>" aria-current="page"><?php echo $ps_t('marca'); ?></a>
+    <?php endif; ?>
     <nav class="menu-topo" aria-label="Navegação principal">
-      <a href="#secoes">Saberes</a>
-      <a href="<?php echo esc_url($ps_home); ?>saberes/mapa/">Mapa</a>
-      <a href="<?php echo esc_url($ps_home); ?>noticias/">Notícias</a>
-      <a href="<?php echo esc_url($ps_home); ?>quem-somos/">Quem somos</a>
+      <?php foreach ($ps->menu('principal') as $item) : ?>
+        <a <?php echo $ps_link($item); ?>><?php echo esc_html($item['titulo']); ?></a>
+      <?php endforeach; ?>
     </nav>
-    <button class="btn-entrar" type="button" data-abrir="comunidade">Entrar</button>
+    <?php if ($ps_sessao['logado'] && $ps->temPintura()) : ?>
+    <button class="btn-entrar btn-conta" type="button" data-abrir="comunidade" aria-label="<?php echo esc_attr('Área da comunidade · ' . $ps_sessao['nome']); ?>">
+      <svg aria-hidden="true"><use href="#i-pessoa" /></svg><span><?php echo esc_html($ps_sessao['primeiroNome']); ?></span>
+    </button>
+    <?php elseif ($ps_sessao['logado']) : ?>
+    <a class="btn-entrar btn-conta" href="<?php echo esc_url($ps_sessao['urlConta']); ?>" aria-label="<?php echo esc_attr($ps_sessao['nome'] . ' · ' . $ps->texto('botao_sair')); ?>">
+      <svg aria-hidden="true"><use href="#i-pessoa" /></svg><span><?php echo esc_html($ps_sessao['primeiroNome']); ?></span>
+    </a>
+    <?php elseif ($ps->temPintura()) : ?>
+    <button class="btn-entrar" type="button" data-abrir="comunidade">
+      <svg aria-hidden="true"><use href="#i-cadeado" /></svg><span><?php echo $ps_t('botao_entrar'); ?></span>
+    </button>
+    <?php else : ?>
+    <a class="btn-entrar" href="<?php echo esc_url($ps_sessao['urlEntrar']); ?>">
+      <svg aria-hidden="true"><use href="#i-cadeado" /></svg><span><?php echo $ps_t('botao_entrar'); ?></span>
+    </a>
+    <?php endif; ?>
     <button class="botao-menu" id="botao-menu" type="button" aria-expanded="false" aria-controls="painel-menu"
       aria-label="Abrir menu"><span></span><span></span></button>
   </header>
@@ -1624,33 +2720,42 @@ $ps_home = trailingslashit(home_url("/"));
   <div class="painel-menu" id="painel-menu" role="dialog" aria-modal="true" aria-label="Menu">
     <ul>
       <li><a href="#secoes" data-fechar-menu>Todos os Saberes</a></li>
+      <?php if ($ps->temPintura()) : ?>
       <li><button type="button" data-abrir="anciaos">Biografia dos anciões</button></li>
       <li><button type="button" data-abrir="comida">Alimentação tradicional</button></li>
       <li><button type="button" data-abrir="cantigas">Cantigas</button></li>
       <li><button type="button" data-abrir="ervas">Ervas tradicionais</button></li>
       <li><button type="button" data-abrir="memorias">Memórias e Saberes</button></li>
-      <li><a href="<?php echo esc_url($ps_home); ?>saberes/mapa/">Mapa</a></li>
-      <li><a href="<?php echo esc_url($ps_home); ?>noticias/">Notícias</a></li>
-      <li><a href="<?php echo esc_url($ps_home); ?>quem-somos/">Quem somos</a></li>
-      <li><button type="button" data-abrir="comunidade">Entrar · Área da comunidade</button></li>
+      <?php endif; ?>
+      <?php foreach ($ps->menu('principal') as $item) : if ($item['url'] === '#secoes') continue; ?>
+      <li><a <?php echo $ps_link($item); ?> data-fechar-menu><?php echo esc_html($item['titulo']); ?></a></li>
+      <?php endforeach; ?>
+      <?php if ($ps->temPintura()) : ?>
+      <li><button type="button" data-abrir="comunidade"><?php echo $ps_sessao['logado'] ? 'Área da comunidade · ' . esc_html($ps_sessao['primeiroNome']) : $ps_t('botao_entrar') . ' · Área da comunidade'; ?></button></li>
+      <?php elseif ($ps_sessao['logado']) : ?>
+      <li><a href="<?php echo esc_url($ps_sessao['urlSair']); ?>"><?php echo $ps_t('botao_sair'); ?> · <?php echo esc_html($ps_sessao['nome']); ?></a></li>
+      <?php else : ?>
+      <li><a href="<?php echo esc_url($ps_sessao['urlEntrar']); ?>"><?php echo $ps_t('botao_entrar'); ?> · Área da comunidade</a></li>
+      <?php endif; ?>
     </ul>
   </div>
 
   <main id="conteudo" tabindex="-1">
-    <section id="historia" aria-label="Cenário vivo em aquarela dos Saberes Laklãnõ Xokleng">
+    <?php if ($ps->temPintura()) : ?>
+    <section id="historia" aria-label="Cenário vivo em aquarela dos saberes <?php echo esc_attr($ps_povo['nome']); ?>">
       <div class="palco-aquarela" id="palco-aquarela">
 
         <!-- Título e atalhos no canto superior esquerdo (fiel ao vídeo) -->
         <div class="hero-cabecalho">
-          <h1>Saberes do Passado, Palavras do Presente</h1>
-          <p class="hero-subtitulo">Saberes Laklãnõ-Xokleng</p>
+          <h1><?php echo $ps_t('hero_titulo'); ?></h1>
+          <p class="hero-subtitulo"><?php echo $ps_t('hero_subtitulo'); ?></p>
           <nav class="menu-cenario" aria-label="Temas em destaque no cenário">
             <button type="button" data-abrir="anciaos" data-foco="anciaos">Biografia dos anciões</button>
             <button type="button" data-abrir="comida" data-foco="comida">Alimentação tradicional</button>
             <button type="button" data-abrir="cantigas" data-foco="cantigas">Cantigas</button>
             <button type="button" data-abrir="ervas" data-foco="ervas">Ervas tradicionais</button>
             <button type="button" data-abrir="lutas" data-foco="lutas">Trabalho sobre nossas lutas</button>
-            <a class="atalho-todas" href="#secoes">Explorar todas as seções ↓</a>
+            <a class="atalho-todas" href="#secoes">Explorar todas as seções <svg aria-hidden="true"><use href="#i-seta" /></svg></a>
           </nav>
         </div>
 
@@ -1844,6 +2949,173 @@ $ps_home = trailingslashit(home_url("/"));
           </g>
         </svg>
 
+        <?php
+        // ===== Cena vertical (tablet em pé e celular): composta com recortes da própria aquarela =====
+        // Céu → copa (saberes públicos) → chão → raiz (área da comunidade). Coordenadas no viewBox 720×2100.
+        $ps_aq = esc_url($ps_theme . 'assets/cenario-aquarela-3840.webp');
+        $ps_v_titulo = static fn(string $k, string $padrao): string => (string) ($ps_paineis[$k]['titulo'] ?? $padrao);
+        $ps_v_pontos = [ // chave, x, y, lado do rótulo, título padrão
+          ['lutas', 560, 410, 'esq', 'Nossas lutas'],
+          ['anciaos', 480, 846, 'baixo', 'Biografia dos anciões'],
+          ['publico', 271, 933, 'baixo', 'Conteúdos públicos'],
+          ['comida', 524, 1008, 'baixo', 'Alimentação tradicional'],
+          ['cantigas', 673, 1277, 'esq', 'Cantigas'],
+          ['ervas', 616, 1573, 'esq', 'Ervas tradicionais'],
+        ];
+        ?>
+        <svg id="cena-vertical" viewBox="0 0 720 2100" role="group"
+          aria-label="Aquarela vertical: do céu à raiz da araucária. Toque nos desenhos para abrir cada saber.">
+          <defs>
+            <filter id="v-mancha" x="-25%" y="-25%" width="150%" height="150%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="11" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <filter id="v-traco" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="5" result="r" />
+              <feDisplacementMap in="SourceGraphic" in2="r" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <!-- Borda de aquarela: elipse borrada e deslocada por ruído (vinhetas) -->
+            <filter id="v-borda" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="14" result="b" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n" />
+              <feDisplacementMap in="b" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <mask id="v-mascara-sol"><ellipse cx="560" cy="410" rx="158" ry="150" fill="#fff" filter="url(#v-borda)" /></mask>
+            <mask id="v-mascara-morro"><ellipse cx="580" cy="1598" rx="150" ry="118" fill="#fff" filter="url(#v-borda)" /></mask>
+            <mask id="v-mascara-flores"><ellipse cx="150" cy="1598" rx="160" ry="92" fill="#fff" filter="url(#v-borda)" /></mask>
+            <linearGradient id="v-funde" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".22" stop-color="#fff" />
+              <stop offset=".84" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <mask id="v-mascara-centro"><rect x="0" y="480" width="720" height="1013" fill="url(#v-funde)" /></mask>
+            <linearGradient id="v-terra" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C9963A" stop-opacity="0" /><stop offset=".25" stop-color="#C9963A" stop-opacity=".16" />
+              <stop offset="1" stop-color="#7A4E2E" stop-opacity=".22" />
+            </linearGradient>
+          </defs>
+
+          <rect width="720" height="2100" fill="#FAF8F3" />
+
+          <!-- Céu: nuvens da pintura (paralaxe leve) -->
+          <g class="v-paralaxe" data-fator="0.12">
+            <svg x="0" y="0" width="720" height="780" viewBox="60 0 414 448" preserveAspectRatio="xMidYMid slice">
+              <image href="<?php echo $ps_aq; ?>" x="-4" y="-4" width="1608" height="908" preserveAspectRatio="none" />
+            </svg>
+            <g class="v-nuvem" fill="#fff" opacity=".45" filter="url(#v-mancha)">
+              <ellipse cx="170" cy="400" rx="120" ry="34" /><ellipse cx="250" cy="412" rx="80" ry="26" />
+            </g>
+          </g>
+
+          <!-- Copa, tronco e chão: recorte central da aquarela (araucária com os medalhões) -->
+          <g mask="url(#v-mascara-centro)">
+            <svg x="0" y="480" width="720" height="1013" viewBox="440 0 640 900" preserveAspectRatio="xMidYMid slice">
+              <image href="<?php echo $ps_aq; ?>" x="-4" y="-4" width="1608" height="908" preserveAspectRatio="none" />
+            </svg>
+          </g>
+
+          <!-- Sol: vinheta da própria pintura -->
+          <g class="v-paralaxe" data-fator="0.06">
+            <g class="v-sol-halo"><circle cx="560" cy="410" r="150" fill="#FFE27A" opacity=".28" filter="url(#v-mancha)" /></g>
+            <g mask="url(#v-mascara-sol)">
+              <svg x="390" y="240" width="340" height="340" viewBox="1030 112 356 356">
+                <image href="<?php echo $ps_aq; ?>" x="-4" y="-4" width="1608" height="908" preserveAspectRatio="none" />
+              </svg>
+            </g>
+            <circle class="v-sol-anel" cx="560" cy="410" r="34" fill="none" stroke="#26231E" stroke-width="1.6" stroke-dasharray="5 5" opacity=".6" />
+          </g>
+
+          <!-- Pássaros -->
+          <g class="v-passaros" fill="none" stroke="#1F1C18" stroke-width="2.4" stroke-linecap="round">
+            <g class="v-ave" style="--y:150px;--d:26s;--a:0s"><path d="M-16 0 Q-7 -8 0 0 Q7 -8 16 0" /></g>
+            <g class="v-ave" style="--y:230px;--d:34s;--a:-12s"><path d="M-12 0 Q-5 -6 0 0 Q5 -6 12 0" /></g>
+            <g class="v-ave" style="--y:95px;--d:41s;--a:-25s"><path d="M-10 0 Q-4 -5 0 0 Q4 -5 10 0" /></g>
+          </g>
+
+          <!-- Grimpas da araucária caindo devagar -->
+          <g class="v-grimpas" fill="none" stroke="#2F4A2C" stroke-width="2" stroke-linecap="round" filter="url(#v-traco)">
+            <path class="v-grimpa" style="--x:250px;--d:13s;--a:-2s" d="M0 0 l6 14 M3 7 l-5 3 M4 10 l5 -2" />
+            <path class="v-grimpa" style="--x:430px;--d:16s;--a:-9s" d="M0 0 l-5 15 M-2 6 l5 2 M-3 10 l-5 -1" />
+            <path class="v-grimpa" style="--x:560px;--d:12s;--a:-5s" d="M0 0 l4 13 M2 6 l-5 2" />
+            <path class="v-grimpa" style="--x:330px;--d:18s;--a:-14s" d="M0 0 l-4 14 M-2 7 l5 1" />
+          </g>
+
+          <!-- Chão: morro com as ervas e as flores (vinhetas da pintura) -->
+          <g mask="url(#v-mascara-morro)">
+            <svg x="430" y="1470" width="300" height="256" viewBox="1270 420 352 300" preserveAspectRatio="xMidYMid slice">
+              <image href="<?php echo $ps_aq; ?>" x="-4" y="-4" width="1608" height="908" preserveAspectRatio="none" />
+            </svg>
+          </g>
+          <g mask="url(#v-mascara-flores)">
+            <svg x="0" y="1500" width="300" height="195" viewBox="60 640 400 260" preserveAspectRatio="xMidYMid slice">
+              <image href="<?php echo $ps_aq; ?>" x="-4" y="-4" width="1608" height="908" preserveAspectRatio="none" />
+            </svg>
+          </g>
+
+          <!-- Raiz: área reservada da comunidade -->
+          <rect x="0" y="1560" width="720" height="540" fill="url(#v-terra)" />
+          <g filter="url(#v-mancha)" opacity=".5">
+            <ellipse cx="200" cy="1700" rx="260" ry="70" fill="#D9C7A0" /><ellipse cx="540" cy="1760" rx="240" ry="64" fill="#CDB587" />
+            <ellipse cx="360" cy="2000" rx="420" ry="120" fill="#B8956A" opacity=".55" />
+          </g>
+          <g class="v-raizes" fill="none" stroke="#3B2A1E" stroke-width="2.4" stroke-linecap="round" filter="url(#v-traco)">
+            <path pathLength="1" d="M371 1490 C368 1600 372 1700 360 1790 C350 1870 330 1950 290 2040" />
+            <path pathLength="1" d="M366 1640 C320 1690 250 1720 170 1790 C120 1835 80 1880 40 1930" />
+            <path pathLength="1" d="M376 1650 C430 1700 520 1730 600 1800 C640 1840 670 1880 700 1940" />
+            <path pathLength="1" d="M362 1760 C330 1830 260 1870 200 1960" />
+            <path pathLength="1" d="M372 1770 C410 1840 470 1890 520 1990" />
+            <path pathLength="1" d="M300 1720 C270 1745 240 1752 205 1748" />
+            <path pathLength="1" d="M430 1712 C470 1735 500 1738 540 1733" />
+          </g>
+          <g class="v-raiz-texto" text-anchor="middle">
+            <text class="v-serifa" x="360" y="1936" font-size="46" fill="#181613">Raiz</text>
+            <text x="360" y="1972" font-size="21" fill="#4A443C">Memórias reservadas da comunidade</text>
+          </g>
+          <g class="ponto-cena v-ponto v-entrar" data-ponto="comunidade" tabindex="0" role="button"
+            aria-label="<?php echo esc_attr($ps_t('botao_entrar')); ?>: área da comunidade" transform="translate(360 2040)">
+            <rect x="-118" y="-34" width="236" height="68" rx="4" fill="#B83E22" />
+            <text x="0" y="9" text-anchor="middle" font-size="24" font-weight="700" fill="#fff"><?php echo $ps_t('botao_entrar'); ?> na raiz</text>
+          </g>
+
+          <!-- Porquinho na base do tronco (Área da comunidade) -->
+          <g class="ponto-cena v-ponto" data-ponto="comunidade" tabindex="0" role="button" aria-label="Área da comunidade" transform="translate(470 1385)">
+            <circle r="56" fill="transparent" />
+            <g class="v-porco">
+              <image class="v-quadro" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-porco-1.webp" x="-66" y="-66" width="132" height="132" />
+              <image class="v-quadro v-quadro-2" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-porco-2.webp" x="-66" y="-66" width="132" height="132" />
+            </g>
+          </g>
+
+          <!-- Cachorro pintado andando pelo chão (Memórias e Saberes); o rótulo anda junto -->
+          <g class="v-caminho">
+            <g class="ponto-cena v-ponto v-animal" data-ponto="memorias" tabindex="0" role="button" aria-label="<?php echo esc_attr($ps_v_titulo('memorias', 'Memórias e saberes')); ?>" style="--i:6">
+              <ellipse cx="0" cy="-30" rx="96" ry="60" fill="transparent" />
+              <g class="v-animal-dir">
+                <?php for ($q = 1; $q <= 4; $q++) : ?>
+                <image class="v-quadro v-passo-<?php echo $q; ?>" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-animal-<?php echo $q; ?>.webp" x="-104" y="-88" width="207" height="125" />
+                <?php endfor; ?>
+              </g>
+              <g class="v-rotulo" transform="translate(0 -100)">
+                <text text-anchor="middle"><tspan class="v-num">07</tspan> <?php echo esc_html($ps_v_titulo('memorias', 'Memórias e saberes')); ?></text>
+              </g>
+            </g>
+          </g>
+
+          <!-- Pontos da pintura com rótulo visível (no toque não existe hover) -->
+          <?php foreach ($ps_v_pontos as $i => [$k, $x, $y, $lado, $padrao]) :
+              $titulo = $ps_v_titulo($k, $padrao);
+              [$tx, $ty, $ancora] = match ($lado) { 'esq' => [-54, 8, 'end'], 'dir' => [54, 8, 'start'], default => [0, 72, 'middle'] }; ?>
+          <g class="ponto-cena v-ponto" data-ponto="<?php echo esc_attr($k); ?>" tabindex="0" role="button"
+            aria-label="<?php echo esc_attr($titulo); ?>" transform="translate(<?php echo (int) $x; ?> <?php echo (int) $y; ?>)" style="--i:<?php echo (int) $i; ?>">
+            <circle r="46" fill="transparent" />
+            <circle class="v-pulso" r="30" fill="none" stroke="#B83E22" stroke-width="2.4" />
+            <circle class="v-anel" r="30" fill="rgba(250,248,243,.18)" stroke="#181613" stroke-width="2.6" />
+            <g class="v-rotulo" transform="translate(<?php echo $tx; ?> <?php echo $ty; ?>)">
+              <text text-anchor="<?php echo $ancora; ?>"><tspan class="v-num"><?php echo esc_html(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)); ?></tspan> <?php echo esc_html($titulo); ?></text>
+            </g>
+          </g>
+          <?php endforeach; ?>
+        </svg>
+
         <div class="grao-papel" aria-hidden="true"></div>
 
         <p class="dica-cenario">Clique nos desenhos animados do cenário para explorar ou role para ver todas as seções
@@ -1856,80 +3128,66 @@ $ps_home = trailingslashit(home_url("/"));
       </div>
     </section>
 
+    <?php else : ?>
+    <section class="capa-simples" aria-labelledby="capa-titulo">
+      <div class="capa-simples-interno">
+        <span class="etiqueta-capa"><?php echo esc_html($ps_povo['nome']); ?></span>
+        <h1 id="capa-titulo"><?php echo $ps_t('hero_titulo'); ?></h1>
+        <?php // Resumo do povo (Configurações → Povo deste site) informa mais que repetir o nome; sem ele, o subtítulo ?>
+        <p class="capa-subtitulo"><?php echo esc_html(($ps_povo['resumo'] ?? '') !== '' ? $ps_povo['resumo'] : $ps->texto('hero_subtitulo')); ?></p>
+        <a class="atalho-capa" href="#secoes">Explorar as seções <svg aria-hidden="true"><use href="#i-seta" /></svg></a>
+      </div>
+    </section>
+    <?php endif; ?>
+
     <section id="secoes" aria-labelledby="secoes-titulo">
       <div class="secoes-interno">
         <div class="secoes-cabeca">
           <div>
-            <span class="etiqueta">Seções da copa</span>
-            <h2 id="secoes-titulo">Por onde você quer começar?</h2>
+            <span class="etiqueta"><?php echo $ps_t('secoes_etiqueta'); ?></span>
+            <h2 id="secoes-titulo"><?php echo $ps_t('secoes_titulo'); ?></h2>
           </div>
-          <p>Áreas de conhecimento com áudio, vídeo, textos, mapas e fotografias compartilhados pelo Portal de Saberes.
-          </p>
-        </div>
-        <div class="cartoes" data-template="cartoes">
-          <noscript>
-            <ul>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/arqueologia/">Arqueologia</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/arte/">Arte</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/audiovisual/">Audiovisual</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/biblioteca/">Biblioteca</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/comida/">Comida</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/cura/">Cura</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/fotografias/">Fotografias</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/linguas/">Línguas</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/mapa/">Mapa</a></li>
-              <li><a href="<?php echo esc_url($ps_home); ?>saberes/sons/">Sons</a></li>
-            </ul>
-          </noscript>
+          <p><?php echo $ps_t('secoes_apoio'); ?></p>
         </div>
 
+        <ol class="cartoes">
+          <?php foreach ($ps_areas as $n => $area) : ?>
+          <li>
+            <a class="cartao" href="<?php echo esc_url($area['caminho']); ?>">
+              <span class="cartao-quadro">
+                <?php if ($area['foto']) : ?>
+                <img src="<?php echo esc_url($area['foto']); ?>" alt="" loading="lazy" decoding="async">
+                <?php else : ?>
+                <span class="cartao-sem-foto" aria-hidden="true"><?php echo esc_html(mb_substr($area['titulo'], 0, 1)); ?></span>
+                <?php endif; ?>
+              </span>
+              <span class="cartao-meta">
+                <span class="cartao-num"><?php echo esc_html(str_pad((string) ($n + 1), 2, '0', STR_PAD_LEFT)); ?></span>
+                <span class="cartao-rotulo"><?php echo esc_html($area['rotulo']); ?></span>
+              </span>
+              <h3><?php echo esc_html($area['titulo']); ?></h3>
+              <span class="cartao-texto"><?php echo esc_html($area['texto']); ?></span>
+              <span class="cartao-ver">Ver acervo <svg aria-hidden="true"><use href="#i-seta" /></svg></span>
+            </a>
+          </li>
+          <?php endforeach; ?>
+        </ol>
+
         <div class="revelacao">
-          <h2>Saberes do passado, palavras do presente.</h2>
-          <p class="revelacao-lak"><span lang="xok">Mẽ a ka mũ te u tẽ</span> · Memória viva dos povos Laklãnõ, Guarani
-            e Kaingang na Terra Indígena Laklãnõ</p>
+          <h2><?php echo $ps_t('revelacao_titulo'); ?></h2>
+          <p class="revelacao-lak"><?php if ($ps->texto('revelacao_lingua') !== '') : ?><span lang="<?php echo esc_attr($ps_povo['lingua']); ?>"><?php echo $ps_t('revelacao_lingua'); ?></span><?php endif; ?><?php echo $ps_t('revelacao_apoio'); ?></p>
         </div>
 
         <div class="faq">
-          <h2>Perguntas sobre o portal</h2>
+          <h2><?php echo $ps_t('faq_titulo'); ?></h2>
+          <div class="faq-lista">
+          <?php foreach ($ps->perguntas() as $faq) : ?>
           <details>
-            <summary><span>Quem decide o que é publicado na copa?</span><span aria-hidden="true"></span></summary>
-            <p>A própria comunidade Laklãnõ Xokleng, junto à curadoria do acervo. Todo material enviado passa por
-              revisão antes de ficar aberto ao público.</p>
+            <summary><span><?php echo esc_html($faq['pergunta']); ?></span><span class="faq-icone" aria-hidden="true"></span></summary>
+            <div class="faq-resposta texto-corrido"><?php echo wp_kses_post(wpautop($faq['resposta'])); ?></div>
           </details>
-          <details>
-            <summary><span>O que fica guardado na área reservada da comunidade?</span><span aria-hidden="true"></span>
-            </summary>
-            <p>Registros familiares, histórias reservadas e arquivos em alta resolução cuja circulação depende de
-              autorização da comunidade e dos autores.</p>
-          </details>
-          <details>
-            <summary><span>Como pedir materiais em alta resolução ou falar com a autoria?</span><span
-                aria-hidden="true"></span></summary>
-            <p class="texto-corrido">Para uso educacional, pesquisa ou contato com quem produziu cada material, preencha
-              o <a
-                href="https://docs.google.com/forms/d/e/1FAIpQLSewEoH32jibc45Q00YF-wXwaeA2lRuDl-H_6W9a26q63jZT2Q/viewform"
-                target="_blank" rel="noopener noreferrer">formulário de solicitação</a>.</p>
-          </details>
-          <details>
-            <summary><span>Posso usar os conteúdos do portal em sala de aula?</span><span aria-hidden="true"></span>
-            </summary>
-            <p>Sim. Os materiais públicos são abertos para estudo e ensino, respeitando sempre os créditos das aldeias,
-              autores e narradores indicados em cada seção.</p>
-          </details>
-          <details>
-            <summary><span>Como envio fotos, áudios ou documentos da minha família?</span><span
-                aria-hidden="true"></span></summary>
-            <p class="texto-corrido">Basta enviar pelo <a
-                href="https://docs.google.com/forms/d/e/1FAIpQLSfLuDjUyBYIzC82rAC3DHTnHwgbKJuY-0c3Hr7EeCORfgDaqg/viewform"
-                target="_blank" rel="noopener noreferrer">formulário colaborativo do portal</a>. O material passa pela
-              curadoria antes da publicação.</p>
-          </details>
-          <details>
-            <summary><span>O portal original continua disponível?</span><span aria-hidden="true"></span></summary>
-            <p class="texto-corrido">Sim, todas as seções, notícias e acervos seguem ativos no <a
-                href="https://portaldesabereslak.wixsite.com/portaldesaberes" target="_blank"
-                rel="noopener noreferrer">Portal de Saberes Laklãnõ</a>.</p>
-          </details>
+          <?php endforeach; ?>
+          </div>
         </div>
       </div>
     </section>
@@ -1940,124 +3198,99 @@ $ps_home = trailingslashit(home_url("/"));
       <div>
         <a class="marca" href="#conteudo"><svg aria-hidden="true">
             <use href="#i-araucaria" />
-          </svg><span>Saberes Laklãnõ Xokleng</span></a>
-        <p>Projeto realizado com a comunidade Laklãnõ Xokleng e recursos do Prêmio Elisabete Anderle de Apoio à Cultura,
-          Fundação Catarinense de Cultura e Governo de Santa Catarina.</p>
+          </svg><span><?php echo $ps_t('marca'); ?></span></a>
+        <p><?php echo $ps_t('rodape_texto'); ?></p>
       </div>
       <nav aria-label="Saberes no rodapé">
         <h2>Saberes</h2>
-        <ul data-template="rodape"></ul>
+        <ul>
+          <?php foreach ($ps_areas as $area) : ?>
+          <li><a href="<?php echo esc_url($area['caminho']); ?>"><?php echo esc_html($area['titulo']); ?></a></li>
+          <?php endforeach; ?>
+        </ul>
       </nav>
       <nav aria-label="Portal">
         <h2>Portal</h2>
         <ul>
-          <li><a href="<?php echo esc_url($ps_home); ?>quem-somos/">Quem somos</a></li>
-          <li><a href="<?php echo esc_url($ps_home); ?>noticias/">Notícias</a></li>
-          <li><a href="https://portaldesabereslak.wixsite.com/portaldesaberes" target="_blank"
-              rel="noopener noreferrer">Portal de 2020 (Wix)</a></li>
-          <li><a
-              href="https://docs.google.com/forms/d/e/1FAIpQLSfLuDjUyBYIzC82rAC3DHTnHwgbKJuY-0c3Hr7EeCORfgDaqg/viewform"
-              target="_blank" rel="noopener noreferrer">Enviar material</a></li>
-          <li><a href="https://www.instagram.com/portaldesaberes/" target="_blank"
-              rel="noopener noreferrer">Instagram</a></li>
-          <li><a href="https://www.youtube.com/channel/UCgkMnKJ4myj13WGmxMz8v0Q/videos" target="_blank"
-              rel="noopener noreferrer">YouTube</a></li>
-          <li><a href="https://drive.google.com/drive/u/7/folders/1MEw9a3ER3H98KoiL-UoSNyLmNsU6C_n9" target="_blank"
-              rel="noopener noreferrer">Política de privacidade</a></li>
+          <?php foreach ($ps->menu('rodape') as $item) : ?>
+          <li><a <?php echo $ps_link($item); ?>><?php echo esc_html($item['titulo']); ?></a></li>
+          <?php endforeach; ?>
         </ul>
       </nav>
     </div>
   </footer>
 
+  <!-- Script base: vale para todo povo (menu móvel, header, revelação ao rolar) -->
+  <script type="module">
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const painelMenu = $("#painel-menu");
+    const botaoMenu = $("#botao-menu");
+
+    function abreMenuMovel(abrir) {
+      if (!painelMenu || !botaoMenu) return;
+      painelMenu.classList.toggle("aberto", abrir);
+      botaoMenu.setAttribute("aria-expanded", String(abrir));
+    }
+    if (botaoMenu && painelMenu) {
+      botaoMenu.addEventListener("click", () => abreMenuMovel(botaoMenu.getAttribute("aria-expanded") !== "true"));
+      painelMenu.addEventListener("click", (e) => {
+        if (e.target === painelMenu || e.target.hasAttribute("data-fechar-menu")) abreMenuMovel(false);
+      });
+    }
+
+    document.addEventListener("ps:fechar-menu", () => abreMenuMovel(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && painelMenu?.classList.contains("aberto")) abreMenuMovel(false);
+    });
+
+    /* Header: marca rolagem e recolhe ao descer (volta ao subir) */
+    const topoAcoes = $("#topo-acoes");
+    let ultimoY = scrollY;
+    const aoRolar = () => {
+      const y = scrollY;
+      topoAcoes?.classList.toggle("rolado", y > 24);
+      if (Math.abs(y - ultimoY) < 6) return;
+      const descendo = y > ultimoY && y > innerHeight * 0.6;
+      topoAcoes?.classList.toggle("oculto", descendo && !painelMenu?.classList.contains("aberto"));
+      ultimoY = y;
+    };
+    addEventListener("scroll", aoRolar, { passive: true });
+    aoRolar();
+
+    /* Revelação suave das seções ao rolar */
+    if ("IntersectionObserver" in window && !reduzirMovimento.matches) {
+      document.documentElement.classList.add("revela-js");
+      const io = new IntersectionObserver((entradas) => {
+        for (const e of entradas) if (e.isIntersecting) { e.target.classList.add("visivel"); io.unobserve(e.target); }
+      }, { rootMargin: "0px 0px -8% 0px" });
+      for (const el of $$(".secoes-cabeca, .cartoes > li, .revelacao, .faq")) {
+        if (el.matches(".cartoes > li")) el.style.setProperty("--d", `${([...el.parentNode.children].indexOf(el) % 5) * 60}ms`);
+        io.observe(el);
+      }
+    }
+  </script>
+
+<?php if ($ps->temPintura()) : ?>
+  <!-- Script da pintura: só para povos com cena em aquarela -->
   <script type="module">
     const ASSETS = "<?php echo esc_url($ps_theme . 'assets/'); ?>";
     const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const WIX = (id, ext = "jpg", w = 640, h = 640) =>
-      `https://static.wixstatic.com/media/380868_${id}~mv2.${ext}/v1/fill/w_${w},h_${h},al_c,q_85/380868_${id}~mv2.${ext}`;
 
-    const SABERES = [
-      {
-        slug: "arqueologia", caminho: "<?php echo esc_url($ps_home); ?>saberes/arqueologia/", titulo: "Arqueologia", rotulo: "Copa",
-        foto: "<?php echo esc_url($ps_theme . 'assets/'); ?>capa-arqueologia.jpg",
-        texto: "Acampamentos antigos no Vale do Itajaí, casas tradicionais, arcos, flechas e artefatos arqueológicos Laklãnõ."
-      },
-      {
-        slug: "arte", caminho: "<?php echo esc_url($ps_home); ?>saberes/arte/", titulo: "Arte", rotulo: "Artesanato · Desenhos · Danças",
-        foto: WIX("4daaab6428d14e1fb01fb9b9b5f3099e"),
-        subtopicos: [
-          { titulo: "Artesanato", caminho: "<?php echo esc_url($ps_home); ?>saberes/arte/?sub=artesanato" },
-          { titulo: "Desenhos", caminho: "<?php echo esc_url($ps_home); ?>saberes/arte/?sub=desenhos" },
-          { titulo: "Danças", caminho: "<?php echo esc_url($ps_home); ?>saberes/arte/?sub=dancas" },
-        ],
-        texto: "Artesanato, desenhos e danças produzidos pelas famílias, artistas e escolas das aldeias."
-      },
-      {
-        slug: "audiovisual", caminho: "<?php echo esc_url($ps_home); ?>saberes/audiovisual/", titulo: "Audiovisual", rotulo: "Copa · Vídeos",
-        foto: "https://static.wixstatic.com/media/380868_c880162b18e3428583439b93fa1a75d4~mv2.jpg/v1/fill/w_640,h_640,al_c,q_85/003_edited.jpg",
-        texto: "Filmes, entrevistas e registros em vídeo realizados na Terra Indígena Laklãnõ."
-      },
-      {
-        slug: "biblioteca", caminho: "<?php echo esc_url($ps_home); ?>saberes/biblioteca/", titulo: "Biblioteca", rotulo: "Livros · Acadêmicos · Escolares",
-        foto: WIX("57a71a76b6584438b713188b69b13d95"),
-        subtopicos: [
-          { titulo: "Livros", caminho: "<?php echo esc_url($ps_home); ?>saberes/biblioteca/?sub=livros" },
-          { titulo: "Trabalhos acadêmicos", caminho: "<?php echo esc_url($ps_home); ?>saberes/biblioteca/?sub=academicos" },
-          { titulo: "Trabalhos escolares", caminho: "<?php echo esc_url($ps_home); ?>saberes/biblioteca/?sub=escolares" },
-        ],
-        texto: "Livros, pesquisas acadêmicas e produções escolares sobre a história e os saberes Laklãnõ Xokleng."
-      },
-      {
-        slug: "comida", caminho: "<?php echo esc_url($ps_home); ?>saberes/comida/", titulo: "Comida", rotulo: "Alimentação tradicional",
-        foto: "<?php echo esc_url($ps_theme . 'assets/'); ?>capa-comida.jpg",
-        texto: "Comida Laklãnõ na atualidade, alimentos tradicionais, pinhão, modos de preparo, colheita e memória alimentar."
-      },
-      {
-        slug: "cura", caminho: "<?php echo esc_url($ps_home); ?>saberes/cura/", titulo: "Cura", rotulo: "Ervas tradicionais",
-        foto: "<?php echo esc_url($ps_theme . 'assets/'); ?>capa-cura.jpg",
-        texto: "Apresentação de medicamentos Laklãnõ, ervas medicinais e práticas de cuidado compartilhadas pela comunidade."
-      },
-      {
-        slug: "fotografias", caminho: "<?php echo esc_url($ps_home); ?>saberes/fotografias/", titulo: "Fotografias", rotulo: "Memória visual",
-        foto: "<?php echo esc_url($ps_theme . 'assets/'); ?>capa-fotografias.png",
-        texto: "Imagens antigas Laklãnõ, retratos, lugares e momentos históricos guardados pela comunidade."
-      },
-      {
-        slug: "linguas", caminho: "<?php echo esc_url($ps_home); ?>saberes/linguas/", titulo: "Línguas", rotulo: "Língua Laklãnõ",
-        foto: WIX("709ae7c6e1754de2b74c2d2d7b6454c8"),
-        texto: "Palavras, expressões, áudios e materiais didáticos para aprender e fortalecer a língua Laklãnõ."
-      },
-      {
-        slug: "mapa", caminho: "<?php echo esc_url($ps_home); ?>saberes/mapa/", titulo: "Mapa", rotulo: "Copa · Território", claro: true,
-        foto: "https://static.wixstatic.com/media/380868_2bca86f43fcd4594bc01ca6cb1cb080e~mv2.png/v1/fill/w_800,h_580,al_c,q_85/AUSDHUAHSDHUAS3.png",
-        texto: "Cartografia viva das aldeias, rios e lugares de memória na Terra Indígena Laklãnõ."
-      },
-      {
-        slug: "sons", caminho: "<?php echo esc_url($ps_home); ?>saberes/sons/", titulo: "Sons", rotulo: "Cantigas e Paisagens Sonoras",
-        foto: "https://static.wixstatic.com/media/380868_0b00cb4193664c0d97b2a1d97bcd68b1~mv2.jpg/v1/fill/w_640,h_640,al_c,q_85/380868_0b00cb4193664c0d97b2a1d97bcd68b1~mv2.webp",
-        texto: "Cantos, histórias orais e paisagens sonoras gravadas com os mais velhos e lideranças."
-      },
-    ];
+    const HOME = "<?php echo esc_url($ps_home); ?>";
+    const urlAbs = (h) => /^(https?:)?\/\/|^\/|^#/.test(h) ? h : HOME + h;
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const SETA = '<svg aria-hidden="true"><use href="#i-seta" /></svg>';
+    /* Mesma fonte dos cards renderizados no servidor (HomeRepository::areas) */
+    const SABERES = <?php echo wp_json_encode($ps_areas, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-    const porSlug = (slug) => SABERES.find((s) => s.slug === slug);
+    /* Tolerante: o editor pode apagar uma área no painel */
+    const porSlug = (slug) => SABERES.find((s) => s.slug === slug) || { foto: "", titulo: "", texto: "", rotulo: "" };
 
-    /* Renderiza cartões das 10 seções e rodapé */
-    $("[data-template=rodape]").innerHTML = SABERES.map((s) => `<li><a href="${s.caminho}">${s.titulo}</a></li>`).join("");
-    $("[data-template=cartoes]").innerHTML = SABERES.map((s) => `
-      <a class="cartao${s.claro ? " cartao--claro" : ""}" href="${s.caminho}" style="--cartao-foto:url('${s.foto}')">
-        <div class="cartao-fundo" aria-hidden="true"></div>
-        <div class="cartao-pelicula" aria-hidden="true"></div>
-        <div class="cartao-topo">
-          <span class="cartao-rotulo">${s.rotulo}</span>
-          <span class="cartao-seta" aria-hidden="true"><svg><use href="#i-seta"/></svg></span>
-        </div>
-        <div class="cartao-base">
-          <h3>${s.titulo}</h3>
-          <p>${s.texto}</p>
-          ${s.subtopicos ? `<div class="cartao-subtopicos">${s.subtopicos.map((sub) => `<span>${sub.titulo}</span>`).join("")}</div>` : ""}
-        </div>
-      </a>`).join("");
 
     /* ==================== ANIMAÇÃO CONTÍNUA + CÂMERA VIEWBOX 4K SEM PERDA DE NITIDEZ ==================== */
     const palco = $("#palco-aquarela");
@@ -2131,7 +3364,13 @@ $ps_home = trailingslashit(home_url("/"));
       }
     }
 
+    // Cena vertical (tablet em pé e celular): mesma media query do CSS
+    const CARROSSEL_ESTREITO = matchMedia("(max-width: 480px)");
+    const MODO_VERTICAL = matchMedia("(max-width: 767px), (max-width: 1024px) and (orientation: portrait)");
+
     function animarCena(agora) {
+      // Cena horizontal oculta: não gasta bateria animando o que ninguém vê
+      if (MODO_VERTICAL.matches) { tAnterior = agora; setTimeout(() => requestAnimationFrame(animarCena), 400); return; }
       const dt = Math.min(64, agora - tAnterior);
       tAnterior = agora;
 
@@ -2203,6 +3442,32 @@ $ps_home = trailingslashit(home_url("/"));
       requestAnimationFrame(animarCena);
     }
     requestAnimationFrame(animarCena);
+
+    /* ==================== CENA VERTICAL: rótulos, raízes e paralaxe ==================== */
+    (() => {
+      const cenaV = document.getElementById("cena-vertical");
+      if (!cenaV) return;
+      const movimento = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (movimento && "IntersectionObserver" in window) {
+        cenaV.classList.add("v-anima");
+        const io = new IntersectionObserver((itens) => {
+          for (const it of itens) if (it.isIntersecting) { it.target.classList.add("visivel"); io.unobserve(it.target); }
+        }, { rootMargin: "0px 0px -12% 0px" });
+        cenaV.querySelectorAll(".v-ponto, .v-raizes").forEach((el) => io.observe(el));
+      }
+      if (!movimento) return;
+      const camadas = [...cenaV.querySelectorAll(".v-paralaxe")];
+      let visivel = false, pendente = false;
+      const aplicar = () => {
+        pendente = false;
+        if (!visivel || !MODO_VERTICAL.matches) return;
+        const r = cenaV.getBoundingClientRect();
+        const unidades = Math.max(0, -r.top) * (720 / r.width); // px de rolagem → unidades do viewBox
+        for (const c of camadas) c.style.transform = `translateY(${(unidades * Number(c.dataset.fator)).toFixed(1)}px)`;
+      };
+      new IntersectionObserver(([it]) => { visivel = it.isIntersecting; }).observe(cenaV);
+      addEventListener("scroll", () => { if (!pendente) { pendente = true; requestAnimationFrame(aplicar); } }, { passive: true });
+    })();
 
     /* ==================== HOVER SINCRONIZADO ENTRE MENU E PINTURA ==================== */
     for (const btn of $$("[data-foco]")) {
@@ -2286,108 +3551,38 @@ $ps_home = trailingslashit(home_url("/"));
     </svg>`;
 
     /* ==================== CONFIGURAÇÃO DOS PAINEIS FIEL AO VÍDEO ==================== */
-    const PAINEIS = {
-      anciaos: {
-        // Enquadramento idêntico ao frame 00:26: medalhão amarelo+preto vivo no canto inferior esquerdo e Sol suave ao fundo
-        foco: { x: 1090, y: 272, s: 2.38 },
-        titulo: "Biografia<br>dos anciões",
-        subtitulo: "Texto de introdução",
-        texto: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas.",
-        chamada: "Clique nas imagens abaixo para ler as biografias:",
-        itens: [
-          { nome: "Pessoa 1", href: "saberes/biblioteca/", svg: RETRATO_FEMININO },
-          { nome: "Pessoa 2", href: "saberes/audiovisual/", svg: RETRATO_MASCULINO },
-          { nome: "Pessoa 3", href: "saberes/fotografias/", svg: RETRATO_FEMININO },
-          { nome: "Pessoa 4", href: "saberes/sons/", svg: RETRATO_MASCULINO },
-        ],
-      },
-      comida: {
-        foco: { x: 960, y: 465, s: 2.3 },
-        titulo: "Alimentação<br>tradicional",
-        subtitulo: "Colheita do pinhão, preparo tradicional e memória alimentar",
-        texto: "A araucária e o pinhão estão no centro da alimentação e do calendário cultural Laklãnõ Xokleng, ao lado das receitas de família, do preparo tradicional e da memória alimentar das aldeias.",
-        chamada: "Clique nas imagens abaixo para explorar os registros:",
-        itens: [
-          { nome: "Comida Laklãnõ", href: "saberes/comida/", foto: porSlug("comida").foto },
-          { nome: "Ervas e Cuidado", href: "saberes/cura/", foto: porSlug("cura").foto },
-          { nome: "Mapa e Coleta", href: "saberes/mapa/", foto: porSlug("mapa").foto },
-          { nome: "Memória em Fotos", href: "saberes/fotografias/", foto: porSlug("fotografias").foto },
-        ],
-      },
-      cantigas: {
-        foco: { x: 1080, y: 690, s: 2.35 },
-        titulo: "Cantigas",
-        subtitulo: "Cantos tradicionais, língua viva e paisagens sonoras",
-        texto: "Cantigas entoadas pelos mais velhos, histórias narradas em Laklãnõ, danças e paisagens sonoras gravadas nas aldeias e escolas da Terra Indígena Laklãnõ.",
-        chamada: "Clique nas imagens abaixo para ouvir e explorar:",
-        itens: [
-          { nome: "Sons e Cantigas", href: "saberes/sons/", foto: porSlug("sons").foto },
-          { nome: "Língua Laklãnõ", href: "saberes/linguas/", foto: porSlug("linguas").foto },
-          { nome: "Danças e Arte", href: "saberes/arte/?sub=dancas", foto: porSlug("arte").foto },
-          { nome: "Registros em Vídeo", href: "saberes/audiovisual/", foto: porSlug("audiovisual").foto },
-        ],
-      },
-      ervas: {
-        foco: { x: 1380, y: 545, s: 2.35 },
-        titulo: "Ervas<br>tradicionais",
-        subtitulo: "Medicamentos Laklãnõ e saberes da serra",
-        texto: "Saberes de cuidado passados entre gerações sobre o reconhecimento, o preparo e o uso respeitoso das ervas medicinais da Mata Atlântica e das encostas da serra.",
-        chamada: "Clique nas imagens abaixo para conhecer o acervo:",
-        itens: [
-          { nome: "Medicamentos Laklãnõ", href: "saberes/cura/", foto: porSlug("cura").foto },
-          { nome: "Alimentação", href: "saberes/comida/", foto: porSlug("comida").foto },
-          { nome: "Biblioteca", href: "saberes/biblioteca/", foto: porSlug("biblioteca").foto },
-          { nome: "Território e Mata", href: "saberes/mapa/", foto: porSlug("mapa").foto },
-        ],
-      },
-      lutas: {
-        foco: { x: 1208, y: 290, s: 2.25 },
-        titulo: "Trabalho sobre<br>nossas lutas",
-        subtitulo: "Território, história e oficina de digitalização",
-        texto: "Dos acampamentos antigos no Vale do Itajaí à defesa do território diante da barragem, da educação escolar indígena e das oficinas comunitárias de digitalização.",
-        chamada: "Clique nas imagens abaixo para acessar os registros:",
-        itens: [
-          { nome: "Arqueologia", href: "saberes/arqueologia/", foto: porSlug("arqueologia").foto },
-          { nome: "Mapa do Território", href: "saberes/mapa/", foto: porSlug("mapa").foto },
-          { nome: "Audiovisual", href: "saberes/audiovisual/", foto: porSlug("audiovisual").foto },
-          { nome: "Livros e Pesquisas", href: "saberes/biblioteca/", foto: porSlug("biblioteca").foto },
-        ],
-      },
-      publico: {
-        foco: { x: 681, y: 403, s: 2.3 },
-        titulo: "Conteúdos<br>públicos",
-        subtitulo: "Materiais pedagógicos e culturais abertos",
-        texto: "Materiais pedagógicos e culturais abertos a todo público: arte, artesanato, desenhos, danças, língua Laklãnõ, livros, vídeos e fotografias compartilhados pela comunidade.",
-        chamada: "Clique nas imagens abaixo para explorar as seções:",
-        itens: [
-          { nome: "Arte e Desenhos", href: "saberes/arte/", foto: porSlug("arte").foto },
-          { nome: "Língua Laklãnõ", href: "saberes/linguas/", foto: porSlug("linguas").foto },
-          { nome: "Biblioteca", href: "saberes/biblioteca/", foto: porSlug("biblioteca").foto },
-          { nome: "Fotografias", href: "saberes/fotografias/", foto: porSlug("fotografias").foto },
-        ],
-      },
+    /* Conteúdo editável em "Painéis da pintura" (PainelRepository); aqui fica só a câmera de cada ponto */
+    const CAMERA = {
+      anciaos: { x: 1090, y: 272, s: 2.38 },
+      comida: { x: 960, y: 465, s: 2.3 },
+      cantigas: { x: 1080, y: 690, s: 2.35 },
+      ervas: { x: 1380, y: 545, s: 2.35 },
+      lutas: { x: 1208, y: 290, s: 2.25 },
+      publico: { x: 681, y: 403, s: 2.3 },
     };
+    // Links do povo (config/portal.php + Configurações → Povo deste site). Sem link = sem botão.
+    const SESSAO = <?php echo wp_json_encode([
+      'logado' => $ps_sessao['logado'], 'nome' => $ps_sessao['nome'],
+      'urlEntrar' => $ps_sessao['urlEntrar'], 'urlSair' => $ps_sessao['urlSair'],
+      'rotuloEntrar' => $ps->texto('botao_entrar'), 'rotuloSair' => $ps->texto('botao_sair'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    const LINKS = <?php echo wp_json_encode((object) ($ps_povo['links'] ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES); ?>;
+    const botaoLink = (tipo, classe, texto) => LINKS[tipo]
+      ? `<a class="${classe}" href="${escHtml(LINKS[tipo])}" target="_blank" rel="noopener noreferrer">${escHtml(texto)}</a>`
+      : "";
+    const CONTEUDO_PAINEIS = <?php echo wp_json_encode($ps_paineis, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    const PAINEIS = Object.fromEntries(
+      Object.entries(CONTEUDO_PAINEIS)
+        .filter(([chave]) => CAMERA[chave])
+        .map(([chave, p]) => [chave, { ...p, foco: CAMERA[chave] }])
+    );
 
     const zoomInterno = $("#zoom-interno");
-    const painelMenu = $("#painel-menu");
-    const botaoMenu = $("#botao-menu");
 
     function marcarPontoAtivo(chave) {
       for (const el of $$(".ponto-cena")) {
         el.classList.toggle("ativo", el.dataset.ponto === chave);
       }
-    }
-
-    function abreMenuMovel(abrir) {
-      if (!painelMenu || !botaoMenu) return;
-      painelMenu.classList.toggle("aberto", abrir);
-      botaoMenu.setAttribute("aria-expanded", String(abrir));
-    }
-    if (botaoMenu && painelMenu) {
-      botaoMenu.addEventListener("click", () => abreMenuMovel(botaoMenu.getAttribute("aria-expanded") !== "true"));
-      painelMenu.addEventListener("click", (e) => {
-        if (e.target === painelMenu || e.target.hasAttribute("data-fechar-menu")) abreMenuMovel(false);
-      });
     }
 
     function focarCamera(x, y, s) {
@@ -2413,8 +3608,8 @@ $ps_home = trailingslashit(home_url("/"));
       if (document.activeElement && document.activeElement !== document.body) {
         document.activeElement.blur?.();
       }
-      abreMenuMovel(false);
-      if (scrollY > 80) window.scrollTo({ top: 0, behavior: "smooth" });
+      document.dispatchEvent(new Event("ps:fechar-menu"));
+      if (scrollY > 80 && !MODO_VERTICAL.matches) window.scrollTo({ top: 0, behavior: "smooth" });
       zoomAtivo = chave;
       marcarPontoAtivo(chave);
       document.body.classList.add("em-zoom-ativo");
@@ -2428,7 +3623,7 @@ $ps_home = trailingslashit(home_url("/"));
           <div class="painel-memorias">
             <div class="memorias-cabeca">
               <h2>Memórias/Saberes</h2>
-              <button type="button" class="btn-voltar" data-voltar>← voltar</button>
+              <button type="button" class="btn-voltar" data-voltar><svg aria-hidden="true"><use href="#i-seta" /></svg>Voltar</button>
             </div>
             <div class="memorias-centro">
               <div class="memorias-opcoes">
@@ -2481,7 +3676,7 @@ $ps_home = trailingslashit(home_url("/"));
           const filtrados = SABERES.filter((s) => (s.titulo + " " + s.texto + " " + s.rotulo).toLowerCase().includes(t));
           cont.innerHTML = filtrados.length
             ? filtrados.map((s) => `<a class="pilula-resultado" href="${s.caminho}">${s.titulo} →</a>`).join("")
-            : `<span class="pilula-resultado">Nenhum resultado para "${e.target.value}"</span>`;
+            : `<span class="pilula-resultado">Nenhum resultado para "${escHtml(e.target.value)}"</span>`;
         });
         return;
       }
@@ -2493,14 +3688,20 @@ $ps_home = trailingslashit(home_url("/"));
           <div class="painel-editorial">
             <div class="editorial-esq">
               <h2>Área da<br>comunidade</h2>
-              <button type="button" class="btn-voltar" data-voltar>← voltar</button>
+              <button type="button" class="btn-voltar" data-voltar><svg aria-hidden="true"><use href="#i-seta" /></svg>Voltar</button>
             </div>
             <div class="editorial-dir">
               <h3>Acesso e envio colaborativo de materiais</h3>
               <p class="editorial-texto">Memórias, saberes e registros de família alimentados pela oficina de digitalização. Envie novos materiais da cultura indígena de Santa Catarina ou solicite acesso autorizado pela comunidade a arquivos em alta resolução.</p>
+              <p class="editorial-texto">${SESSAO.logado
+                ? `Você entrou como <strong>${escHtml(SESSAO.nome)}</strong>.`
+                : "Para ver os materiais guardados pela comunidade, entre com a conta dada pela curadoria."}</p>
               <div class="acoes-painel">
-                <a class="btn-acao-primaria" href="https://docs.google.com/forms/d/e/1FAIpQLSfLuDjUyBYIzC82rAC3DHTnHwgbKJuY-0c3Hr7EeCORfgDaqg/viewform" target="_blank" rel="noopener noreferrer">Enviar material ao acervo →</a>
-                <a class="btn-acao-secundaria" href="https://docs.google.com/forms/d/e/1FAIpQLSewEoH32jibc45Q00YF-wXwaeA2lRuDl-H_6W9a26q63jZT2Q/viewform" target="_blank" rel="noopener noreferrer">Pedir material em alta resolução</a>
+                ${SESSAO.logado
+                  ? `<a class="btn-acao-secundaria" href="${escHtml(SESSAO.urlSair)}">${escHtml(SESSAO.rotuloSair)}</a>`
+                  : `<a class="btn-acao-primaria" href="${escHtml(SESSAO.urlEntrar)}">${escHtml(SESSAO.rotuloEntrar)} →</a>`}
+                ${botaoLink("envio", SESSAO.logado ? "btn-acao-primaria" : "btn-acao-secundaria", "Enviar material ao acervo →")}
+                ${botaoLink("solicitacao", "btn-acao-secundaria", "Pedir material em alta resolução")}
               </div>
             </div>
           </div>`;
@@ -2517,13 +3718,13 @@ $ps_home = trailingslashit(home_url("/"));
       zoomInterno.innerHTML = `
         <div class="painel-editorial">
           <div class="editorial-esq">
-            <h2>${cfg.titulo}</h2>
-            <button type="button" class="btn-voltar" data-voltar>← voltar</button>
+            <h2>${escHtml(cfg.titulo)}</h2>
+            <button type="button" class="btn-voltar" data-voltar><svg aria-hidden="true"><use href="#i-seta" /></svg>Voltar</button>
           </div>
           <div class="editorial-dir">
-            <h3>${cfg.subtitulo}</h3>
-            <p class="editorial-texto">${cfg.texto}</p>
-            <p class="editorial-chamada">${cfg.chamada}</p>
+            <h3>${escHtml(cfg.subtitulo)}</h3>
+            <p class="editorial-texto">${escHtml(cfg.texto)}</p>
+            <p class="editorial-chamada">${escHtml(cfg.chamada)}</p>
             <div class="carrossel-pessoas">
               <button type="button" class="seta-carrossel" id="carr-ant" aria-label="Anterior">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 19 8 12 15 5"/></svg>
@@ -2535,16 +3736,29 @@ $ps_home = trailingslashit(home_url("/"));
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 19 16 12 9 5"/></svg>
               </button>
             </div>
+            <p class="carrossel-pos" aria-live="polite"></p>
           </div>
         </div>`;
 
+      if (!total) {
+        zoomInterno.querySelector(".editorial-chamada")?.remove();
+        zoomInterno.querySelector(".carrossel-pessoas")?.remove();
+      }
       const grade = $("#grade-carrossel", zoomInterno);
+      const pos = $(".carrossel-pos", zoomInterno);
+      /* Quantos cards cabem por vez: 2 em telas estreitas (nomes legíveis), 3 no resto. Mesma regra do CSS. */
+      const porVez = () => (CARROSSEL_ESTREITO.matches ? 2 : 3);
+      const setas = zoomInterno.querySelectorAll(".seta-carrossel");
       const cardHtml = (it) => `
-        <a class="card-pessoa" href="${it.href}">
-          <div class="card-pessoa-quadro">
-            ${it.svg ? it.svg : `<img src="${it.foto}" alt="${it.nome}">`}
-          </div>
-          <strong>${it.nome}</strong>
+        <a class="card-pessoa" href="${escHtml(urlAbs(it.href))}">
+          <span class="card-pessoa-quadro">
+            ${it.foto ? `<img src="${escHtml(it.foto)}" alt="" loading="lazy" decoding="async">` : (it.retrato === "masculino" ? RETRATO_MASCULINO : RETRATO_FEMININO)}
+          </span>
+          <span class="card-pessoa-legenda">
+            <span class="card-pessoa-num">${pad2(cfg.itens.indexOf(it) + 1)}</span>
+            <strong>${escHtml(it.nome)}</strong>
+          </span>
+          <span class="card-pessoa-ver">Ver ${SETA}</span>
         </a>`;
 
       let animFila = null;
@@ -2552,8 +3766,11 @@ $ps_home = trailingslashit(home_url("/"));
         grade.style.gridTemplateColumns = "";
         grade.style.transform = "";
         const visiveis = [];
-        for (let i = 0; i < Math.min(3, total); i++) visiveis.push(cfg.itens[(offset + i) % total]);
+        const n = porVez();
+        for (let i = 0; i < Math.min(n, total); i++) visiveis.push(cfg.itens[(offset + i) % total]);
         grade.innerHTML = visiveis.map(cardHtml).join("");
+        setas.forEach((b) => { b.hidden = total <= n; });
+        if (pos) pos.textContent = total > n ? `${pad2(offset + 1)} / ${pad2(total)}` : "";
       };
 
       const moverFila = (dir) => {
@@ -2561,7 +3778,7 @@ $ps_home = trailingslashit(home_url("/"));
         offset = (offset + dir + total) % total;
 
         const cols = getComputedStyle(grade).gridTemplateColumns.trim().split(/\s+/).length;
-        if (reduzirMovimento.matches || total <= 3 || cols < 2 || !grade.children.length) {
+        if (reduzirMovimento.matches || total <= porVez() || cols < 2 || !grade.children.length) {
           renderRest();
           return;
         }
@@ -2578,9 +3795,10 @@ $ps_home = trailingslashit(home_url("/"));
         const passo = cardW + gap;
         const base = dir > 0 ? prevOffset : offset;
         const fila = [];
-        for (let i = 0; i < 4; i++) fila.push(cfg.itens[(base + i) % total]);
+        const nFila = porVez() + 1;
+        for (let i = 0; i < nFila; i++) fila.push(cfg.itens[(base + i) % total]);
 
-        grade.style.gridTemplateColumns = `repeat(4, ${cardW}px)`;
+        grade.style.gridTemplateColumns = `repeat(${nFila}, ${cardW}px)`;
         grade.innerHTML = fila.map(cardHtml).join("");
 
         const de = dir > 0 ? "translate3d(0, 0, 0)" : `translate3d(${-passo}px, 0, 0)`;
@@ -2601,6 +3819,7 @@ $ps_home = trailingslashit(home_url("/"));
       };
 
       renderRest();
+      CARROSSEL_ESTREITO.onchange = () => { if (!animFila) renderRest(); };
       $("#carr-ant", zoomInterno).addEventListener("click", (ev) => { ev.currentTarget.blur(); moverFila(-1); });
       $("#carr-prox", zoomInterno).addEventListener("click", (ev) => { ev.currentTarget.blur(); moverFila(1); });
     }
@@ -2622,7 +3841,6 @@ $ps_home = trailingslashit(home_url("/"));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (zoomAtivo) fecharZoom();
-        if (painelMenu?.classList.contains("aberto")) abreMenuMovel(false);
       }
       if (zoomAtivo && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         const btn = e.key === "ArrowLeft" ? $("#carr-ant", zoomInterno) : $("#carr-prox", zoomInterno);
@@ -2634,11 +3852,37 @@ $ps_home = trailingslashit(home_url("/"));
       }
     });
 
-    const topoAcoes = $("#topo-acoes");
-    const aoRolar = () => topoAcoes?.classList.toggle("rolado", scrollY > 24);
-    addEventListener("scroll", aoRolar, { passive: true });
-    aoRolar();
+    /* Seleção na pintura: segundo traço "à mão" ao lado de cada anel */
+    for (const anel of $$(".ponto-cena .anel-destaque")) {
+      if (!anel.hasAttribute("filter")) anel.setAttribute("filter", "url(#traco-nanquim)");
+      const caixa = anel.getBBox();
+      const cx = caixa.x + caixa.width / 2, cy = caixa.y + caixa.height / 2;
+      const eco = anel.cloneNode(false);
+      eco.setAttribute("class", "anel-eco");
+      eco.setAttribute("fill", "none");
+      eco.setAttribute("transform", `${anel.getAttribute("transform") || ""} rotate(7 ${cx} ${cy}) translate(${cx} ${cy}) scale(1.06) translate(${-cx} ${-cy})`.trim());
+      anel.after(eco);
+    }
+
+    /* Apresentação: na primeira visita, mostra um a um o que é clicável na pintura
+       (essencial no celular, onde não existe hover). Para ao primeiro toque ou tecla. */
+    const pontosCena = $$(".ponto-cena");
+    if (pontosCena.length && !reduzirMovimento.matches && !sessionStorage.getItem("ps-tour")) {
+      let passoTour = 0, timerTour = null;
+      const limpar = () => pontosCena.forEach((p) => p.classList.remove("apresentando"));
+      const encerrar = () => { clearTimeout(timerTour); limpar(); sessionStorage.setItem("ps-tour", "1"); };
+      const avancar = () => {
+        limpar();
+        if (passoTour >= pontosCena.length || zoomAtivo) return encerrar();
+        pontosCena[passoTour++].classList.add("apresentando");
+        timerTour = setTimeout(avancar, 1150);
+      };
+      timerTour = setTimeout(avancar, 2200);
+      for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(ev, encerrar, { once: true, passive: true });
+    }
+
   </script>
+<?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 

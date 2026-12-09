@@ -8,11 +8,8 @@
 /.ignore
 .DS_Store
 
-# Versões antigas / backups (manter apenas a versão desenho atual e o zip atual do WordPress)
-/index-3d.html
-/landing.html
-/portal-saberes-v1-backup.zip
-/portal-saberes-wordpress-theme-v1.zip
-/portal-saberes-wordpress-theme-v2.zip
-/wp-theme/portal-saberes/front-page-3d.php
-/wp-theme/portal-saberes/front-page-v1.php
+# Pacotes gerados por scripts/empacotar.sh
+/dist/
+
+# Variáveis de ambiente locais (segredos)
+.env

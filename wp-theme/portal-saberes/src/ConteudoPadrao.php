@@ -1,0 +1,187 @@
+<?php
+declare(strict_types=1);
+
+namespace PortalSaberesTema;
+
+/**
+ * Textos e menus padrão da apresentação. "{povo}" vira o nome do povo do site.
+ * São só valores iniciais: tudo é editável em Personalizar e em Menus.
+ */
+final class ConteudoPadrao
+{
+    private const TEXTOS = [
+        'hero_titulo'      => 'Saberes do Passado, Palavras do Presente',
+        'hero_subtitulo'   => 'Saberes {povo}',
+        'secoes_etiqueta'  => 'Seções da copa',
+        'secoes_titulo'    => 'Por onde você quer começar?',
+        'secoes_apoio'     => 'Áreas de conhecimento com áudio, vídeo, textos, mapas e fotografias compartilhados pelo Portal de Saberes.',
+        'revelacao_titulo' => 'Saberes do passado, palavras do presente.',
+        'revelacao_lingua' => '',
+        'revelacao_apoio'  => 'Memória viva do povo {povo}',
+        'faq_titulo'       => 'Perguntas sobre o portal',
+        'marca'            => 'Saberes {povo}',
+        'rodape_texto'     => 'Projeto realizado com a comunidade {povo}.',
+        'botao_entrar'     => 'Entrar',
+        'botao_sair'       => 'Sair',
+        // Portal comum (site principal da rede)
+        'portal_etiqueta'       => 'Rede de acervos indígenas',
+        'portal_titulo'         => 'Saberes do passado, palavras do presente',
+        'portal_apoio'          => 'Um acervo para cada povo, cuidado pela própria comunidade. Arte, língua, memória e território contados por quem vive esses saberes.',
+        'portal_lista_titulo'   => 'Escolha um povo',
+        'portal_entrar'         => 'Entrar no acervo',
+        'portal_sobre_etiqueta' => 'Como a rede funciona',
+        'portal_sobre_titulo'   => 'Cada povo conta a própria história.',
+        'portal_p1_titulo'      => 'Um acervo por povo',
+        'portal_p1_texto'       => 'Cada povo tem o seu espaço, com endereço, curadoria e equipe próprios. Os conteúdos não se misturam.',
+        'portal_p2_titulo'      => 'A comunidade decide',
+        'portal_p2_texto'       => 'Fotos, áudios e documentos só ficam abertos ao público com autorização da comunidade e dos autores. O restante fica na área reservada.',
+        'portal_p3_titulo'      => 'Para escolas e famílias',
+        'portal_p3_texto'       => 'Os materiais públicos podem ser usados em sala de aula, sempre com o crédito das aldeias, dos autores e dos narradores.',
+        'portal_rodape'         => 'Vozes do Tempo é uma rede de acervos digitais construída com as comunidades indígenas de Santa Catarina.',
+        // Telas de conta (/entrar/, /sair/, senha). {usuario} vira o nome de quem entrou
+        'conta_etiqueta' => 'Área da comunidade',
+        'entrar_titulo' => 'Entrar no acervo {povo}',
+        'entrar_apoio' => 'Com sua conta, você vê o que a comunidade guardou e envia novos registros ao acervo.',
+        'entrar_passo_1' => 'Quem cria as contas é a curadoria do seu povo.',
+        'entrar_passo_2' => 'Professores indígenas também veem o material pedagógico.',
+        'entrar_passo_3' => 'O acervo público segue aberto a todos, sem conta.',
+        'entrar_cartao' => 'Entre com sua conta',
+        'entrar_lembrar' => 'Não marque em computador de escola ou telecentro.',
+        'entrar_sem_conta' => 'Ainda não tem conta? Peça à curadoria do seu povo.',
+        'restrito_titulo' => 'Este material tem acesso restrito',
+        'restrito_apoio' => 'Você entrou como {usuario}, mas esta conta ainda não pode ver este material.',
+        'restrito_ajuda' => 'Quem libera o acesso é a curadoria do acervo. Fale com a equipe da sua aldeia ou escola.',
+        'restrito_cartao' => 'O que fazer agora',
+        'sair_titulo' => 'Sair da sua conta?',
+        'sair_apoio' => 'Você está conectado como {usuario}.',
+        'sair_ajuda' => 'Em computador de escola ou telecentro, sempre saia ao terminar.',
+        'sair_cartao' => 'Confirme a saída',
+        'saiu_titulo' => 'Você saiu da sua conta',
+        'saiu_apoio' => 'O acervo restrito está fechado neste aparelho.',
+        'saiu_ajuda' => 'Em computador compartilhado, feche também o navegador.',
+        'saiu_cartao' => 'Tudo certo',
+        'recuperar_titulo' => 'Recuperar o acesso',
+        'recuperar_apoio' => 'Digite seu usuário ou e-mail. Enviamos um link para você criar uma senha nova.',
+        'recuperar_cartao' => 'Pedir link por e-mail',
+        'recuperar_sem_email' => 'Não tem e-mail cadastrado? Peça uma senha nova à curadoria do seu povo.',
+        'enviado_titulo' => 'Confira seu e-mail',
+        'enviado_apoio' => 'Se existir uma conta com esses dados, o link chega em alguns minutos no e-mail cadastrado.',
+        'enviado_ajuda' => 'O link vale por 24 horas e só pode ser usado uma vez.',
+        'enviado_cartao' => 'O e-mail não chegou?',
+        'enviado_item_1' => 'Olhe a caixa de spam ou de lixo eletrônico.',
+        'enviado_item_2' => 'Confira se digitou o usuário certo e peça de novo.',
+        'enviado_item_3' => 'Continua sem e-mail? Fale com a curadoria do seu povo.',
+        'nova_titulo' => 'Crie uma senha nova',
+        'nova_apoio' => 'Escolha uma senha que só você sabe. Depois, entre com ela no acervo.',
+        'nova_cartao' => 'Senha nova',
+        'nova_dica' => 'Pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.',
+        'nova_ok_titulo' => 'Senha nova salva',
+        'nova_ok_apoio' => 'Pronto. A partir de agora, entre com a senha nova.',
+        'nova_ok_cartao' => 'Tudo certo',
+        'invalido_titulo' => 'Este link não vale mais',
+        'invalido_apoio' => 'Links de senha nova valem por 24 horas e só podem ser usados uma vez.',
+        'invalido_ajuda' => 'Peça outro link: ele chega no mesmo e-mail.',
+        'invalido_cartao' => 'O que fazer agora',
+    ];
+
+    /** Ajustes que só valem para um povo (conteúdo original de cada acervo). */
+    private const POR_POVO = [
+        'xokleng' => [
+            'hero_subtitulo'   => 'Saberes Laklãnõ-Xokleng',
+            'revelacao_lingua' => 'Mẽ a ka mũ te u tẽ',
+            'revelacao_apoio'  => 'Memória viva dos povos Laklãnõ, Guarani e Kaingang na Terra Indígena Laklãnõ',
+            'rodape_texto'     => 'Projeto realizado com a comunidade Laklãnõ Xokleng e recursos do Prêmio Elisabete Anderle de Apoio à Cultura, Fundação Catarinense de Cultura e Governo de Santa Catarina.',
+        ],
+    ];
+
+    public const CHAVES = [
+        'hero_titulo', 'hero_subtitulo', 'botao_entrar', 'botao_sair', 'secoes_etiqueta', 'secoes_titulo', 'secoes_apoio',
+        'revelacao_titulo', 'revelacao_lingua', 'revelacao_apoio', 'faq_titulo', 'marca', 'rodape_texto',
+    ];
+
+    /** Telas de conta: chave => rótulo no Personalizar (seção "Página de entrada", em todos os sites). */
+    public const CHAVES_CONTA = [
+        'conta_etiqueta' => 'Etiqueta acima dos títulos',
+        'entrar_titulo' => 'Entrar: título',
+        'entrar_apoio' => 'Entrar: texto de apoio',
+        'entrar_passo_1' => 'Entrar: ponto 1',
+        'entrar_passo_2' => 'Entrar: ponto 2',
+        'entrar_passo_3' => 'Entrar: ponto 3',
+        'entrar_cartao' => 'Entrar: título do formulário',
+        'entrar_lembrar' => 'Entrar: aviso de "Manter conectado"',
+        'entrar_sem_conta' => 'Entrar: texto abaixo do botão',
+        'restrito_titulo' => 'Restrito: título',
+        'restrito_apoio' => 'Restrito: texto ({usuario} = nome de quem entrou)',
+        'restrito_ajuda' => 'Restrito: como pedir acesso',
+        'restrito_cartao' => 'Restrito: título do cartão',
+        'sair_titulo' => 'Sair: título',
+        'sair_apoio' => 'Sair: texto ({usuario} = nome)',
+        'sair_ajuda' => 'Sair: dica',
+        'sair_cartao' => 'Sair: título do cartão',
+        'saiu_titulo' => 'Saiu: título',
+        'saiu_apoio' => 'Saiu: texto',
+        'saiu_ajuda' => 'Saiu: dica',
+        'saiu_cartao' => 'Saiu: título do cartão',
+        'recuperar_titulo' => 'Recuperar: título',
+        'recuperar_apoio' => 'Recuperar: texto',
+        'recuperar_cartao' => 'Recuperar: título do formulário',
+        'recuperar_sem_email' => 'Recuperar: texto abaixo do botão',
+        'enviado_titulo' => 'E-mail enviado: título',
+        'enviado_apoio' => 'E-mail enviado: texto',
+        'enviado_ajuda' => 'E-mail enviado: dica',
+        'enviado_cartao' => 'E-mail enviado: título do cartão',
+        'enviado_item_1' => 'E-mail enviado: item 1',
+        'enviado_item_2' => 'E-mail enviado: item 2',
+        'enviado_item_3' => 'E-mail enviado: item 3',
+        'nova_titulo' => 'Senha nova: título',
+        'nova_apoio' => 'Senha nova: texto',
+        'nova_cartao' => 'Senha nova: título do formulário',
+        'nova_dica' => 'Senha nova: dica do campo',
+        'nova_ok_titulo' => 'Senha salva: título',
+        'nova_ok_apoio' => 'Senha salva: texto',
+        'nova_ok_cartao' => 'Senha salva: título do cartão',
+        'invalido_titulo' => 'Link vencido: título',
+        'invalido_apoio' => 'Link vencido: texto',
+        'invalido_ajuda' => 'Link vencido: dica',
+        'invalido_cartao' => 'Link vencido: título do cartão',
+    ];
+
+    /** Tela (EstadoConta do plugin) => prefixo das chaves de texto. */
+    public const PREFIXO_TELA = [
+        'entrar' => 'entrar', 'sem-acesso' => 'restrito', 'sair' => 'sair', 'saiu' => 'saiu',
+        'recuperar' => 'recuperar', 'enviado' => 'enviado', 'nova-senha' => 'nova',
+        'nova-senha-ok' => 'nova_ok', 'link-invalido' => 'invalido',
+    ];
+
+    /** Chaves do portal comum (só aparecem no Personalizar do site principal). */
+    public const CHAVES_PORTAL = [
+        'portal_etiqueta', 'portal_titulo', 'portal_apoio', 'portal_lista_titulo', 'portal_entrar',
+        'portal_sobre_etiqueta', 'portal_sobre_titulo', 'portal_p1_titulo', 'portal_p1_texto',
+        'portal_p2_titulo', 'portal_p2_texto', 'portal_p3_titulo', 'portal_p3_texto', 'portal_rodape',
+    ];
+
+    public static function texto(string $chave, ?array $povo): string
+    {
+        $slug = $povo['slug'] ?? '';
+        $valor = self::POR_POVO[$slug][$chave] ?? self::TEXTOS[$chave] ?? '';
+        return str_replace('{povo}', $povo['nome'] ?? 'Vozes do Tempo', $valor);
+    }
+
+    /**
+     * Menus de reserva (quando nenhum foi configurado em Aparência → Menus). Caminhos relativos ao site.
+     * O rodapé acrescenta os links do povo (config/painel), rotulados por $rotulos (tipo => rótulo).
+     */
+    public static function menu(string $local, ?array $povo, array $rotulos = []): array
+    {
+        if ($local === 'principal') {
+            return [['Saberes', '#secoes'], ['Mapa', 'saberes/mapa/'], ['Notícias', 'noticias/'], ['Quem somos', 'quem-somos/']];
+        }
+        $itens = [['Quem somos', 'quem-somos/'], ['Notícias', 'noticias/']];
+        foreach ((array) ($povo['links'] ?? []) as $tipo => $url) {
+            if (isset($rotulos[$tipo])) {
+                $itens[] = [$rotulos[$tipo], $url];
+            }
+        }
+        return $itens;
+    }
+}
