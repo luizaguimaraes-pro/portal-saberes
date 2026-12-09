@@ -32,6 +32,8 @@ final class EdicaoConteudo
         public readonly array $remover,
         private readonly array $invalidos,
         private readonly bool $temAreas = false,
+        /** @var list<string> campos com "Não informar" marcado (ou fora da tela) */
+        public readonly array $recusados = [],
     ) {}
 
     /** Publicar ou mandar para a curadoria pede o conteúdo completo; o rascunho só pede título. */
@@ -45,7 +47,7 @@ final class EdicaoConteudo
     {
         return [
             'titulo' => new Regra(obrigatorio: true, min: 3, max: 200, msg: ['vazio' => 'Escreva um título.', 'curto' => 'Use pelo menos 3 caracteres no título.', 'longo' => 'Use no máximo 200 caracteres no título.']),
-            'resumo' => new Regra(max: 600, msg: ['longo' => 'Use no máximo 600 caracteres no resumo.']),
+            'resumo' => new Regra(max: 600, msg: ['longo' => 'Use no máximo 600 caracteres no resumo.'], naoInformar: true),
         ];
     }
 
@@ -74,11 +76,13 @@ final class EdicaoConteudo
         if (strlen($texto) > self::MAX_TEXTO) {
             $invalidos['conteudo'] = 'O texto passou do tamanho máximo. Divida em mais de um saber.';
         }
+        // Resumo com "Não informar", ou fora da tela (tipo sem resumo): fica vazio e não é cobrado
+        $recusados = Regra::recusado($e, 'resumo') || !array_key_exists('resumo', $e) ? ['resumo'] : [];
         $acao = is_string($e['acao'] ?? null) && in_array($e['acao'], self::ACOES, true) ? $e['acao'] : 'rascunho';
         return new self(
-            Regra::texto($e['titulo'] ?? ''), Regra::texto($e['resumo'] ?? ''), $texto, $acao, $termos,
+            Regra::texto($e['titulo'] ?? ''), $recusados ? '' : Regra::texto($e['resumo'] ?? ''), $texto, $acao, $termos,
             $codigos, self::inteiros([$e['capa'] ?? 0])[0] ?? 0, self::inteiros($e['remover'] ?? []), $invalidos,
-            (bool) array_filter($termosValidos),
+            (bool) array_filter($termosValidos), $recusados,
         );
     }
 
@@ -87,7 +91,7 @@ final class EdicaoConteudo
     {
         $erros = $this->invalidos;
         foreach (self::regras() as $campo => $regra) {
-            if ($m = $regra->validar($this->{$campo})) {
+            if ($m = $regra->validar($this->{$campo}, in_array($campo, $this->recusados, true))) {
                 $erros[$campo] = $m;
             }
         }

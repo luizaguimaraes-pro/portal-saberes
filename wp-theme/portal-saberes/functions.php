@@ -30,6 +30,15 @@ add_action('after_setup_theme', static function (): void {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script']);
+    // Identidade entregue ao plugin: os componentes dele (listas, alertas, "Não informar", painel do acervo) usam estas cores e fontes
+    add_theme_support('portal-saberes', [
+        'cores' => [
+            'tinta' => '#181613', 'grafite' => '#4A443C', 'cinza' => '#6B645A', 'papel' => '#FAF8F3', 'papel2' => '#F1EBDF',
+            'destaque' => '#B83E22', 'erro' => '#9A2F18', 'erroFundo' => '#FBEDE7', 'ok' => '#2F5D3A', 'okFundo' => '#E9F1E7',
+        ],
+        'fontes' => ['sans' => '"Manrope", system-ui, sans-serif', 'serifa' => '"Newsreader", Georgia, serif'],
+        'raio' => 4, // mesmo canto dos campos do site
+    ]);
     register_nav_menus(['principal' => 'Menu principal (topo)', 'rodape' => 'Menu do rodapé']);
 });
 

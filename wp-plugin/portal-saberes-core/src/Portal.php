@@ -22,6 +22,12 @@ use PortalSaberes\Infrastructure\TenantRepository;
  */
 final class Portal
 {
+    /** Caixa "Não informar" de um campo opcional (regra com naoInformar). */
+    public static function naoInformar(string $nome, array $valores): string
+    {
+        return Apresentacao\NaoInformar::html($nome, Apresentacao\NaoInformar::marcado($valores, $nome));
+    }
+
     /**
      * Endereço (com versão) de um comportamento de formulário do plugin, usado pelo tema e pelo painel:
      * formulario (validação com as mesmas regras do servidor), seletor (lista de opções), envio (arquivos em partes).
@@ -29,11 +35,17 @@ final class Portal
      */
     public static function componente(string $nome): string
     {
-        if (!in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto'], true)) {
+        // 'componentes.css' = aparência dos componentes (lista, "Não informar", alerta), igual no site e no painel
+        $caminho = match (true) {
+            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto'], true) => "assets/js/$nome.js",
+            $nome === 'componentes.css' => 'assets/css/componentes.css',
+            default => '',
+        };
+        if ($caminho === '') {
             return '';
         }
-        $arquivo = dirname(__DIR__) . "/assets/js/$nome.js";
-        return plugins_url("assets/js/$nome.js", dirname(__DIR__) . '/portal-saberes-core.php') . '?v=' . (is_file($arquivo) ? filemtime($arquivo) : '0');
+        $arquivo = dirname(__DIR__) . '/' . $caminho;
+        return plugins_url($caminho, dirname(__DIR__) . '/portal-saberes-core.php') . '?v=' . (is_file($arquivo) ? filemtime($arquivo) : '0');
     }
 
     public static function povo(): ?array

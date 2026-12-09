@@ -69,6 +69,9 @@ final class PedirController extends ControladorConta
         $post = $this->post();
         $pedido = PedidoMaterial::de($definicao, $post);
         $this->estado->valores = $pedido->valores;
+        foreach ($pedido->recusados as $chave) { // a caixa "Não informar" volta marcada
+            $this->estado->valores[$chave . \PortalSaberes\Domain\Formulario\Regra::RECUSA] = '1';
+        }
         if (!$this->postConfiavel($post, self::NONCE)) {
             return;
         }

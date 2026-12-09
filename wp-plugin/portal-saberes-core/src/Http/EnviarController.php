@@ -68,6 +68,9 @@ final class EnviarController extends ControladorConta
         $post = $this->post();
         $envio = EnvioMaterial::deEnvio($definicao, $post);
         $this->estado->valores = $envio->valores;
+        foreach ($envio->recusados as $chave) { // a caixa "Não informar" volta marcada
+            $this->estado->valores[$chave . \PortalSaberes\Domain\Formulario\Regra::RECUSA] = '1';
+        }
         $this->estado->extra['recebidos'] = $this->recebidos($envio->codigos());
         if (!$this->postConfiavel($post, self::NONCE)) {
             return;

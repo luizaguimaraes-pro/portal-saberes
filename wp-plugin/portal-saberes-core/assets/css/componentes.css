@@ -1,0 +1,96 @@
+/* Componentes de formulário do portal, iguais no site e no painel (servidos pelo plugin):
+   lista de opções própria (assets/js/seletor.js), caixa "Não informar" e alerta de erros (assets/js/formulario.js).
+   Cores e medidas próprias aqui, para não depender de quem carrega. */
+:root {
+  --pc-tinta: #181613; --pc-grafite: #4A443C; --pc-cinza: #6B645A; --pc-papel: #FAF8F3; --pc-papel-2: #F1EBDF;
+  --pc-urucum: #B83E22; --pc-erro: #9A2F18; --pc-erro-fundo: #FBEDE7; --pc-ok: #2F5D3A; --pc-ok-fundo: #E9F1E7;
+  --pc-raio: 10px; --pc-sans: "Manrope", system-ui, sans-serif; --pc-serifa: "Newsreader", Georgia, serif;
+  --pc-rapido: 160ms; --pc-sai: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---- Lista de opções ---- */
+.lista-caixa { position: relative; display: block; }
+.lista-caixa::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border: solid var(--pc-tinta); border-width: 0 2px 2px 0;
+  translate: 0 -70%; rotate: 45deg; pointer-events: none; transition: rotate var(--pc-rapido) var(--pc-sai), translate var(--pc-rapido) var(--pc-sai); }
+.lista-caixa:has([aria-expanded="true"])::after { rotate: 225deg; translate: 0 -30%; }
+.lista-nativa { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.lista-botao { display: block; width: 100%; min-height: 50px; margin: 0; padding: 0 44px 0 14px; text-align: left; font: 500 17px/1.3 var(--pc-sans); color: var(--pc-tinta);
+  background: var(--pc-papel); border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--pc-raio); cursor: pointer; box-shadow: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: border-color var(--pc-rapido) var(--pc-sai), box-shadow var(--pc-rapido) var(--pc-sai), background-color var(--pc-rapido) var(--pc-sai); }
+.lista-botao.vazio { color: var(--pc-cinza); }
+.lista-botao:hover { border-color: var(--pc-tinta); }
+.lista-botao:focus-visible, .lista-botao[aria-expanded="true"] { outline: none; border-color: var(--pc-tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .25); background: #fff; }
+.lista-botao[aria-invalid="true"], .campo.com-erro .lista-botao { border-color: var(--pc-erro); background: var(--pc-erro-fundo); }
+.campo.valido .lista-botao { border-color: var(--pc-ok); }
+.lista-botao:disabled { cursor: not-allowed; color: var(--pc-cinza); background: var(--pc-papel-2); border-style: dashed; }
+.lista-caixa:has(.lista-botao:disabled)::after { opacity: .35; }
+.lista-opcoes { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); min-width: 100%; max-height: 340px; margin: 0; overflow-y: auto; overscroll-behavior: contain;
+  list-style: none; padding: 6px; background: #fff; border: 1px solid rgba(24, 22, 19, .12); border-radius: var(--pc-raio);
+  box-shadow: 0 24px 48px -28px rgba(24, 22, 19, .45); animation: pc-abrir-lista var(--pc-rapido) var(--pc-sai); }
+.lista-opcoes[hidden] { display: none; }
+.para-cima .lista-opcoes { top: auto; bottom: calc(100% + 6px); }
+.lista-opcoes [role="option"] { position: relative; margin: 0; padding: 11px 36px 11px 14px; border-radius: calc(var(--pc-raio) - 3px); font: 500 16px/1.35 var(--pc-sans); color: var(--pc-grafite); cursor: pointer; }
+.lista-opcoes .ativa { background: var(--pc-papel); color: var(--pc-tinta); box-shadow: inset 3px 0 0 var(--pc-urucum); }
+.lista-opcoes [aria-selected="true"] { color: var(--pc-tinta); font-weight: 700; }
+.lista-opcoes [aria-selected="true"]::after { content: ""; position: absolute; right: 16px; top: 50%; width: 6px; height: 11px;
+  border: solid var(--pc-urucum); border-width: 0 2px 2px 0; translate: 0 -65%; rotate: 45deg; }
+/* Versão compacta (barras de filtro do painel) */
+.lista-caixa.compacta { display: inline-block; min-width: 180px; vertical-align: middle; }
+.lista-caixa.compacta .lista-botao { min-height: 38px; padding: 0 38px 0 14px; font-size: 14px; font-weight: 600; border-radius: 999px; background: #fff; }
+.lista-caixa.compacta::after { right: 16px; width: 7px; height: 7px; }
+.lista-caixa.compacta .lista-opcoes { min-width: 220px; right: auto; }
+.lista-caixa.compacta .lista-opcoes [role="option"] { padding: 9px 34px 9px 12px; font-size: 14px; }
+@keyframes pc-abrir-lista { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---- "Não informar": um botão de alternar em forma de pílula ----
+   :is(html, body.ps-painel.ps-painel) dá o mesmo peso no site e no painel (onde o painel estiliza todo checkbox). */
+:is(html, body.ps-painel.ps-painel) .nao-informar { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 0 0 0 auto; padding: 5px 12px 5px 6px;
+  border: 1px solid rgba(24, 22, 19, .2); border-radius: 999px; background: #fff; font: 600 13px/1.2 var(--pc-sans); color: var(--pc-grafite);
+  cursor: pointer; user-select: none; white-space: nowrap; transition: background-color var(--pc-rapido), border-color var(--pc-rapido), color var(--pc-rapido); }
+:is(html, body.ps-painel.ps-painel) .nao-informar:hover { border-color: var(--pc-tinta); color: var(--pc-tinta); }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex: none;
+  width: 18px; height: 18px; min-width: 18px; margin: 0; border: 1.5px solid rgba(24, 22, 19, .4); border-radius: 50%; background: #fff; box-shadow: none; cursor: pointer;
+  transition: background-color var(--pc-rapido), border-color var(--pc-rapido); }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]::before { content: ""; width: 4px; height: 8px; margin: -2px 0 0; border: solid var(--pc-tinta); border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0); transition: transform var(--pc-rapido) var(--pc-sai); float: none; }
+:is(html, body.ps-painel.ps-painel) .nao-informar:has(input:checked) { background: var(--pc-tinta); border-color: var(--pc-tinta); color: #fff; }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:checked { background: #fff; border-color: #fff; }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
+:is(html, body.ps-painel.ps-painel) .nao-informar:has(input:focus-visible) { outline: 2px solid var(--pc-urucum); outline-offset: 2px; }
+:is(html, body.ps-painel.ps-painel) .nao-informar input[type="checkbox"]:focus { outline: none; box-shadow: none; }
+:is(html, body.ps-painel.ps-painel) .campo .campo-linha:has(.nao-informar) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+:is(html, body.ps-painel.ps-painel) fieldset.campo > .nao-informar { margin: 4px 0 0; justify-self: start; }
+
+/* ---- Campo desabilitado (vale para qualquer campo; "Não informar" marcado é o caso mais comum).
+   Peso maior que o dos campos do editor do painel, que pintam fundo e borda. ---- */
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select):disabled,
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  background: repeating-linear-gradient(-45deg, var(--pc-papel-2), var(--pc-papel-2) 6px, var(--pc-papel) 6px, var(--pc-papel) 12px);
+  border: 1px dashed rgba(24, 22, 19, .3); color: var(--pc-cinza); box-shadow: none; cursor: not-allowed; opacity: 1; resize: none; -webkit-text-fill-color: var(--pc-cinza); }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) :is(input, textarea):disabled::placeholder { color: transparent; }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado :is(.campo-dica, .campo-contador) { opacity: .45; }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado .escolha { opacity: .5; pointer-events: none; }
+:is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado > .campo-linha label:not(.nao-informar) { color: var(--pc-cinza); }
+
+/* ---- Alerta ---- */
+.ps-alerta, .aviso-erro { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; margin: 0;
+  padding: 16px 18px; border: 1px solid rgba(154, 47, 24, .28); border-radius: var(--pc-raio); background: #fff; color: var(--pc-grafite);
+  font: 500 15px/1.5 var(--pc-sans); box-shadow: 0 18px 36px -30px rgba(24, 22, 19, .45); }
+.ps-alerta[hidden], .aviso-erro[hidden] { display: none; }
+.ps-alerta::before, .aviso-erro::before { content: "!"; display: grid; place-content: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--pc-erro); color: #fff; font: 800 17px/1 var(--pc-sans); }
+.ps-alerta-ok { border-color: rgba(47, 93, 58, .28); }
+.ps-alerta-ok::before { content: "✓"; background: var(--pc-ok); font-size: 15px; }
+.alerta-corpo { display: grid; gap: 6px; align-self: center; min-width: 0; }
+.alerta-titulo { font: 500 19px/1.25 var(--pc-serifa); color: var(--pc-tinta); letter-spacing: -.01em; }
+.alerta-lista { display: grid; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.alerta-lista li { margin: 0; }
+.alerta-lista a { color: var(--pc-erro); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.alerta-lista a:hover { color: var(--pc-tinta); }
+.ps-alerta:focus, .aviso-erro:focus { outline: none; }
+.ps-alerta:focus-visible, .aviso-erro:focus-visible { outline: 2px solid var(--pc-erro); outline-offset: 2px; }
+/* Texto solto (aviso simples do servidor, sem lista) fica alinhado ao ícone */
+.aviso-erro:not(:has(.alerta-corpo)) { align-items: center; color: var(--pc-erro); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .lista-opcoes { animation: none; } .lista-caixa::after, .nao-informar, .nao-informar input, .nao-informar input::before { transition: none; } }

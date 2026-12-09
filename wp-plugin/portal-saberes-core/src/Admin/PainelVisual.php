@@ -32,6 +32,8 @@ final class PainelVisual implements Registrable
     public function estilos(): void
     {
         wp_enqueue_style('ps-painel', $this->url('painel.css'), [], $this->versao('painel.css'));
+        // Componentes do portal (lista, "Não informar", alerta, campo desabilitado), depois do painel
+        wp_enqueue_style('ps-componentes', \PortalSaberes\Portal::componente('componentes.css'), ['ps-painel'], null);
     }
 
     /** CSS do conteúdo dentro do editor (o canvas é um iframe: o CSS do painel não chega lá). */

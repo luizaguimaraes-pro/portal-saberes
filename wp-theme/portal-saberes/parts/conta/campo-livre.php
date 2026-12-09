@@ -22,11 +22,12 @@ $descritores = trim(($dica !== '' ? "dica-$nome " : '') . "erro-$nome");
 $invalido = $erro !== '' ? ' aria-invalid="true"' : '';
 $obrigatorio = !empty($regra['obrigatorio']) ? ' required' : '';
 $opcoes = $args['opcoes'] ?? [];
+$recusa = !empty($regra['naoInformar']) ? PortalSaberes\Portal::naoInformar($nome, $c['valores']) : ''; // opcional: preencher ou marcar
 $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 ?>
 <?php if ($tipo === 'radio' || $tipo === 'multipla') : $multipla = $tipo === 'multipla'; ?>
 <fieldset class="<?php echo esc_attr($classe); ?>" aria-describedby="<?php echo esc_attr($descritores); ?>">
-  <legend><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) ? ' <span class="opcional">(se quiser)</span>' : ''; ?><?php echo $multipla && !empty($regra['max']) ? ' <span class="opcional">(até ' . (int) $regra['max'] . ')</span>' : ''; ?></legend>
+  <legend><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) && $recusa === '' ? ' <span class="opcional">(se quiser)</span>' : ''; ?><?php echo $multipla && !empty($regra['max']) ? ' <span class="opcional">(até ' . (int) $regra['max'] . ')</span>' : ''; ?></legend>
   <?php if ($dica !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></p><?php endif; ?>
   <div class="escolhas">
     <?php foreach ($opcoes as $v => $o) : [$rot, $desc] = is_array($o) ? [$o['rotulo'], $o['descricao'] ?? ''] : [$o, '']; ?>
@@ -36,6 +37,7 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
     </label>
     <?php endforeach; ?>
   </div>
+  <?php echo $recusa; // HTML pronto do plugin ?>
   <p class="campo-erro" id="erro-<?php echo esc_attr($nome); ?>"><?php echo esc_html($erro); ?></p>
 </fieldset>
 
@@ -50,7 +52,7 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 
 <?php else : ?>
 <div class="<?php echo esc_attr($classe); ?>">
-  <div class="campo-linha"><label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label></div>
+  <div class="campo-linha"><label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) && $recusa === '' ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label><?php echo $recusa; ?></div>
   <?php if ($dica !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></p><?php endif; ?>
   <?php if ($tipo === 'select') : ?>
   <div class="lista-caixa">

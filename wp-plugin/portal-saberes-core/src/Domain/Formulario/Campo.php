@@ -140,7 +140,7 @@ final class Campo
         };
         $msg += ['vazio' => $vazio];
         $opcoes = array_map('strval', array_keys($this->opcoes));
-        return match ($this->tipo) {
+        $regra = match ($this->tipo) {
             TipoCampo::Email => new Regra(obrigatorio: $this->obrigatorio, max: TipoCampo::Email->teto(), email: true, msg: $msg),
             TipoCampo::Telefone => new Regra(obrigatorio: $this->obrigatorio, max: 20, padrao: Regra::TELEFONE, msg: $msg + ['invalido' => 'Use só números, espaço, parênteses, + e hífen.']),
             TipoCampo::Numero => new Regra(obrigatorio: $this->obrigatorio, min: $this->min, max: $this->max, valor: 'numero', msg: $msg),
@@ -150,6 +150,8 @@ final class Campo
             TipoCampo::Aceite => new Regra(marcado: true, msg: $msg),
             default => new Regra(obrigatorio: $this->obrigatorio, min: $this->min, max: $this->max, padrao: $this->trava?->padrao ?? '', msg: $msg),
         };
+        // Opcional (menos aceite e arquivos): preencher ou marcar "Não informar"
+        return !$this->obrigatorio && !in_array($this->tipo, [TipoCampo::Aceite, TipoCampo::Arquivos], true) ? $regra->comNaoInformar() : $regra;
     }
 
     /** Formato salvo (e lido pelo editor do painel). */

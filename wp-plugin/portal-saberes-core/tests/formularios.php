@@ -12,7 +12,7 @@ spl_autoload_register(static function (string $c): void {
     }
 });
 
-use PortalSaberes\Domain\Formulario\{Definicao, EnvioMaterial, Esqueleto, EsqueletoPedido, PedidoMaterial};
+use PortalSaberes\Domain\Formulario\{Definicao, EnvioMaterial, Esqueleto, EsqueletoPedido, PedidoMaterial, Regra};
 
 $ok = 0; $falhas = 0;
 $t = static function (string $nome, bool $cond) use (&$ok, &$falhas): void {
@@ -55,6 +55,9 @@ $t('recusa etapa sem título', (bool) $erros($com(fn(&$d) => $d['etapas'][0]['ti
 $t('recusa mais de 8 etapas', (bool) $erros($com(fn(&$d) => $d['etapas'] = array_merge($d['etapas'], array_fill(0, 7, ['titulo' => 'E', 'campos' => []])))));
 
 echo "== Respostas\n";
+// Opcionais que a resposta não traz: "Não informar" marcado (sem isso, a regra pede preencher ou marcar)
+$semResposta = static fn(Definicao $d, array $entrada): array => array_fill_keys(array_map(static fn(string $k): string => $k . Regra::RECUSA,
+    array_keys(array_filter($d->regras(), static fn(Regra $g, string $k): bool => $g->naoInformar && !isset($entrada[$k]), ARRAY_FILTER_USE_BOTH))), '1');
 [$def] = Definicao::deArray($com(function (&$d) {
     $d['etapas'][0]['campos'][] = ['chave' => 'c_idade', 'tipo' => 'numero', 'rotulo' => 'Idade', 'min' => 1, 'max' => 120];
     $d['etapas'][0]['campos'][] = ['chave' => 'c_dia', 'tipo' => 'data', 'rotulo' => 'Data da visita'];
@@ -63,6 +66,7 @@ echo "== Respostas\n";
 }), $pedido);
 $valido = ['nome' => 'Ana Souza', 'email' => 'ana@exemplo.org', 'material' => 'Canto da colheita', 'finalidade' => 'escola',
     'mensagem' => 'Para uma aula sobre música indígena no 7º ano.', 'aceite' => '1', 'c_idade' => '30', 'c_dia' => '2026-12-09', 'c_temas' => ['canto', 'lingua']];
+$valido += $semResposta($def, $valido);
 $r = PedidoMaterial::de($def, $valido);
 $t('resposta completa é válida', $r->validar() === []);
 $t('retrato usa os rótulos', in_array(['chave' => 'c_temas', 'rotulo' => 'Temas', 'valor' => 'Canto, Língua'], $r->respostas(true), true));
@@ -81,6 +85,7 @@ $t('nome com caractere de controle', isset($e(['nome' => "Ana\x07"])['nome']));
 echo "== Envio\n";
 $env = Esqueleto::de('envio')->padrao()->comFontes(['areas' => ['cantos' => 'Cantos'], 'niveis' => ['povo' => 'Povo', 'publico' => 'Público']]);
 $base = ['titulo' => 'Canto', 'descricao' => 'Gravação do canto da colheita na aldeia.', 'area' => 'cantos', 'autoria' => 'Família Patté', 'nivel' => 'povo', 'consentimento' => '1', 'arquivos' => [str_repeat('a', 32)]];
+$base += $semResposta($env, $base);
 $t('envio válido', EnvioMaterial::deEnvio($env, $base)->validar() === []);
 $t('área de outro povo é recusada', isset(EnvioMaterial::deEnvio($env, ['area' => 'outra'] + $base)->validar()['area']));
 $t('sem arquivos é recusado', isset(EnvioMaterial::deEnvio($env, ['arquivos' => []] + $base)->validar()['arquivos']));
@@ -100,7 +105,19 @@ $m = fn(array $e) => PortalSaberes\Domain\MidiaSaber::validar($e);
 $t('YouTube: id, watch e youtu.be passam', $m(['ps_youtube_url' => 'dQw4w9WgXcQ']) === [] && $m(['ps_youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']) === [] && $m(['ps_youtube_url' => 'https://youtu.be/dQw4w9WgXcQ']) === []);
 $t('YouTube: outro site é recusado', isset($m(['ps_youtube_url' => 'https://vimeo.com/123'])['ps_youtube_url']));
 $t('PDF: javascript: é recusado', isset($m(['ps_pdf_url' => 'javascript:alert(1)'])['ps_pdf_url']));
-$t('mídia vazia passa', $m(['ps_youtube_url' => '', 'ps_pdf_url' => '', 'ps_tipo_midia' => '']) === []);
+$t('mídia vazia sem "Não informar" pede escolha', count($m(['ps_youtube_url' => '', 'ps_pdf_url' => '', 'ps_tipo_midia' => ''])) === 3);
+$t('mídia com "Não informar" passa e ignora o valor', $m(['ps_youtube_url' => 'lixo', 'ps_youtube_url__nao' => '1', 'ps_pdf_url__nao' => '1', 'ps_tipo_midia__nao' => '1']) === []);
+$t('quadro fora da tela não é cobrado', $m([]) === []);
+
+echo "== Não informar\n";
+$t('opcional vazio sem marcar é recusado', isset(PedidoMaterial::de($def, array_diff_key($valido, ['c_idade__nao' => 1, 'c_idade' => 1]))->validar()['c_idade']));
+$t('opcional recusado passa e fica vazio', ($x = PedidoMaterial::de($def, ['c_idade' => '999', 'c_idade__nao' => '1'] + $valido)) && !isset($x->validar()['c_idade']) && $x->valor('c_idade') === '' && in_array('c_idade', $x->recusados, true));
+$t('retrato mostra "Não informado"', in_array(['chave' => 'c_dia', 'rotulo' => 'Data da visita', 'valor' => 'Não informado'], PedidoMaterial::de($def, ['c_dia__nao' => '1'] + $valido)->respostas(true), true));
+$t('obrigatório ignora "Não informar"', isset(PedidoMaterial::de($def, ['c_temas' => [], 'c_temas__nao' => '1'] + $valido)->validar()['c_temas']));
+$t('regra do navegador avisa', !empty($def->regrasNavegador()['c_idade']['naoInformar']) && empty($def->regrasNavegador()['nome']['naoInformar']));
+$ed2 = fn(array $e) => PortalSaberes\Domain\Conteudo\EdicaoConteudo::de($e + ['titulo' => 'Saber bom', 'acao' => 'rascunho'], [])->validar();
+$t('resumo vazio sem marcar é recusado', isset($ed2(['resumo' => ''])['resumo']));
+$t('resumo recusado passa', $ed2(['resumo' => '', 'resumo__nao' => '1']) === []);
 $t('formato longo é recusado', isset($m(['ps_tipo_midia' => str_repeat('a', 41)])['ps_tipo_midia']));
 
 echo "\n$ok ok, $falhas falha(s)\n";

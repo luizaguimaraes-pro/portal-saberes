@@ -2,6 +2,8 @@
 /** Regra de origem da blindagem visual (puro PHP): php tests/apresentacao.php */
 declare(strict_types=1);
 require __DIR__ . '/../src/Apresentacao/Origem.php';
+require __DIR__ . '/../src/Registrable.php';
+require __DIR__ . '/../src/Apresentacao/Identidade.php';
 
 use PortalSaberes\Apresentacao\Origem;
 
@@ -28,6 +30,15 @@ $t('função de plugin de fora sai', !$o->arquivoPermitido('/var/www/html/wp-con
 $t('mu-plugin fica (instalado pelo servidor)', $o->arquivoPermitido('/var/www/html/wp-content/mu-plugins/x.php'));
 $t('arquivoDe acha o arquivo de um closure', Origem::arquivoDe(static fn() => 1) === __FILE__);
 $t('arquivoDe de função inexistente é vazio', Origem::arquivoDe('nao_existe_nunca') === '');
+
+// Identidade que o tema entrega: só entra o que passa na conferência
+use PortalSaberes\Apresentacao\Identidade;
+$css = Identidade::deConfig(['cores' => ['tinta' => '#112233', 'destaque' => 'red;}body{display:none', 'papel' => '#FFF'], 'fontes' => ['sans' => 'Inter, sans-serif', 'serifa' => 'x</style><script>'], 'raio' => 99])->css();
+$t('cor válida vira variável dos componentes e do painel', str_contains($css, '--pc-tinta:#112233') && str_contains($css, '--ps-tinta:#112233'));
+$t('cor com injeção ou curta fica de fora', !str_contains($css, 'display:none') && !str_contains($css, '--pc-papel:'));
+$t('fonte segura entra, a com tag não', str_contains($css, '--pc-sans:Inter, sans-serif') && !str_contains($css, 'script'));
+$t('raio fora de 0–24 fica de fora', !str_contains($css, '--pc-raio'));
+$t('sem configuração, nada é impresso', Identidade::deConfig([])->css() === '');
 
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

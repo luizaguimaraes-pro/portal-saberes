@@ -35,6 +35,7 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
 <link rel="stylesheet" href="<?php echo esc_url($versao('assets/pagina-saber.css')); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(PortalSaberes\Portal::componente('componentes.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url($versao('assets/conta.css')); ?>">
 <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
 </head>

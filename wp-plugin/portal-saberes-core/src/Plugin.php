@@ -81,6 +81,8 @@ final class Plugin
             // Visual do portal no painel do acervo e blindagem contra estilos de plugins de fora
             new Apresentacao\Blindagem($telasAcervo = new Apresentacao\TelasDoAcervo()),
             new Admin\PainelVisual($telasAcervo),
+            new Admin\ListaDoAcervo($telasAcervo),
+            new Apresentacao\Identidade(), // cores e fontes vêm do tema (add_theme_support('portal-saberes'))
             new Admin\EditorConteudo(new Envio\SalvarConteudo($anexoSeguro), $povos),
             new Seguranca\FreioLogin($limiteLogin),
             new Seguranca\PortasFechadas(),

@@ -69,7 +69,68 @@
       if (alvo) alvo.textContent = msg;
     };
     const valorRegra = (nome) => (regras[nome].multipla ? marcadas(form.elements[nome]) : valorDe(form.elements[nome]));
-    const checar = (nome) => { const msg = validar(form, regras[nome], valorRegra(nome)); mostrar(nome, msg); return msg; };
+    // "Não informar" (campo opcional): marcado, o campo fica desabilitado e não vai ao servidor;
+    // desmarcado, o campo precisa ser preenchido. Mesma regra do Regra::naoInformar no PHP.
+    const recusa = (nome) => form.elements[nome.replace(/\[\]$/, "") + "__nao"];
+    const vazio = (v) => (Array.isArray(v) ? !v.length : !String(v).trim());
+    const checar = (nome) => {
+      const regra = regras[nome];
+      const caixa = regra.naoInformar ? recusa(nome) : null;
+      const v = valorRegra(nome);
+      const msg = caixa?.checked ? "" : (regra.naoInformar && vazio(v) ? (regra.msg?.recusa || "Preencha ou marque “Não informar”.") : validar(form, regra, v));
+      mostrar(nome, msg);
+      return msg;
+    };
+    form.querySelectorAll("[data-nao-informar]").forEach((caixa) => {
+      const base = caixa.dataset.naoInformar;
+      const nome = regras[base] ? base : base + "[]";
+      const alvo = form.elements[nome];
+      if (!alvo) return;
+      const aplicar = () => {
+        cadaElemento(alvo).forEach((el) => { el.disabled = caixa.checked; });
+        elementoDe(alvo).closest(".campo")?.classList.toggle("recusado", caixa.checked);
+        if (caixa.checked) mostrar(nome, ""); else if (tocado[nome]) checar(nome);
+        if (geral && !geral.hidden && !form.querySelector('[aria-invalid="true"]')) geral.hidden = true;
+      };
+      caixa.addEventListener("change", () => { aplicar(); if (!caixa.checked) elementoDe(alvo).focus(); });
+      aplicar();
+    });
+
+    // Alerta geral: título e um link para cada campo com problema
+    const rotuloDe = (el) => {
+      const campo = el.closest(".campo");
+      const fonte = (el.id && form.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || campo?.querySelector("legend, .ps-rotulo, label");
+      if (!fonte) return "";
+      const copia = fonte.cloneNode(true);
+      copia.querySelectorAll(".opcional, .nao-informar, .leitor").forEach((x) => x.remove());
+      return copia.textContent.trim();
+    };
+    const avisar = (itens) => {
+      if (!geral) return;
+      const n = itens.length;
+      geral.replaceChildren();
+      const corpo = document.createElement("div"); corpo.className = "alerta-corpo";
+      const titulo = document.createElement("strong"); titulo.className = "alerta-titulo";
+      titulo.textContent = n === 1 ? "Confira 1 campo antes de continuar." : `Confira ${n} campos antes de continuar.`;
+      const lista = document.createElement("ul"); lista.className = "alerta-lista";
+      itens.forEach(({ alvo, msg }) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + (alvo.id || ""); a.textContent = rotuloDe(alvo) || "Campo";
+        a.addEventListener("click", (e) => { e.preventDefault(); alvo.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); alvo.focus({ preventScroll: true }); });
+        li.append(a, `: ${msg}`);
+        lista.append(li);
+      });
+      corpo.append(titulo, lista);
+      geral.append(corpo);
+      geral.hidden = false;
+    };
+    form.psAvisar = avisar; // outras validações da tela (ex.: editor do acervo) usam o mesmo alerta
+    geral?.addEventListener("click", (e) => { // links do alerta vindo do servidor
+      const a = e.target.closest('a[href^="#"]');
+      const alvo = a && document.getElementById(a.getAttribute("href").slice(1));
+      if (alvo) { e.preventDefault(); alvo.scrollIntoView({ block: "center" }); alvo.focus({ preventScroll: true }); }
+    });
     // Campos que dependem de outro (confirmação) são revalidados quando o outro muda
     const dependentes = (nome) => nomes.filter((n) => regras[n].igual === nome && tocado[n]);
 
@@ -148,7 +209,7 @@
       const erros = nomes.filter((nome) => { tocado[nome] = true; return checar(nome); });
       if (erros.length) {
         e.preventDefault();
-        if (geral) { geral.textContent = erros.length > 1 ? "Preencha os campos marcados." : "Confira o campo marcado."; geral.hidden = false; }
+        avisar(erros.map((nome) => ({ alvo: elementoDe(form.elements[nome]), msg: document.getElementById("erro-" + nome)?.textContent || "" })));
         form.classList.remove("tremer"); void form.offsetWidth; form.classList.add("tremer");
         elementoDe(form.elements[erros[0]]).focus();
         return;

@@ -6,6 +6,13 @@
   let seq = 0;
 
   function montar(select) {
+    // Lista solta (ex.: filtros do painel, marcada com data-lista): ganha a caixa aqui; "compacta" = tamanho de barra
+    if (!select.closest(".lista-caixa")) {
+      const envolve = document.createElement("span");
+      envolve.className = "lista-caixa" + (select.dataset.lista === "compacta" ? " compacta" : "");
+      select.before(envolve);
+      envolve.append(select);
+    }
     const caixa = select.closest(".lista-caixa");
     const id = select.id || `lista-${++seq}`;
     const rotulo = document.querySelector(`label[for="${id}"]`);
@@ -141,12 +148,14 @@
     const espelhar = () => {
       if (select.getAttribute("aria-invalid") === "true") botao.setAttribute("aria-invalid", "true");
       else botao.removeAttribute("aria-invalid");
+      botao.disabled = select.disabled; // "Não informar" desabilita o <select>: o botão acompanha
+      if (select.disabled && aberto()) fechar();
     };
-    new MutationObserver(espelhar).observe(select, { attributes: true, attributeFilter: ["aria-invalid"] });
+    new MutationObserver(espelhar).observe(select, { attributes: true, attributeFilter: ["aria-invalid", "disabled"] });
     select.form?.addEventListener("reset", () => setTimeout(pintar));
     espelhar();
     pintar();
   }
 
-  document.querySelectorAll(".lista-caixa > select").forEach(montar);
+  document.querySelectorAll(".lista-caixa > select, select[data-lista]:not([multiple])").forEach(montar);
 })();

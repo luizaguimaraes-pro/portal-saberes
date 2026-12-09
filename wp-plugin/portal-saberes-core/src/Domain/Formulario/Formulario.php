@@ -10,14 +10,25 @@ namespace PortalSaberes\Domain\Formulario;
 class Formulario
 {
     /** @param array<string,string|list<string>> $valores chave => valor limpo (lista nas várias escolhas) */
-    final protected function __construct(public readonly Definicao $definicao, public readonly array $valores) {}
+    final protected function __construct(
+        public readonly Definicao $definicao,
+        public readonly array $valores,
+        /** @var list<string> campos em que a pessoa marcou "Não informar" (o valor fica vazio) */
+        public readonly array $recusados = [],
+    ) {}
 
     /** Monta a partir da entrada externa (POST). Só as chaves da definição entram. */
     public static function de(Definicao $definicao, array $entrada): static
     {
         $valores = [];
+        $recusados = [];
         foreach ($definicao->campos() as $chave => $campo) {
             if ($campo->tipo === TipoCampo::Arquivos) {
+                continue;
+            }
+            if ($campo->regra()->naoInformar && Regra::recusado($entrada, $chave)) {
+                $valores[$chave] = $campo->tipo === TipoCampo::Multipla ? [] : '';
+                $recusados[] = $chave;
                 continue;
             }
             $bruto = $entrada[$chave] ?? '';
@@ -25,7 +36,7 @@ class Formulario
                 ? array_values(array_unique(array_map([Regra::class, 'texto'], is_array($bruto) ? array_slice($bruto, 0, Campo::MAX_OPCOES) : [])))
                 : Regra::texto($bruto);
         }
-        return new static($definicao, $valores);
+        return new static($definicao, $valores, $recusados);
     }
 
     /** @return array<string,string> chave => mensagem; vazio = válido */
@@ -33,7 +44,7 @@ class Formulario
     {
         $erros = [];
         foreach ($this->definicao->regras() as $chave => $regra) {
-            if ($m = $regra->validar($this->valores[$chave] ?? '')) {
+            if ($m = $regra->validar($this->valores[preg_replace('/\[\]$/', '', $chave)] ?? '', in_array(preg_replace('/\[\]$/', '', $chave), $this->recusados, true))) {
                 $erros[$chave] = $m;
             }
         }
@@ -60,6 +71,7 @@ class Formulario
             }
             $v = $this->valores[$chave] ?? '';
             $texto = match (true) {
+                in_array($chave, $this->recusados, true) => 'Não informado',
                 is_array($v) => implode(', ', array_map(static fn($x) => $c->opcoes[$x] ?? $x, $v)),
                 $c->opcoes !== [] => $c->opcoes[$v] ?? $v,
                 default => $v,

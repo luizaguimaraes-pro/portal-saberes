@@ -27,15 +27,41 @@ final class Regra
         public readonly string $valor = '',
         /** Várias escolhas: o valor é uma lista; max = máximo de marcadas */
         public readonly bool $multipla = false,
+        /** Opcional com escolha explícita: ou preenche, ou marca "Não informar" (aí o valor não conta) */
+        public readonly bool $naoInformar = false,
     ) {}
+
+    /** Sufixo da caixa "Não informar" no formulário: <campo>__nao=1 */
+    public const RECUSA = '__nao';
+    public const MSG_RECUSA = 'Preencha ou marque “Não informar”.';
+
+    /** A mesma regra, pedindo preenchimento ou "Não informar". */
+    public function comNaoInformar(): self
+    {
+        return new self($this->obrigatorio, $this->min, $this->max, $this->padrao, $this->email, $this->opcoes, $this->marcado, $this->msg, $this->valor, $this->multipla, true);
+    }
+
+    /** A pessoa marcou "Não informar" neste campo (nome sem [] nas várias escolhas). */
+    public static function recusado(array $entrada, string $nome): bool
+    {
+        return ($entrada[preg_replace('/\[\]$/', '', $nome) . self::RECUSA] ?? '') === '1';
+    }
 
     public const NUMERO = '^-?\\d{1,12}$';
     public const DATA = '^\\d{4}-\\d{2}-\\d{2}$';
     public const TELEFONE = '^[0-9 ()+\\-]{8,20}$';
 
     /** Mensagem do primeiro problema; '' = válido. */
-    public function validar(string|array $v): string
+    public function validar(string|array $v, bool $recusado = false): string
     {
+        if ($this->naoInformar && !$this->obrigatorio && !$this->marcado) {
+            if ($recusado) {
+                return '';
+            }
+            if ($v === '' || $v === []) {
+                return $this->msg['recusa'] ?? self::MSG_RECUSA;
+            }
+        }
         if ($this->multipla || is_array($v)) {
             return $this->validarLista(is_array($v) ? $v : []);
         }
@@ -102,6 +128,7 @@ final class Regra
             'opcoes' => $this->opcoes ?: null,
             'valor' => $this->valor ?: null,
             'multipla' => $this->multipla ?: null,
+            'naoInformar' => $this->naoInformar ?: null,
             'msg' => $this->msg + ['vazio' => $this->marcado ? 'Marque para continuar.' : 'Preencha este campo.'],
         ], static fn($v) => $v !== null && $v !== false);
     }

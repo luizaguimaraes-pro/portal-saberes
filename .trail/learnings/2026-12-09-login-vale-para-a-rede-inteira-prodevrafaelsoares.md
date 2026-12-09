@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 103, tokens: 1477774 }
+cost: { minutes: 117, tokens: 1640172 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -46,6 +46,10 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - Os links de mídia (YouTube, PDF) têm regras no domínio. O quadro de mídia não grava um valor inválido e mantém o anterior, porque ele salva sozinho no save_post e não pode barrar o salvamento.
 - Os quadros que se desenham sozinhos recebem do editor, por um filtro, os erros e o que foi digitado, para não depender da classe do editor.
 - Textos da tela: diretos e sem descrever o que o servidor faz (nada de antivírus ou quarentena nas dicas), a pedido da usuária.
+- A lógica e os componentes de formulário (lista de opções, "Não informar", alerta, campo desabilitado) ficam no plugin, servidos por Portal::componente. O tema configura cores, fontes e raio via add_theme_support('portal-saberes'). Pedido da usuária: plugin desacoplado na lógica e acoplado ao nosso tema só na configuração.
+- Campo opcional = preencher ou marcar "Não informar". Marcado, o campo é desabilitado e não vai ao servidor; o servidor também ignora o valor se a caixa vier marcada. Vale para o envio e o pedido (campos do editor de formulários), o resumo e a mídia do editor do acervo. As telas de conta não têm campo opcional hoje.
+- Ao editar um conteúdo já salvo, o campo vazio vem com "Não informar" marcado, para não cobrar quem só quer atualizar.
+- Listagens do acervo em português pelo próprio plugin, só nessas telas. Edição rápida e edição em massa foram tiradas e bloqueadas no servidor, porque gravam sem a validação do editor.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -88,3 +92,8 @@ In the code: src/Admin/EditorConteudo.php, src/Envio/SalvarConteudo.php (TAGS, l
 - No navegador, a checagem de publicação depende do botão clicado (name=acao). Um Enter sem clicar conta como publicar.
 
 In the code: Domain/Conteudo/EdicaoConteudo.php (publica, validar), Domain/MidiaSaber.php (regras, validar, CAMPOS), filtro portal_saberes/devolucao_editor (EditorConteudo::telaEditar, views/admin/midia-meta-box.php), assets/js/editor-texto.js (regrasDePublicacao), tests/formularios.php.
+- O nome da caixa é <campo>__nao=1 (Regra::RECUSA). Nas várias escolhas o nome vai sem [].
+- painel.css estiliza todo checkbox com body.ps-painel.ps-painel. Os componentes usam :is(html, body.ps-painel.ps-painel) para ter o mesmo peso no site e no painel, e o campo desabilitado usa um peso maior que os campos do editor.
+- O menu lateral e a barra do topo do WordPress continuam em inglês até instalar o idioma pt_BR. O plugin traduz só as telas do acervo.
+
+In the code: Domain/Formulario/Regra.php (naoInformar, recusado, comNaoInformar), Apresentacao/NaoInformar.php, Apresentacao/Identidade.php, Admin/ListaDoAcervo.php, assets/css/componentes.css, assets/js/formulario.js (recusa, avisar), assets/js/seletor.js (data-lista, disabled), wp-theme functions.php (add_theme_support).

@@ -1,5 +1,5 @@
 <?php
-/** View do quadro de mídia. Variáveis: $nonceAction, $nonceField, $youtube, $pdf, $tipo, $erros. */
+/** View do quadro de mídia. Variáveis: $nonceAction, $nonceField, $youtube, $pdf, $tipo, $erros, $recusados. */
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -13,7 +13,8 @@ echo '<div class="ps-campos">';
 foreach ($campos as [$nome, $rotulo, $tipoCampo, $valor, $exemplo, $dica, $modo]) {
     $erro = (string) ($erros[$nome] ?? '');
     $descr = trim(($dica ? "dica-$nome " : '') . "erro-$nome");
-    printf('<div class="campo%s"><label for="%s">%s <span class="opcional">(se houver)</span></label>', $erro ? ' com-erro' : '', esc_attr($nome), esc_html($rotulo));
+    printf('<div class="campo%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>', $erro ? ' com-erro' : '', esc_attr($nome), esc_html($rotulo),
+        \PortalSaberes\Apresentacao\NaoInformar::html($nome, !empty($recusados[$nome])));
     if ($dica) {
         printf('<p class="campo-dica" id="dica-%s">%s</p>', esc_attr($nome), esc_html($dica));
     }

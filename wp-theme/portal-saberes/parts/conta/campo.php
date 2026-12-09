@@ -14,12 +14,14 @@ $nome = $args['nome'];
 $erro = $c['erros'][$nome] ?? '';
 $regra = $c['regras'][$nome] ?? [];
 $senha = !empty($args['senha']);
+$recusa = !empty($regra['naoInformar']); // opcional: preencher ou marcar "Não informar"
 $ids = trim(($args['dica'] ?? '') !== '' ? "dica-$nome " : '') . " erro-$nome" . ($senha ? " caps-$nome" : '');
 ?>
 <div class="campo<?php echo $erro !== '' ? ' com-erro' : ''; ?>">
   <div class="campo-linha">
-    <label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo $regra && empty($regra['obrigatorio']) ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label>
+    <label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo $regra && empty($regra['obrigatorio']) && !$recusa ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label>
     <?php if (!empty($args['link'])) : ?><a class="link-discreto" href="<?php echo esc_url($args['link'][1]); ?>"><?php echo esc_html($args['link'][0]); ?></a><?php endif; ?>
+    <?php if ($recusa) { echo PortalSaberes\Portal::naoInformar($nome, $c['valores']); } ?>
   </div>
   <?php if (($args['dica'] ?? '') !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['dica']); ?></p><?php endif; ?>
   <div class="<?php echo $senha ? 'senha-caixa' : 'campo-caixa'; ?>">

@@ -20,10 +20,10 @@ final class MidiaSaber
     {
         return [
             'ps_youtube_url' => new Regra(max: 300, padrao: '^([A-Za-z0-9_-]{11}|https?:\\/\\/(www\\.|m\\.)?(youtube\\.com\\/(watch\\?v=|embed\\/)|youtu\\.be\\/)[A-Za-z0-9_-]{11}\\S*)$',
-                msg: ['invalido' => 'Use um link do YouTube, como youtube.com/watch?v=…', 'longo' => 'Link longo demais.']),
+                msg: ['invalido' => 'Use um link do YouTube, como youtube.com/watch?v=…', 'longo' => 'Link longo demais.'], naoInformar: true),
             'ps_pdf_url' => new Regra(max: 500, padrao: '^https?:\\/\\/[^\\s<>"]+$',
-                msg: ['invalido' => 'Use um link completo, começando com https://', 'longo' => 'Link longo demais.']),
-            'ps_tipo_midia' => new Regra(max: 40, msg: ['longo' => 'Use no máximo 40 caracteres.']),
+                msg: ['invalido' => 'Use um link completo, começando com https://', 'longo' => 'Link longo demais.'], naoInformar: true),
+            'ps_tipo_midia' => new Regra(max: 40, msg: ['longo' => 'Use no máximo 40 caracteres.'], naoInformar: true),
         ];
     }
 
@@ -32,7 +32,9 @@ final class MidiaSaber
     {
         $erros = [];
         foreach (self::regras() as $campo => $regra) {
-            if (isset($entrada[$campo]) && ($m = $regra->validar(Regra::texto($entrada[$campo])))) {
+            // Só confere o que veio da tela: sem o campo e sem "Não informar", o quadro não estava nela
+            $recusado = Regra::recusado($entrada, $campo);
+            if ((isset($entrada[$campo]) || $recusado) && ($m = $regra->validar(Regra::texto($entrada[$campo] ?? ''), $recusado))) {
                 $erros[$campo] = $m;
             }
         }
