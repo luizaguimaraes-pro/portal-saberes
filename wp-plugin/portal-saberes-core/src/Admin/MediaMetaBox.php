@@ -13,12 +13,8 @@ final class MediaMetaBox implements Registrable
     private const NONCE_FIELD  = 'ps_midia_nonce_field';
     private const POST_TYPES   = ['saber', 'memoria_raiz'];
 
-    /** campo do formulário => [meta key, sanitizador] */
-    private const CAMPOS = [
-        'ps_youtube_url' => [MidiaSaber::YOUTUBE, 'sanitize_text_field'],
-        'ps_pdf_url'     => [MidiaSaber::PDF, 'esc_url_raw'],
-        'ps_tipo_midia'  => [MidiaSaber::TIPO, 'sanitize_text_field'],
-    ];
+    /** campo do formulário => sanitizador (as regras ficam em MidiaSaber) */
+    private const LIMPAR = ['ps_youtube_url' => 'sanitize_text_field', 'ps_pdf_url' => 'esc_url_raw', 'ps_tipo_midia' => 'sanitize_text_field'];
 
     public function register(): void
     {
@@ -28,7 +24,7 @@ final class MediaMetaBox implements Registrable
 
     public function adicionar(): void
     {
-        add_meta_box('ps_midia_saber', 'Mídia do Saber (Áudio/Vídeo, PDF e Fotos)', [$this, 'renderizar'], self::POST_TYPES, 'normal', 'high');
+        add_meta_box('ps_midia_saber', 'Vídeo, áudio e documento', [$this, 'renderizar'], self::POST_TYPES, 'normal', 'high');
     }
 
     public function renderizar(\WP_Post $post): void
@@ -38,6 +34,14 @@ final class MediaMetaBox implements Registrable
         $youtube = get_post_meta($post->ID, MidiaSaber::YOUTUBE, true);
         $pdf     = get_post_meta($post->ID, MidiaSaber::PDF, true);
         $tipo    = get_post_meta($post->ID, MidiaSaber::TIPO, true);
+        // Tela que devolve o formulário com erro (o editor do acervo) informa os erros e o que foi digitado
+        $volta   = apply_filters('portal_saberes/devolucao_editor', ['erros' => [], 'valores' => []], $post->ID);
+        $erros   = (array) ($volta['erros'] ?? []);
+        foreach (['ps_youtube_url' => 'youtube', 'ps_pdf_url' => 'pdf', 'ps_tipo_midia' => 'tipo'] as $campo => $var) {
+            if (isset($volta['valores'][$campo]) && is_string($volta['valores'][$campo])) {
+                $$var = $volta['valores'][$campo];
+            }
+        }
         require PS_CORE_DIR . 'views/admin/midia-meta-box.php';
     }
 
@@ -49,9 +53,11 @@ final class MediaMetaBox implements Registrable
             || !current_user_can('edit_post', $postId)) {
             return;
         }
-        foreach (self::CAMPOS as $campo => [$meta, $sanitizar]) {
-            if (isset($_POST[$campo])) {
-                update_post_meta($postId, $meta, $sanitizar(wp_unslash($_POST[$campo])));
+        $entrada = array_intersect_key(wp_unslash($_POST), self::LIMPAR);
+        $invalidos = MidiaSaber::validar($entrada);
+        foreach (MidiaSaber::CAMPOS as $campo => $meta) {
+            if (isset($entrada[$campo]) && is_string($entrada[$campo]) && !isset($invalidos[$campo])) { // inválido mantém o valor anterior
+                update_post_meta($postId, $meta, (self::LIMPAR[$campo])(trim($entrada[$campo])));
             }
         }
     }

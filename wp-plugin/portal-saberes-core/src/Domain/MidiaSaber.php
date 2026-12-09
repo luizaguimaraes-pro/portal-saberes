@@ -3,10 +3,39 @@ declare(strict_types=1);
 
 namespace PortalSaberes\Domain;
 
+use PortalSaberes\Domain\Formulario\Regra;
+
 /** Chaves de meta da mídia de um saber — fonte única para Controller e Repository. */
 final class MidiaSaber
 {
     public const YOUTUBE = '_ps_youtube_url';
     public const PDF     = '_ps_pdf_url';
     public const TIPO    = '_ps_tipo_midia';
+
+    /** Campo do formulário => meta. */
+    public const CAMPOS = ['ps_youtube_url' => self::YOUTUBE, 'ps_pdf_url' => self::PDF, 'ps_tipo_midia' => self::TIPO];
+
+    /** Mesmas regras no navegador e no servidor (YouTubeId lê os formatos aceitos aqui). */
+    public static function regras(): array
+    {
+        return [
+            'ps_youtube_url' => new Regra(max: 300, padrao: '^([A-Za-z0-9_-]{11}|https?:\\/\\/(www\\.|m\\.)?(youtube\\.com\\/(watch\\?v=|embed\\/)|youtu\\.be\\/)[A-Za-z0-9_-]{11}\\S*)$',
+                msg: ['invalido' => 'Use um link do YouTube, como youtube.com/watch?v=…', 'longo' => 'Link longo demais.']),
+            'ps_pdf_url' => new Regra(max: 500, padrao: '^https?:\\/\\/[^\\s<>"]+$',
+                msg: ['invalido' => 'Use um link completo, começando com https://', 'longo' => 'Link longo demais.']),
+            'ps_tipo_midia' => new Regra(max: 40, msg: ['longo' => 'Use no máximo 40 caracteres.']),
+        ];
+    }
+
+    /** @return array<string,string> campo => mensagem */
+    public static function validar(array $entrada): array
+    {
+        $erros = [];
+        foreach (self::regras() as $campo => $regra) {
+            if (isset($entrada[$campo]) && ($m = $regra->validar(Regra::texto($entrada[$campo])))) {
+                $erros[$campo] = $m;
+            }
+        }
+        return $erros;
+    }
 }

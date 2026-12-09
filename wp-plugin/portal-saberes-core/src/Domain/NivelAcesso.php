@@ -28,9 +28,9 @@ enum NivelAcesso: string
     public function descricao(): string
     {
         return match ($this) {
-            self::Publico     => 'Qualquer pessoa vê, sem entrar.',
-            self::Povo        => 'Só quem tem acesso a este povo e entrou no portal.',
-            self::Professores => 'Só professores indígenas deste povo (e a curadoria).',
+            self::Publico     => 'Qualquer pessoa pode ver.',
+            self::Povo        => 'Pessoas do povo, depois de entrar.',
+            self::Professores => 'Professores indígenas do povo e a curadoria.',
         };
     }
 

@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 97, tokens: 1331382 }
+cost: { minutes: 103, tokens: 1477774 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -42,6 +42,10 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - As meta boxes registradas (nível de acesso, mídia) são desenhadas dentro do nosso formulário e salvam sozinhas no save_post, para não duplicar a lógica de cada uma.
 - No editor, arquivo só entra pelo envio seguro (quarentena + inspeção + ClamAV) via AnexoSeguro, nunca pela biblioteca de mídia direto.
 - Os scripts de comportamento (formulario, envio, seletor, editor-texto) passaram do tema para assets/js do plugin, servidos por Portal::componente, porque o painel também precisa deles.
+- Rascunho exige só o título, para ninguém perder trabalho pela metade. Publicar ou mandar para a curadoria exige texto e pelo menos uma área (quando o tipo tem áreas). A regra vale no navegador e no servidor.
+- Os links de mídia (YouTube, PDF) têm regras no domínio. O quadro de mídia não grava um valor inválido e mantém o anterior, porque ele salva sozinho no save_post e não pode barrar o salvamento.
+- Os quadros que se desenham sozinhos recebem do editor, por um filtro, os erros e o que foi digitado, para não depender da classe do editor.
+- Textos da tela: diretos e sem descrever o que o servidor faz (nada de antivírus ou quarentena nas dicas), a pedido da usuária.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -80,3 +84,7 @@ In the code: wp-plugin/portal-saberes-core/src/Apresentacao/, src/Admin/PainelVi
 - O envio de arquivos no editor só funciona em site de povo (o portal comum não tem quarentena por povo).
 
 In the code: src/Admin/EditorConteudo.php, src/Envio/SalvarConteudo.php (TAGS, limpar), src/Envio/AnexoSeguro.php, src/Domain/Conteudo/EdicaoConteudo.php, assets/js/editor-texto.js, assets/admin/editor.css, tests/blindagem-http.sh (telas novo/editar/excluir).
+- O padrao de Regra roda entre barras no PHP ('/'.padrao.'/u') e com new RegExp no navegador, então toda barra no padrão precisa vir escapada (\/).
+- No navegador, a checagem de publicação depende do botão clicado (name=acao). Um Enter sem clicar conta como publicar.
+
+In the code: Domain/Conteudo/EdicaoConteudo.php (publica, validar), Domain/MidiaSaber.php (regras, validar, CAMPOS), filtro portal_saberes/devolucao_editor (EditorConteudo::telaEditar, views/admin/midia-meta-box.php), assets/js/editor-texto.js (regrasDePublicacao), tests/formularios.php.

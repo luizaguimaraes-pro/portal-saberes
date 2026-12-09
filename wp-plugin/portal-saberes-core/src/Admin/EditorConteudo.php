@@ -5,6 +5,7 @@ namespace PortalSaberes\Admin;
 
 use PortalSaberes\Apresentacao\TelasDoAcervo;
 use PortalSaberes\Domain\Conteudo\EdicaoConteudo;
+use PortalSaberes\Domain\MidiaSaber;
 use PortalSaberes\Envio\SalvarConteudo;
 use PortalSaberes\Http\EnvioArquivosRest;
 use PortalSaberes\Infrastructure\TenantRepository;
@@ -145,6 +146,8 @@ final class EditorConteudo implements Registrable
         $texto = isset($v['conteudo']) ? SalvarConteudo::limpar((string) $v['conteudo']) : SalvarConteudo::paraEditor($post->post_content);
         $novo = $post->post_status === 'auto-draft';
         $podePublicar = current_user_can($tipo->cap->publish_posts);
+        // Quadros que se desenham sozinhos (mídia) pegam daqui os erros e o que foi digitado
+        add_filter('portal_saberes/devolucao_editor', static fn(array $d, int $id): array => $id === $post->ID ? ['erros' => $erros, 'valores' => $v] : $d, 10, 2);
         $situacoes = ['publish' => 'Publicado', 'pending' => 'Aguardando curadoria', 'draft' => 'Rascunho', 'future' => 'Agendado', 'private' => 'Privado', 'auto-draft' => 'Novo'];
 
         // Quadros registrados para o tipo (os do plugin e os de outros plugins), sem os do núcleo
@@ -163,7 +166,9 @@ final class EditorConteudo implements Registrable
         }
 
         printf('<form method="post" action="%s" class="ps-editor-form form-conta" data-form-conta data-regras="%s" novalidate>',
-            esc_url(admin_url('admin-post.php')), esc_attr(wp_json_encode((object) EdicaoConteudo::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
+            esc_url(admin_url('admin-post.php')), esc_attr(wp_json_encode((object) ($this->temMidia($quadros)
+                ? EdicaoConteudo::regrasNavegador() + array_map(static fn($r) => $r->paraNavegador(), MidiaSaber::regras())
+                : EdicaoConteudo::regrasNavegador()), JSON_UNESCAPED_UNICODE)));
         wp_nonce_field(self::NONCE . $post->ID, '_ps_editor');
         wp_nonce_field('update-post_' . $post->ID); // alguns quadros conferem o nonce padrão do post
         printf('<input type="hidden" name="action" value="ps_editor_salvar"><input type="hidden" name="post_ID" value="%d"><input type="hidden" name="post_type" value="%s">', $post->ID, esc_attr($post->post_type));
@@ -172,9 +177,16 @@ final class EditorConteudo implements Registrable
         echo '<div class="ps-editor-grade"><div class="ps-editor-principal">';
         // Título
         $this->campoErro('titulo', $erros, function () use ($titulo, $tipo) {
-            printf('<label class="leitor" for="titulo">Título</label><textarea id="titulo" name="titulo" class="ps-editor-titulo" rows="1" maxlength="200" required placeholder="%s" aria-describedby="erro-titulo">%s</textarea>',
-                esc_attr('Título do ' . strtolower($tipo->labels->singular_name)), esc_textarea($titulo));
+            printf('<label class="leitor" for="titulo">Título</label><textarea id="titulo" name="titulo" class="ps-editor-titulo" rows="1" maxlength="200" required placeholder="Título" aria-describedby="erro-titulo">%s</textarea>', esc_textarea($titulo));
         });
+        // Resumo logo abaixo do título, como linha fina
+        if (post_type_supports($post->post_type, 'excerpt')) {
+            $this->campoErro('resumo', $erros, function () use ($resumo) {
+                echo '<div class="campo-linha"><label for="resumo">Resumo <span class="opcional">(se quiser)</span></label></div>';
+                echo '<p class="campo-dica" id="dica-resumo">Aparece nas listas e na prévia do link.</p>';
+                printf('<textarea id="resumo" name="resumo" rows="2" maxlength="600" placeholder="Uma ou duas frases sobre o conteúdo" aria-describedby="dica-resumo erro-resumo">%s</textarea>', esc_textarea($resumo));
+            });
+        }
         // Texto
         if (post_type_supports($post->post_type, 'editor')) {
             echo '<div class="campo ps-editor-texto' . (isset($erros['conteudo']) ? ' com-erro' : '') . '"><span class="ps-rotulo" id="rotulo-conteudo">Texto</span>';
@@ -184,17 +196,9 @@ final class EditorConteudo implements Registrable
                     in_array($cmd, ['bold', 'italic', 'insertUnorderedList', 'insertOrderedList'], true) ? ' aria-pressed="false"' : '', wp_kses($ico, ['b' => [], 'i' => []]));
             }
             echo '<span class="editor-contador" data-contador aria-live="polite"></span></div>';
-            echo '<div class="editor-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rotulo-conteudo" data-area>' . $texto . '</div>'; // já limpo por SalvarConteudo
+            echo '<div class="editor-area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rotulo-conteudo" aria-describedby="erro-conteudo" data-placeholder="Escreva o texto" data-area>' . $texto . '</div>'; // já limpo por SalvarConteudo
             echo '<textarea name="conteudo" hidden>' . esc_textarea($texto) . '</textarea></div>';
             printf('<p class="campo-erro" id="erro-conteudo">%s</p></div>', esc_html($erros['conteudo'] ?? ''));
-        }
-        // Resumo
-        if (post_type_supports($post->post_type, 'excerpt')) {
-            $this->campoErro('resumo', $erros, function () use ($resumo) {
-                echo '<div class="campo-linha"><label for="resumo">Resumo <span class="opcional">(se quiser)</span></label></div>';
-                echo '<p class="campo-dica" id="dica-resumo">Aparece nas listas do acervo e quando o link é compartilhado.</p>';
-                printf('<textarea id="resumo" name="resumo" rows="3" maxlength="600" aria-describedby="dica-resumo erro-resumo">%s</textarea>', esc_textarea($resumo));
-            });
         }
         $this->arquivos($post, $erros);
         foreach ($quadros['normal'] as $q) {
@@ -217,10 +221,10 @@ final class EditorConteudo implements Registrable
             printf('<p class="ps-lixeira"><a href="%s">Mandar para a lixeira</a></p>', esc_url(self::url(['id' => $post->ID, 'acao' => 'excluir'])));
         }
         echo '</section>';
-        $this->termos($post, $erros, $v);
         foreach ($quadros['side'] as $q) {
             $this->quadro($q, $post);
         }
+        $this->termos($post, $erros, $v);
         echo '</aside></div></form></div>';
     }
 
@@ -268,10 +272,10 @@ final class EditorConteudo implements Registrable
             }
         }
         $edicao = EdicaoConteudo::de($entrada, $termos);
-        $erros = $edicao->validar();
+        $erros = $edicao->validar() + MidiaSaber::validar($entrada);
         $res = $erros ? ['erros' => $erros] : $this->salvar->salvar($edicao, $id, get_current_user_id());
         if (isset($res['erros'])) {
-            set_transient($this->chave($id), ['erros' => $res['erros'], 'valores' => array_intersect_key($entrada, array_flip(['titulo', 'resumo', 'conteudo', 'termos']))], 300);
+            set_transient($this->chave($id), ['erros' => $res['erros'], 'valores' => array_intersect_key($entrada, array_flip(['titulo', 'resumo', 'conteudo', 'termos', ...array_keys(MidiaSaber::CAMPOS)]))], 300);
             wp_safe_redirect(self::url(['id' => $id]));
             exit;
         }
@@ -312,7 +316,7 @@ final class EditorConteudo implements Registrable
             }
             $todos = get_terms(['taxonomy' => $tax->name, 'hide_empty' => false]);
             $marcados = isset($v['termos'][$tax->name]) ? array_map('intval', (array) $v['termos'][$tax->name]) : wp_get_object_terms($post->ID, $tax->name, ['fields' => 'ids']);
-            printf('<section class="ps-cartao"><fieldset class="campo%s"><legend><h2>%s</h2></legend><div class="ps-chips">', isset($erros['termos']) ? ' com-erro' : '', esc_html($tax->labels->name));
+            printf('<section class="ps-cartao"><fieldset class="campo%s" data-areas aria-describedby="erro-termos"><legend><h2>%s</h2></legend><div class="ps-chips">', isset($erros['termos']) ? ' com-erro' : '', esc_html($tax->labels->name));
             foreach (is_array($todos) ? $todos : [] as $t) {
                 printf('<label class="ps-chip"><input type="checkbox" name="termos[%s][]" value="%d"%s><span>%s</span></label>',
                     esc_attr($tax->name), $t->term_id, checked(in_array($t->term_id, $marcados, true), true, false), esc_html($t->name));
@@ -321,7 +325,7 @@ final class EditorConteudo implements Registrable
             if (!$todos) {
                 printf('<p class="campo-dica"><a href="%s">Criar a primeira</a></p>', esc_url(admin_url("edit-tags.php?taxonomy={$tax->name}&post_type={$post->post_type}")));
             }
-            printf('<p class="campo-erro">%s</p></fieldset></section>', esc_html($erros['termos'] ?? ''));
+            printf('<p class="campo-erro" id="erro-termos">%s</p></fieldset></section>', esc_html($erros['termos'] ?? ''));
         }
     }
 
@@ -346,7 +350,7 @@ final class EditorConteudo implements Registrable
             echo '</ul>';
         }
         if ($this->povos->atual() === null) {
-            echo '<p class="campo-dica">Para anexar arquivos novos, edite pelo painel do povo: cada arquivo passa pelo exame de segurança do acervo daquele povo.</p></section>';
+            echo '<p class="campo-dica">Arquivos novos são anexados no painel do povo.</p></section>';
             return;
         }
         $x = EnvioArquivosRest::configNavegador(EdicaoConteudo::MAX_ARQUIVOS);
@@ -358,7 +362,7 @@ final class EditorConteudo implements Registrable
             printf('<span>%s até %s</span>', esc_html($l['rotulo']), esc_html($l['mb'] >= 1024 ? ($l['mb'] / 1024) . ' GB' : $l['mb'] . ' MB'));
         }
         printf('</span></label><input class="seletor" id="seletor-arquivos" type="file" multiple accept="%s" aria-describedby="dica-arquivos erro-arquivos" data-seletor>', esc_attr($aceita));
-        echo '<p class="campo-dica" id="dica-arquivos">Cada arquivo é examinado (formato real e antivírus) antes de entrar. Se ainda não houver capa, a primeira imagem nova vira a capa.</p>';
+        echo '<p class="campo-dica" id="dica-arquivos">Se ainda não houver capa, a primeira imagem enviada vira a capa.</p>';
         printf('<ul class="fichas" data-fichas aria-live="polite"></ul><p class="campo-erro" id="erro-arquivos" data-erro-arquivos>%s</p></div></section>', esc_html($erros['arquivos'] ?? ''));
     }
 
@@ -378,6 +382,11 @@ final class EditorConteudo implements Registrable
             }
         }
         return $saida;
+    }
+
+    private function temMidia(array $quadros): bool
+    {
+        return (bool) array_filter([...$quadros['normal'], ...$quadros['side']], static fn(array $q): bool => $q['id'] === 'ps_midia_saber');
     }
 
     private function quadro(array $q, \WP_Post $post): void

@@ -1,13 +1,24 @@
 <?php
-/** View do meta box de mídia. Variáveis: $nonceAction, $nonceField, $youtube, $pdf, $tipo. */
+/** View do quadro de mídia. Variáveis: $nonceAction, $nonceField, $youtube, $pdf, $tipo, $erros. */
 if (!defined('ABSPATH')) {
     exit;
 }
 wp_nonce_field($nonceAction, $nonceField);
-?>
-<p><label><strong>Link ou ID do YouTube (vídeo ou som):</strong><br>
-  <input type="text" name="ps_youtube_url" value="<?php echo esc_attr($youtube); ?>" style="width:100%" placeholder="https://www.youtube.com/watch?v=... ou ID de 11 caracteres"></label></p>
-<p><label><strong>Link do PDF / Documento (Biblioteca):</strong><br>
-  <input type="url" name="ps_pdf_url" value="<?php echo esc_attr($pdf); ?>" style="width:100%" placeholder="https://.../arquivo.pdf"></label></p>
-<p><label><strong>Etiqueta de formato:</strong><br>
-  <input type="text" name="ps_tipo_midia" value="<?php echo esc_attr($tipo); ?>" style="width:100%" placeholder="Ex.: Áudio e vídeo, Livro digital, Pesquisa, Fotografia"></label></p>
+$campos = [
+    ['ps_youtube_url', 'Vídeo ou áudio no YouTube', 'text', $youtube, 'https://www.youtube.com/watch?v=…', '', 'url'],
+    ['ps_pdf_url', 'Documento em PDF', 'url', $pdf, 'https://…/documento.pdf', '', 'url'],
+    ['ps_tipo_midia', 'Formato', 'text', $tipo, 'Ex.: Livro digital', 'Aparece como etiqueta no cartão do saber.', 'text'],
+];
+echo '<div class="ps-campos">';
+foreach ($campos as [$nome, $rotulo, $tipoCampo, $valor, $exemplo, $dica, $modo]) {
+    $erro = (string) ($erros[$nome] ?? '');
+    $descr = trim(($dica ? "dica-$nome " : '') . "erro-$nome");
+    printf('<div class="campo%s"><label for="%s">%s <span class="opcional">(se houver)</span></label>', $erro ? ' com-erro' : '', esc_attr($nome), esc_html($rotulo));
+    if ($dica) {
+        printf('<p class="campo-dica" id="dica-%s">%s</p>', esc_attr($nome), esc_html($dica));
+    }
+    printf('<input id="%1$s" name="%1$s" type="%2$s" inputmode="%3$s" value="%4$s" placeholder="%5$s" autocomplete="off" spellcheck="false" aria-describedby="%6$s"%7$s>',
+        esc_attr($nome), esc_attr($tipoCampo), esc_attr($modo), esc_attr((string) $valor), esc_attr($exemplo), esc_attr($descr), $erro ? ' aria-invalid="true"' : '');
+    printf('<p class="campo-erro" id="erro-%s">%s</p></div>', esc_attr($nome), esc_html($erro));
+}
+echo '</div>';

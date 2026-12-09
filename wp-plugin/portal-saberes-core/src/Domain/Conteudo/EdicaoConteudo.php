@@ -31,14 +31,21 @@ final class EdicaoConteudo
         public readonly int $capa,
         public readonly array $remover,
         private readonly array $invalidos,
+        private readonly bool $temAreas = false,
     ) {}
+
+    /** Publicar ou mandar para a curadoria pede o conteúdo completo; o rascunho só pede título. */
+    public function publica(): bool
+    {
+        return $this->acao !== 'rascunho';
+    }
 
     /** @return array<string,Regra> */
     public static function regras(): array
     {
         return [
-            'titulo' => new Regra(obrigatorio: true, min: 3, max: 200, msg: ['vazio' => 'Dê um título ao saber.', 'curto' => 'O título precisa ter pelo menos 3 caracteres.']),
-            'resumo' => new Regra(max: 600, msg: ['longo' => 'O resumo pode ter até 600 caracteres.']),
+            'titulo' => new Regra(obrigatorio: true, min: 3, max: 200, msg: ['vazio' => 'Escreva um título.', 'curto' => 'Use pelo menos 3 caracteres no título.', 'longo' => 'Use no máximo 200 caracteres no título.']),
+            'resumo' => new Regra(max: 600, msg: ['longo' => 'Use no máximo 600 caracteres no resumo.']),
         ];
     }
 
@@ -71,6 +78,7 @@ final class EdicaoConteudo
         return new self(
             Regra::texto($e['titulo'] ?? ''), Regra::texto($e['resumo'] ?? ''), $texto, $acao, $termos,
             $codigos, self::inteiros([$e['capa'] ?? 0])[0] ?? 0, self::inteiros($e['remover'] ?? []), $invalidos,
+            (bool) array_filter($termosValidos),
         );
     }
 
@@ -81,6 +89,14 @@ final class EdicaoConteudo
         foreach (self::regras() as $campo => $regra) {
             if ($m = $regra->validar($this->{$campo})) {
                 $erros[$campo] = $m;
+            }
+        }
+        if ($this->publica()) {
+            if (!isset($erros['conteudo']) && trim(html_entity_decode(strip_tags($this->texto), ENT_QUOTES | ENT_HTML5, 'UTF-8'), " \t\n\r\0\x0B\xC2\xA0") === '') {
+                $erros['conteudo'] = 'Escreva o texto antes de publicar.';
+            }
+            if ($this->temAreas && !isset($erros['termos']) && !array_filter($this->termos)) {
+                $erros['termos'] = 'Escolha pelo menos uma área.';
             }
         }
         return $erros;

@@ -86,5 +86,22 @@ $t('área de outro povo é recusada', isset(EnvioMaterial::deEnvio($env, ['area'
 $t('sem arquivos é recusado', isset(EnvioMaterial::deEnvio($env, ['arquivos' => []] + $base)->validar()['arquivos']));
 $t('regras do navegador sem arquivos', !isset($env->regrasNavegador()['arquivos']) && isset($env->regrasNavegador()['area']['opcoes']));
 
+// Editor do acervo: rascunho só pede título; publicar pede texto e área
+$ed = fn(array $e) => PortalSaberes\Domain\Conteudo\EdicaoConteudo::de($e + ['titulo' => 'Saber bom'], ['area_saber' => [2, 3]])->validar();
+$t('rascunho sem texto e sem área passa', $ed(['acao' => 'rascunho']) === []);
+$t('publicar sem texto é recusado', isset($ed(['acao' => 'publicar', 'termos' => ['area_saber' => [2]]])['conteudo']));
+$t('publicar com só espaços e &nbsp; é recusado', isset($ed(['acao' => 'publicar', 'conteudo' => '<p>&nbsp; </p>', 'termos' => ['area_saber' => [2]]])['conteudo']));
+$t('publicar sem área é recusado', isset($ed(['acao' => 'revisao', 'conteudo' => '<p>Texto</p>'])['termos']));
+$t('publicar completo passa', $ed(['acao' => 'publicar', 'conteudo' => '<p>Texto</p>', 'termos' => ['area_saber' => [3]]]) === []);
+$t('tipo sem áreas publica sem área', PortalSaberes\Domain\Conteudo\EdicaoConteudo::de(['titulo' => 'Pergunta', 'acao' => 'publicar', 'conteudo' => 'x'], [])->validar() === []);
+$t('título curto é recusado', isset($ed(['titulo' => 'ab', 'acao' => 'rascunho'])['titulo']));
+// Mídia: links conferidos dos dois lados
+$m = fn(array $e) => PortalSaberes\Domain\MidiaSaber::validar($e);
+$t('YouTube: id, watch e youtu.be passam', $m(['ps_youtube_url' => 'dQw4w9WgXcQ']) === [] && $m(['ps_youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']) === [] && $m(['ps_youtube_url' => 'https://youtu.be/dQw4w9WgXcQ']) === []);
+$t('YouTube: outro site é recusado', isset($m(['ps_youtube_url' => 'https://vimeo.com/123'])['ps_youtube_url']));
+$t('PDF: javascript: é recusado', isset($m(['ps_pdf_url' => 'javascript:alert(1)'])['ps_pdf_url']));
+$t('mídia vazia passa', $m(['ps_youtube_url' => '', 'ps_pdf_url' => '', 'ps_tipo_midia' => '']) === []);
+$t('formato longo é recusado', isset($m(['ps_tipo_midia' => str_repeat('a', 41)])['ps_tipo_midia']));
+
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

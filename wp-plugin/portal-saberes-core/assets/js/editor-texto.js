@@ -17,6 +17,9 @@
     const escapar = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     function sincronizar() {
       campo.value = area.innerHTML.trim() === "<p><br></p>" ? "" : area.innerHTML;
+      const vazio = !area.innerText.trim();
+      area.classList.toggle("vazia", vazio);
+      if (!vazio) marcar(raiz.closest(".campo"), "");
       if (contador) {
         const n = (area.innerText.trim().match(/\S+/g) || []).length;
         contador.textContent = n === 1 ? "1 palavra" : `${n} palavras`;
@@ -82,5 +85,34 @@
     sincronizar();
   }
 
+  // Erro ao lado do campo, no mesmo formato do validador das telas de conta
+  function marcar(campo, msg) {
+    if (!campo) return;
+    campo.classList.toggle("com-erro", !!msg);
+    const erro = campo.querySelector(".campo-erro");
+    if (erro) erro.textContent = msg;
+  }
+
+  // Publicar (ou mandar para a curadoria) pede texto e área; o rascunho só pede título. O servidor confere de novo.
+  function regrasDePublicacao(form) {
+    let acao = "";
+    form.addEventListener("click", (e) => { const b = e.target.closest('button[name="acao"]'); if (b) acao = b.value; });
+    const area = form.querySelector("[data-area]");
+    const areas = form.querySelector("[data-areas]");
+    areas?.addEventListener("change", () => { if (areas.querySelector("input:checked")) marcar(areas, ""); });
+    form.addEventListener("conta:antes-de-enviar", (e) => {
+      if (acao === "rascunho") return;
+      const problemas = [];
+      if (area && !area.innerText.trim()) { marcar(area.closest(".campo"), "Escreva o texto antes de publicar."); problemas.push(area); }
+      if (areas && areas.querySelector("input") && !areas.querySelector("input:checked")) { marcar(areas, "Escolha pelo menos uma área."); problemas.push(areas.querySelector("input")); }
+      if (!problemas.length) return;
+      e.preventDefault();
+      const geral = form.querySelector("#erro-geral");
+      if (geral) { geral.textContent = problemas.length > 1 ? "Preencha os campos marcados." : "Confira o campo marcado."; geral.hidden = false; }
+      problemas[0].focus();
+    });
+  }
+
   document.querySelectorAll("[data-editor-texto]").forEach(montar);
+  document.querySelectorAll("form.ps-editor-form").forEach(regrasDePublicacao);
 })();
