@@ -23,6 +23,12 @@ use PortalSaberes\Infrastructure\TenantRepository;
 final class Portal
 {
     /** Caixa "Não informar" de um campo opcional (regra com naoInformar). */
+    /** Bloco de ajuda abaixo do campo (id "ajuda-<nome>", para o aria-describedby). */
+    public static function ajuda(string $nome, string $texto, string $exemplo = ''): string
+    {
+        return $texto === '' ? '' : Apresentacao\Ajuda::html($nome, $texto, $exemplo);
+    }
+
     public static function naoInformar(string $nome, array $valores): string
     {
         return Apresentacao\NaoInformar::html($nome, Apresentacao\NaoInformar::marcado($valores, $nome));
@@ -32,7 +38,7 @@ final class Portal
     {
         // 'componentes.css' = aparência dos componentes (lista, "Não informar", alerta), igual no site e no painel
         $caminho = match (true) {
-            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto'], true) => "assets/js/$nome.js",
+            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto', 'dialogo'], true) => "assets/js/$nome.js",
             $nome === 'componentes.css' => 'assets/css/componentes.css',
             default => '',
         };

@@ -74,6 +74,7 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 </main>
 
 <script src="<?php echo esc_url(PortalSaberes\Portal::componente('formulario')); ?>" defer></script>
+<script src="<?php echo esc_url(PortalSaberes\Portal::componente('dialogo')); ?>" defer></script>
 <?php if ($tela === 'enviar') : ?><script src="<?php echo esc_url(PortalSaberes\Portal::componente('envio')); ?>" defer></script><?php endif; ?>
 <?php if (in_array($tela, ['enviar', 'pedir'], true)) : ?><script src="<?php echo esc_url(PortalSaberes\Portal::componente('seletor')); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>

@@ -12,9 +12,9 @@
 .lista-caixa { position: relative; display: block; }
 .lista-caixa::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border: solid var(--pc-tinta); border-width: 0 2px 2px 0;
   translate: 0 -70%; rotate: 45deg; pointer-events: none; transition: rotate var(--pc-rapido) var(--pc-sai), translate var(--pc-rapido) var(--pc-sai); }
-.lista-caixa:has([aria-expanded="true"])::after { rotate: 225deg; translate: 0 -30%; }
+.lista-caixa:has(> .lista-botao[aria-expanded="true"])::after { rotate: 225deg; translate: 0 -30%; }
 .lista-nativa { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.lista-botao { display: block; width: 100%; min-height: 50px; margin: 0; padding: 0 44px 0 14px; text-align: left; font: 500 17px/1.3 var(--pc-sans); color: var(--pc-tinta);
+.lista-botao { box-sizing: border-box; display: block; width: 100%; min-height: 50px; margin: 0; padding: 0 44px 0 14px; text-align: left; font: 500 17px/1.3 var(--pc-sans); color: var(--pc-tinta);
   background: var(--pc-papel); border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--pc-raio); cursor: pointer; box-shadow: none;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   transition: border-color var(--pc-rapido) var(--pc-sai), box-shadow var(--pc-rapido) var(--pc-sai), background-color var(--pc-rapido) var(--pc-sai); }
@@ -91,6 +91,18 @@
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado .escolha { opacity: .5; pointer-events: none; }
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.recusado > .campo-linha label:not(.nao-informar) { color: var(--pc-cinza); }
 
+/* ---- Campo de texto (uma linha e texto longo): o mesmo no site e no painel ---- */
+:root { --pc-raio-campo: 10px; }
+:is(html, body.ps-painel.ps-painel) .campo :is(input:is([type="text"], [type="email"], [type="url"], [type="tel"], [type="number"], [type="password"], [type="search"], [type="date"]), textarea:not(.ps-editor-titulo)) {
+  box-sizing: border-box; display: block; width: 100%; max-width: none; min-height: 48px; margin: 0; padding: 11px 14px;
+  font: 500 16px/1.45 var(--pc-sans); color: var(--pc-tinta); background: #fff; border: 1px solid rgba(24, 22, 19, .22); border-radius: var(--pc-raio-campo); box-shadow: none;
+  transition: border-color var(--pc-rapido) var(--pc-sai), box-shadow var(--pc-rapido) var(--pc-sai), background-color var(--pc-rapido) var(--pc-sai); }
+:is(html, body.ps-painel.ps-painel) .campo textarea:not(.ps-editor-titulo) { min-height: 110px; line-height: 1.55; resize: vertical; }
+:is(html, body.ps-painel.ps-painel) .campo :is(input, textarea:not(.ps-editor-titulo)):hover { border-color: rgba(24, 22, 19, .4); }
+:is(html, body.ps-painel.ps-painel) .campo :is(input:not([type="checkbox"]):not([type="radio"]), textarea:not(.ps-editor-titulo)):focus { outline: none; border-color: var(--pc-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); background-color: #fff; }
+:is(html, body.ps-painel.ps-painel) .campo.valido :is(input:not([type="checkbox"]):not([type="radio"]), textarea) { border-color: var(--pc-ok); }
+:is(html, body.ps-painel.ps-painel) .lista-botao, :is(html, body.ps-painel.ps-painel.ps-painel) .lista-caixa:not(.compacta) > select:not(.lista-nativa) { border-radius: var(--pc-raio-campo); border-color: rgba(24, 22, 19, .22); background-color: #fff; min-height: 48px; font-size: 16px; }
+
 /* ---- Erro em qualquer tipo de campo (o validador põe .com-erro no .campo e aria-invalid no controle) ----
    Peso alto para valer sobre os campos do editor do painel e do tema. */
 :is(html, body.ps-painel.ps-painel.ps-painel.ps-painel) .campo.com-erro :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), textarea:not(.ps-editor-titulo), select, .lista-botao, .editor-texto, .soltar),
@@ -151,3 +163,35 @@
 .lista-opcoes .lista-nada { padding: 12px 14px; color: var(--pc-cinza); font-size: 14px; list-style: none; }
 .lista-opcoes .lista-nada[hidden] { display: none; }
 .lista-caixa.compacta .lista-opcoes .lista-busca input { min-height: 34px; font-size: 14px; }
+
+/* Barra de rolagem nas cores do tema (página, prévias, listas abertas, colunas fixas) */
+:is(html, body.ps-painel) { scrollbar-color: rgba(24, 22, 19, .32) var(--pc-papel); }
+:is(html, body.ps-painel) :is(.lista-opcoes, .ps-editor-lado, .ps-fe-previa, textarea, .editor-area, #adminmenuwrap) { scrollbar-width: thin; scrollbar-color: rgba(24, 22, 19, .28) transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--pc-papel); }
+::-webkit-scrollbar-thumb { background: rgba(24, 22, 19, .28); border: 3px solid var(--pc-papel); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(24, 22, 19, .45); }
+:is(.lista-opcoes, .ps-editor-lado, .ps-fe-previa, textarea)::-webkit-scrollbar { width: 8px; }
+:is(.lista-opcoes, .ps-editor-lado, .ps-fe-previa, textarea)::-webkit-scrollbar-track { background: transparent; }
+:is(.lista-opcoes, .ps-editor-lado, .ps-fe-previa, textarea)::-webkit-scrollbar-thumb { border: 2px solid #fff; }
+
+/* ---- Diálogo do portal (dialogo.js): no lugar de confirm/alert do navegador ---- */
+.ps-dialogo { box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fff; color: var(--pc-tinta);
+  box-shadow: 0 40px 80px -30px rgba(24, 22, 19, .55), 0 0 0 1px rgba(24, 22, 19, .08); animation: pc-dialogo-entra var(--pc-rapido) var(--pc-sai); }
+.ps-dialogo::backdrop { background: rgba(24, 22, 19, .45); backdrop-filter: blur(2px); animation: pc-fundo-entra var(--pc-rapido) var(--pc-sai); }
+.ps-dialogo-corpo { display: grid; gap: 10px; margin: 0; padding: 26px 26px 22px; }
+.ps-dialogo h2 { margin: 0; padding: 0; font: 500 23px/1.25 var(--pc-serifa, Georgia, serif); color: var(--pc-tinta); }
+.ps-dialogo p { margin: 0; font: 400 15px/1.55 var(--pc-sans); color: var(--pc-grafite); }
+.ps-dialogo-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo-acoes button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 110px; height: 42px; min-height: 42px;
+  margin: 0; padding: 0 20px; border: 1px solid rgba(24, 22, 19, .25); border-radius: 999px; background: #fff; color: var(--pc-tinta); font: 600 15px/1 var(--pc-sans); cursor: pointer; box-shadow: none; text-shadow: none; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo-acoes button:hover { border-color: var(--pc-tinta); background: var(--pc-papel-2); }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo-acoes .ps-dialogo-confirmar { border-color: var(--pc-tinta); background: var(--pc-tinta); color: #fff; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo-acoes .ps-dialogo-confirmar:hover { background: #000; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo.perigo .ps-dialogo-confirmar { border-color: #9A2F18; background: #9A2F18; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo.perigo .ps-dialogo-confirmar:hover { background: #7E2512; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-dialogo-acoes button:focus-visible { outline: 2px solid var(--pc-urucum); outline-offset: 2px; }
+@keyframes pc-dialogo-entra { from { opacity: 0; translate: 0 8px; scale: .98; } }
+@keyframes pc-fundo-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ps-dialogo, .ps-dialogo::backdrop { animation: none; } }
+@media (max-width: 480px) { .ps-dialogo-acoes button { flex: 1; } }

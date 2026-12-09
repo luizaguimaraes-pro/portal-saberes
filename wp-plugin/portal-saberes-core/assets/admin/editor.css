@@ -23,14 +23,7 @@ body.ps-painel.ps-painel .campo { display: grid; gap: 6px; }
 body.ps-painel.ps-painel .campo label, body.ps-painel.ps-painel .ps-rotulo { font-weight: 700; font-size: 15px; }
 body.ps-painel.ps-painel .campo-dica { margin: -2px 0 0; font-size: 13px; color: var(--ps-cinza); }
 body.ps-painel.ps-painel .opcional { font-weight: 500; color: var(--ps-cinza); }
-body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo),
-body.ps-painel.ps-painel .campo input[type="text"], body.ps-painel.ps-painel .campo input[type="url"] {
-  width: 100%; max-width: none; min-height: 46px; margin: 0; padding: 11px 14px; border: 1px solid rgba(24, 22, 19, .22); border-radius: 10px;
-  background: #fff; font: 500 16px/1.45 var(--ps-sans); color: var(--ps-tinta); box-shadow: none; transition: border-color .15s, box-shadow .15s; }
 body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo) { min-height: 72px; resize: vertical; field-sizing: content; max-height: 260px; }
-body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo):hover, body.ps-painel.ps-painel .campo input[type="text"]:hover, body.ps-painel.ps-painel .campo input[type="url"]:hover { border-color: rgba(24, 22, 19, .4); }
-body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo):focus, body.ps-painel.ps-painel .campo input[type="text"]:focus, body.ps-painel.ps-painel .campo input[type="url"]:focus {
-  border-color: var(--ps-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); outline: none; }
 body.ps-painel.ps-painel .ps-campos { display: grid; gap: 20px; }
 body.ps-painel.ps-painel .campo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 /* Contador discreto, alinhado à direita; no título só aparece enquanto se escreve */

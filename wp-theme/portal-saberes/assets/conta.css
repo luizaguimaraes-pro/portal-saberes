@@ -37,13 +37,8 @@
 .campo label { font-weight: 700; font-size: 15px; }
 .campo-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .campo-dica { font-size: 14px; color: var(--cinza); margin-top: -2px; }
-.campo input { width: 100%; min-height: 50px; padding: 0 14px; font: 500 17px/1 var(--sans); color: var(--tinta); background: var(--papel);
-  border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--raio); transition: border-color var(--rapido) var(--sai), box-shadow var(--rapido) var(--sai), background-color var(--rapido) var(--sai); }
-.campo input:hover { border-color: var(--tinta); }
-.campo input:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .25); background: #fff; }
 .campo.com-erro input { border-color: var(--erro); background: var(--erro-fundo); }
 .campo.com-erro input:focus { box-shadow: 0 0 0 3px rgba(154, 47, 24, .25); }
-.campo.valido input { border-color: var(--ok); }
 .campo-erro { color: var(--erro); font-size: 14px; font-weight: 600; }
 .campo-erro:empty { display: none; }
 .campo-aviso { color: #7A5A12; font-size: 14px; font-weight: 600; }
@@ -86,17 +81,11 @@
 .tela-enviar .conta-texto, .tela-pedir .conta-texto { position: sticky; top: 32px; }
 .etapa { border: 0; padding: 0; margin: 0; display: grid; gap: 18px; min-width: 0; }
 .etapa + .etapa { padding-top: 22px; border-top: var(--fio); }
-.passo { display: flex; align-items: center; gap: 12px; padding: 0; font: 500 21px/1.2 var(--serifa); }
+.passo { display: flex; align-items: center; gap: 12px; padding: 0; margin-bottom: 18px; font: 500 21px/1.2 var(--serifa); }
 .passo-numero { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--urucum); color: var(--urucum); font: 700 14px/1 var(--sans); flex: none; }
 .opcional { font-weight: 500; color: var(--cinza); }
-.campo textarea, .campo select { width: 100%; padding: 12px 14px; font: 500 17px/1.5 var(--sans); color: var(--tinta); background: var(--papel);
-  border: 1px solid rgba(24, 22, 19, .35); border-radius: var(--raio); transition: border-color var(--rapido) var(--sai), box-shadow var(--rapido) var(--sai); }
-.campo textarea { resize: vertical; min-height: 120px; }
 .campo select { min-height: 50px; appearance: none; padding-right: 44px; cursor: pointer; }
-.campo textarea:hover, .campo select:hover { border-color: var(--tinta); }
-.campo textarea:focus, .campo select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .25); background: #fff; }
 .campo.com-erro textarea, .campo.com-erro select { border-color: var(--erro); background: var(--erro-fundo); }
-.campo.valido textarea, .campo.valido select { border-color: var(--ok); }
 .campo-contador { justify-self: end; font-size: 13px; color: var(--cinza); font-variant-numeric: tabular-nums; }
 .campo-contador.passou { color: var(--erro); font-weight: 700; }
 fieldset.campo { border: 0; padding: 0; margin: 0; min-width: 0; }

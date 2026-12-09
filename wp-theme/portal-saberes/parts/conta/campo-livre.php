@@ -18,7 +18,8 @@ $bruto = $c['valores'][$nome] ?? '';
 $marcadas = is_array($bruto) ? array_map('strval', $bruto) : [];
 $valor = is_array($bruto) ? '' : (string) $bruto;
 $dica = (string) ($args['dica'] ?? '');
-$descritores = trim(($dica !== '' ? "dica-$nome " : '') . "erro-$nome");
+$descritores = ($dica !== '' ? "ajuda-$nome " : '') . "erro-$nome";
+$ajuda = PortalSaberes\Portal::ajuda($nome, $dica, (string) ($args['exemplo'] ?? '')); // abaixo do campo, como no painel
 $invalido = $erro !== '' ? ' aria-invalid="true"' : '';
 $obrigatorio = !empty($regra['obrigatorio']) ? ' required' : '';
 $opcoes = $args['opcoes'] ?? [];
@@ -28,7 +29,6 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 <?php if ($tipo === 'radio' || $tipo === 'multipla') : $multipla = $tipo === 'multipla'; ?>
 <fieldset class="<?php echo esc_attr($classe); ?>" aria-describedby="<?php echo esc_attr($descritores); ?>">
   <legend><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) && $recusa === '' ? ' <span class="opcional">(se quiser)</span>' : ''; ?><?php echo $multipla && !empty($regra['max']) ? ' <span class="opcional">(até ' . (int) $regra['max'] . ')</span>' : ''; ?></legend>
-  <?php if ($dica !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></p><?php endif; ?>
   <div class="escolhas">
     <?php foreach ($opcoes as $v => $o) : [$rot, $desc] = is_array($o) ? [$o['rotulo'], $o['descricao'] ?? ''] : [$o, '']; ?>
     <label class="escolha">
@@ -37,7 +37,7 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
     </label>
     <?php endforeach; ?>
   </div>
-  <?php echo $recusa; // HTML pronto do plugin ?>
+  <?php echo $ajuda . $recusa; // HTML pronto do plugin ?>
   <p class="campo-erro" id="erro-<?php echo esc_attr($nome); ?>"><?php echo esc_html($erro); ?></p>
 </fieldset>
 
@@ -45,7 +45,7 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 <div class="<?php echo esc_attr($classe); ?>">
   <label class="lembrar aceite">
     <input id="<?php echo esc_attr($nome); ?>" type="checkbox" name="<?php echo esc_attr($nome); ?>" value="1"<?php checked($valor !== ''); echo $obrigatorio . $invalido; ?> aria-describedby="<?php echo esc_attr($descritores); ?>">
-    <span><?php echo esc_html($args['rotulo']); ?><?php if ($dica !== '') : ?><small id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></small><?php endif; ?></span>
+    <span><?php echo esc_html($args['rotulo']); ?><?php if ($dica !== '') : ?><small id="ajuda-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></small><?php endif; ?></span>
   </label>
   <p class="campo-erro" id="erro-<?php echo esc_attr($nome); ?>"><?php echo esc_html($erro); ?></p>
 </div>
@@ -53,7 +53,6 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 <?php else : ?>
 <div class="<?php echo esc_attr($classe); ?>">
   <div class="campo-linha"><label for="<?php echo esc_attr($nome); ?>"><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) && $recusa === '' ? ' <span class="opcional">(se quiser)</span>' : ''; ?></label><?php echo $recusa; ?></div>
-  <?php if ($dica !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></p><?php endif; ?>
   <?php if ($tipo === 'select') : ?>
   <div class="lista-caixa">
     <select id="<?php echo esc_attr($nome); ?>" name="<?php echo esc_attr($nome); ?>"<?php echo $obrigatorio . $invalido; ?> aria-describedby="<?php echo esc_attr($descritores); ?>">
@@ -64,11 +63,12 @@ $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
     </select>
   </div>
   <?php else : ?>
-  <textarea id="<?php echo esc_attr($nome); ?>" name="<?php echo esc_attr($nome); ?>" rows="<?php echo (int) ($args['linhas'] ?? 5); ?>"
+  <textarea id="<?php echo esc_attr($nome); ?>" name="<?php echo esc_attr($nome); ?>" rows="<?php echo (int) ($args['linhas'] ?? 5); ?>"<?php echo !empty($args['placeholder']) ? ' placeholder="' . esc_attr($args['placeholder']) . '"' : ''; ?>
     <?php echo isset($regra['max']) ? 'maxlength="' . (int) $regra['max'] . '"' : ''; ?>
     <?php echo isset($regra['min']) ? 'minlength="' . (int) $regra['min'] . '"' : ''; ?>
     <?php echo $obrigatorio . $invalido; ?> aria-describedby="<?php echo esc_attr($descritores); ?>"><?php echo esc_textarea($valor); ?></textarea>
   <?php endif; ?>
+  <?php echo $ajuda; ?>
   <p class="campo-erro" id="erro-<?php echo esc_attr($nome); ?>"><?php echo esc_html($erro); ?></p>
 </div>
 <?php endif; ?>

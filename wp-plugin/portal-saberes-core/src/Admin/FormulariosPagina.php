@@ -51,8 +51,11 @@ final class FormulariosPagina implements Registrable
         }
         $base = plugin_dir_url(dirname(__DIR__)) . 'assets/admin/';
         $dir = dirname(__DIR__, 2) . '/assets/admin/';
-        wp_enqueue_style('ps-formularios', $base . 'formularios.css', [], (string) filemtime($dir . 'formularios.css'));
-        wp_enqueue_script('ps-formularios', $base . 'formularios.js', [], (string) filemtime($dir . 'formularios.js'), true);
+        wp_enqueue_style('ps-editor', $base . 'editor.css', ['ps-painel'], (string) filemtime($dir . 'editor.css'));
+        wp_enqueue_style('ps-formularios', $base . 'formularios.css', ['ps-editor'], (string) filemtime($dir . 'formularios.css'));
+        wp_enqueue_script('ps-seletor', \PortalSaberes\Portal::componente('seletor'), [], null, true);
+        wp_enqueue_script('ps-dialogo', \PortalSaberes\Portal::componente('dialogo'), [], null, true);
+        wp_enqueue_script('ps-formularios', $base . 'formularios.js', ['ps-seletor', 'ps-dialogo'], (string) filemtime($dir . 'formularios.js'), true);
     }
 
     public function tela(): void
@@ -83,29 +86,29 @@ final class FormulariosPagina implements Registrable
             'fontes' => ['areas' => 'As áreas do saber deste povo', 'niveis' => 'Os níveis de acesso do acervo'],
         ];
 
-        echo '<div class="wrap ps-formularios"><h1>Formulários</h1>';
+        echo '<div class="wrap ps-editor ps-formularios"><h1>Formulários</h1>';
         echo '<p class="ps-form-intro">' . esc_html($rede
             ? 'Este é o modelo da rede: todo povo que não personalizou usa este desenho.'
             : 'Formulários deste povo. Ao salvar, o povo passa a usar a sua própria versão; o modelo da rede continua igual para os outros povos.') . '</p>';
-        echo '<nav class="nav-tab-wrapper">';
+        echo '<nav class="ps-abas" aria-label="Formulários">';
         foreach ($todos as $k => $e) {
-            printf('<a class="nav-tab%s" href="%s">%s</a>', $k === $id ? ' nav-tab-active' : '',
-                esc_url(add_query_arg(['page' => self::PAGINA, 'formulario' => $k], admin_url('admin.php'))), esc_html($e->titulo()));
+            printf('<a href="%s"%s>%s</a>', esc_url(add_query_arg(['page' => self::PAGINA, 'formulario' => $k], admin_url('admin.php'))),
+                $k === $id ? ' aria-current="page"' : '', esc_html($e->titulo()));
         }
         echo '</nav>';
 
         if (isset($_GET['feito'])) {
             $msg = ['salvo' => 'Formulário salvo. A página já mostra os campos novos.', 'descartado' => $rede ? 'O modelo voltou ao desenho original.' : 'Este povo voltou a usar o modelo da rede.'][$_GET['feito']] ?? '';
             if ($msg) {
-                printf('<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html($msg));
+                printf('<div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">%s</strong></div></div>', esc_html($msg));
             }
         }
         if (is_array($erros) && !empty($erros['lista'])) {
-            echo '<div class="notice notice-error"><p><strong>O formulário não foi salvo. Corrija:</strong></p><ul class="ps-form-erros">';
+            echo '<div class="aviso-erro ps-alerta" role="alert" tabindex="-1"><div class="alerta-corpo"><strong class="alerta-titulo">O formulário não foi salvo.</strong><ul class="ps-form-erros">';
             foreach ($erros['lista'] as $e) {
                 echo '<li>' . esc_html((string) $e) . '</li>';
             }
-            echo '</ul></div>';
+            echo '</ul></div></div>';
         }
 
         $rotuloOrigem = [
@@ -115,7 +118,9 @@ final class FormulariosPagina implements Registrable
         ][$origem];
         echo '<div class="ps-form-origem"><span class="ps-form-selo ps-form-selo-' . esc_attr($origem) . '">' . esc_html($rotuloOrigem) . '</span>';
         if (($rede && $origem === DefinicaoRepository::ORIGEM_REDE) || (!$rede && $origem === DefinicaoRepository::ORIGEM_POVO)) {
-            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'' . esc_js($rede ? 'Voltar ao desenho original? As mudanças no modelo serão perdidas.' : 'Voltar ao modelo da rede? A versão deste povo será apagada.') . '\')">';
+            $pergunta = $rede ? 'Voltar ao desenho original?|As mudanças feitas no modelo da rede serão perdidas.|Voltar ao original'
+                : 'Voltar ao modelo da rede?|A versão própria deste povo será apagada e ele passa a usar o modelo da rede.|Voltar ao modelo';
+            printf('<form method="post" action="%s" data-confirmar="%s" data-perigo>', esc_url(admin_url('admin-post.php')), esc_attr($pergunta));
             wp_nonce_field(self::NONCE);
             printf('<input type="hidden" name="action" value="ps_formulario_descartar"><input type="hidden" name="formulario" value="%s">', esc_attr($id));
             echo '<button class="button-link ps-form-descartar">' . esc_html($rede ? 'Voltar ao desenho original' : 'Voltar ao modelo da rede') . '</button></form>';
