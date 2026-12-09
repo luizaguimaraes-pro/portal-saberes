@@ -95,7 +95,10 @@ services:
       CLAMD_CONF_ReadTimeout: "300"
       CLAMD_CONF_AlertEncrypted: "yes"
       CLAMD_CONF_AlertBrokenExecutables: "yes"
-    volumes: [clamav:/var/lib/clamav]
+    # ps-teste.ndb: assinatura inofensiva só para testar a cadeia de envio (tests/antivirus-http.sh).
+    # Fica fora da pasta de assinaturas (o /init dá chown nela) e é copiada na partida. Não leve para produção.
+    volumes: [clamav:/var/lib/clamav, ./docker/clamav:/ps-assinaturas:ro]
+    entrypoint: ["/bin/sh", "-c", "cp /ps-assinaturas/*.ndb /var/lib/clamav/ 2>/dev/null; exec /init"]
     healthcheck:
       test: ["CMD", "clamdcheck.sh"]
       interval: 30s

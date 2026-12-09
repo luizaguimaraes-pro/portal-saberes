@@ -74,6 +74,7 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 
 <script src="<?php echo esc_url($versao('assets/conta.js')); ?>" defer></script>
 <?php if ($tela === 'enviar') : ?><script src="<?php echo esc_url($versao('assets/envio.js')); ?>" defer></script><?php endif; ?>
+<?php if (in_array($tela, ['enviar', 'pedir'], true)) : ?><script src="<?php echo esc_url($versao('assets/seletor.js')); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>
