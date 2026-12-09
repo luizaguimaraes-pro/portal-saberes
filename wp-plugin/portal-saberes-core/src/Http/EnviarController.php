@@ -6,12 +6,14 @@ namespace PortalSaberes\Http;
 use PortalSaberes\Domain\AccessPolicy;
 use PortalSaberes\Domain\Arquivo\Formato;
 use PortalSaberes\Domain\Arquivo\TipoArquivo;
+use PortalSaberes\Domain\Formulario\Definicao;
 use PortalSaberes\Domain\Formulario\EnvioMaterial;
 use PortalSaberes\Domain\NivelAcesso;
 use PortalSaberes\Envio\PublicacaoEnvio;
 use PortalSaberes\Envio\RecebimentoArquivos;
 use PortalSaberes\Infrastructure\AreaRepository;
 use PortalSaberes\Infrastructure\ArquivoRepository;
+use PortalSaberes\Infrastructure\DefinicaoRepository;
 use PortalSaberes\Infrastructure\TenantRepository;
 use PortalSaberes\Infrastructure\VisitanteAtual;
 
@@ -31,6 +33,7 @@ final class EnviarController extends ControladorConta
         private TenantRepository $povos,
         private ArquivoRepository $arquivos,
         private PublicacaoEnvio $publicacao,
+        private DefinicaoRepository $definicoes,
     ) {
         parent::__construct($estado);
     }
@@ -57,15 +60,16 @@ final class EnviarController extends ControladorConta
         }
         $areas = (new AreaRepository())->todas();
         $this->tela(EstadoConta::ENVIAR);
-        $this->formulario(self::NONCE, EnvioMaterial::regrasNavegador());
-        $this->estado->extra = $this->extra($areas);
+        $definicao = $this->definicao($areas);
+        $this->formulario(self::NONCE, $definicao->regrasNavegador());
+        $this->estado->extra = $this->extra($definicao);
         $this->estado->valores['nivel'] = NivelAcesso::Povo->value;
         if (!$this->ehPost()) {
             return;
         }
 
         $post = $this->post();
-        $envio = EnvioMaterial::deEnvio($post, array_column($areas, 'slug'));
+        $envio = EnvioMaterial::deEnvio($definicao, $post);
         $this->estado->valores = $envio->valores;
         $this->estado->extra['recebidos'] = $this->recebidos($envio->codigos());
         if (!$this->postConfiavel($post, self::NONCE)) {
@@ -85,8 +89,17 @@ final class EnviarController extends ControladorConta
         $this->irPara(self::url(['feito' => '1']));
     }
 
+    /** Formulário deste povo (editável no painel), com as áreas do povo e os níveis de acesso como opções. */
+    private function definicao(array $areas): Definicao
+    {
+        return $this->definicoes->efetiva('envio')->comFontes([
+            'areas' => array_column($areas, 'titulo', 'slug'),
+            'niveis' => array_map(static fn(array $n): string => $n['rotulo'], NivelAcesso::opcoes()),
+        ]);
+    }
+
     /** O que a página precisa para montar o formulário e o envio em partes. */
-    private function extra(array $areas): array
+    private function extra(Definicao $definicao): array
     {
         $limites = [];
         foreach (TipoArquivo::cases() as $t) {
@@ -99,8 +112,9 @@ final class EnviarController extends ControladorConta
             }
         }
         return [
-            'areas' => array_column($areas, 'titulo', 'slug'),
-            'niveis' => NivelAcesso::opcoes(),
+            'formulario' => $definicao->paraTela(),
+            // Texto de apoio de cada opção (aparece no cartão da escolha)
+            'descricoes' => ['nivel' => array_map(static fn(array $n): string => $n['descricao'], NivelAcesso::opcoes())],
             'extensoes' => $extensoes,
             'limites' => $limites,
             'maxArquivos' => EnvioMaterial::MAX_ARQUIVOS,

@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace PortalSaberes\Http;
 
-use PortalSaberes\Domain\Formulario\Finalidade;
 use PortalSaberes\Domain\Formulario\PedidoMaterial;
+use PortalSaberes\Infrastructure\DefinicaoRepository;
 use PortalSaberes\Infrastructure\PedidoRepository;
 use PortalSaberes\Infrastructure\TenantRepository;
 
@@ -27,6 +27,7 @@ final class PedirController extends ControladorConta
         private PedidoRepository $pedidos,
         private TenantRepository $povos,
         private AccessGuard $guarda,
+        private DefinicaoRepository $definicoes,
     ) {
         parent::__construct($estado);
     }
@@ -49,10 +50,11 @@ final class PedirController extends ControladorConta
             return;
         }
         $this->tela(EstadoConta::PEDIR);
-        $this->formulario(self::NONCE, PedidoMaterial::regrasNavegador());
+        $definicao = $this->definicoes->efetiva('pedido');
+        $this->formulario(self::NONCE, $definicao->regrasNavegador());
         $saber = $this->saber(wp_unslash($_REQUEST['saber'] ?? ''));
         $this->estado->extra = [
-            'finalidades' => Finalidade::opcoes(),
+            'formulario' => $definicao->paraTela(),
             'relogio' => self::relogio(),
             'saber' => $saber ? (int) $saber->ID : 0,
             'povo' => $this->povos->atual()?->nome ?? '',
@@ -65,7 +67,7 @@ final class PedirController extends ControladorConta
         }
 
         $post = $this->post();
-        $pedido = PedidoMaterial::de($post);
+        $pedido = PedidoMaterial::de($definicao, $post);
         $this->estado->valores = $pedido->valores;
         if (!$this->postConfiavel($post, self::NONCE)) {
             return;

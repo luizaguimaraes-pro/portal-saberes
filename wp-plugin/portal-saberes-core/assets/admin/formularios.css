@@ -1,0 +1,73 @@
+/* Editor de formulários: linguagem do painel do WordPress, prévia fixa ao lado. */
+.ps-formularios .ps-form-intro { max-width: 70ch; font-size: 14px; }
+.ps-form-origem { display: flex; align-items: center; gap: 16px; margin: 16px 0; }
+.ps-form-origem form { margin: 0; }
+.ps-form-selo { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; background: #f0f0f1; color: #3c434a; }
+.ps-form-selo-povo, .ps-form-selo-rede { background: #edfaef; color: #00660e; }
+.ps-form-descartar { color: #b32d2e; }
+.ps-form-erros { list-style: disc; margin-left: 20px; }
+
+.ps-fe { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); gap: 24px; align-items: start; padding-bottom: 96px; }
+.ps-fe-etapa { background: #fff; border: 1px solid #dcdcde; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+.ps-fe-etapa-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ps-fe-num { font-weight: 600; color: #646970; white-space: nowrap; }
+.ps-fe-etapa-titulo { flex: 1; font-size: 16px; font-weight: 600; }
+.ps-fe-acoes { display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.ps-fe-acoes .button-link { font-size: 14px; text-decoration: none; }
+.ps-fe-acoes .button-link:disabled { color: #c3c4c7; cursor: default; }
+.ps-fe-perigo:not(:disabled) { color: #b32d2e; }
+.ps-fe-campos { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid #f0f0f1; }
+.ps-fe-campo { border-bottom: 1px solid #f0f0f1; margin: 0; }
+.ps-fe-campo-linha { display: flex; align-items: center; gap: 12px; }
+.ps-fe-abrir { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 8px 12px 0; text-align: left; background: none; border: 0; cursor: pointer; font-size: 14px; color: #1d2327; }
+.ps-fe-abrir::before { content: "▸"; color: #8c8f94; transition: transform .15s; }
+.ps-fe-campo.aberto .ps-fe-abrir::before { transform: rotate(90deg); }
+.ps-fe-abrir:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+.ps-fe-tipo { color: #646970; font-size: 13px; }
+.ps-fe-selo { padding: 1px 8px; border-radius: 999px; background: #fcf0e1; color: #8a4b00; font-size: 12px; font-weight: 600; }
+.ps-fe-painel { display: grid; gap: 12px; padding: 4px 0 16px 20px; }
+.ps-fe-linha { display: grid; gap: 4px; }
+.ps-fe-linha > span { font-weight: 600; }
+.ps-fe-linha small { color: #646970; }
+.ps-fe-linha input[type="text"] { width: 100%; }
+.ps-fe-linha input[type="number"] { width: 120px; }
+.ps-fe-par { display: flex; gap: 24px; flex-wrap: wrap; }
+.ps-fe-marcar { display: flex; gap: 8px; align-items: center; }
+.ps-fe-fonte, .ps-fe-chave { margin: 0; color: #646970; }
+.ps-fe-opcoes { border: 1px solid #dcdcde; border-radius: 4px; padding: 8px 12px 12px; margin: 0; }
+.ps-fe-opcoes legend { font-weight: 600; padding: 0 4px; }
+.ps-fe-opcoes ol { margin: 0 0 8px 20px; }
+.ps-fe-opcoes li { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.ps-fe-opcoes li input { flex: 1; }
+.ps-fe-adicionar { display: flex; gap: 8px; }
+.ps-fe-nova-etapa { width: 100%; justify-content: center; }
+
+/* Barra de salvar: sempre à mão */
+.ps-fe-barra { position: fixed; z-index: 10; left: 160px; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 16px;
+  padding: 12px 24px; background: #fff; border-top: 1px solid #dcdcde; box-shadow: 0 -4px 12px rgba(0, 0, 0, .04); }
+.folded .ps-fe-barra { left: 36px; }
+.ps-fe-contador { margin-right: auto; color: #646970; }
+.ps-fe-pendente { display: none; color: #8a4b00; font-weight: 600; }
+.ps-fe-barra.alterado .ps-fe-pendente { display: inline; }
+@media (max-width: 960px) { .ps-fe-barra { left: 0; } .ps-fe { grid-template-columns: 1fr; } }
+
+/* Prévia: aproximação do formulário do site */
+.ps-fe-previa { position: sticky; top: 48px; max-height: calc(100vh - 160px); overflow: auto; background: #faf8f3; border: 1px solid #dcdcde; border-radius: 4px; padding: 16px 20px; }
+.ps-fe-previa h2 { margin: 0; }
+.ps-fp-etapa { border: 0; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.ps-fp-etapa + .ps-fp-etapa { border-top: 1px solid #e5e0d5; padding-top: 16px; }
+.ps-fp-etapa legend { display: flex; align-items: center; gap: 8px; font: 500 18px/1.2 Georgia, serif; padding: 0; margin-bottom: 4px; }
+.ps-fp-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid #b83e22; border-radius: 50%; color: #b83e22; font: 700 12px/1 sans-serif; }
+.ps-fp-campo { display: grid; gap: 4px; }
+.ps-fp-rotulo { font-weight: 700; }
+.ps-fp-rotulo em { font-weight: 400; color: #757575; font-style: normal; }
+.ps-fp-campo small { color: #757575; }
+.ps-fp-caixa { display: block; min-height: 34px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #b7b2a8; border-radius: 4px; background: #fff; color: #9a958b; }
+.ps-fp-caixa.alta { min-height: 72px; }
+.ps-fp-caixa.seta::after { content: "⌄"; float: right; color: #1d2327; }
+.ps-fp-opcoes { display: grid; gap: 6px; }
+.ps-fp-opcoes > span, .ps-fp-aceite { display: flex; gap: 8px; align-items: flex-start; }
+.ps-fp-opcoes .radio::before, .ps-fp-opcoes .caixa::before, .ps-fp-aceite .caixa { content: ""; flex: none; width: 14px; height: 14px; margin-top: 2px; border: 1.5px solid #757575; background: #fff; }
+.ps-fp-opcoes .radio::before { border-radius: 50%; }
+.ps-fp-aceite > span:last-child { display: grid; font-weight: 600; }
+.ps-fp-arquivos { display: block; padding: 16px; text-align: center; border: 1.5px dashed #b7b2a8; border-radius: 4px; color: #1d2327; font-weight: 600; }

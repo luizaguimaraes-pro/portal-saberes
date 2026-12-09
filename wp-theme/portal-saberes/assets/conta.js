@@ -15,12 +15,31 @@
   const elementoDe = (el) => (el instanceof RadioNodeList ? el[0] : el);
   const cadaElemento = (el) => (el instanceof RadioNodeList ? [...el] : [el]);
 
+  // Várias escolhas: a lista das marcadas (como o PHP recebe nome[])
+  const marcadas = (el) => (el ? cadaElemento(el).filter((c) => c.checked).map((c) => c.value) : []);
   const validar = (form, regra, bruto) => {
+    const m = regra.msg || {};
+    if (regra.multipla) {
+      if (regra.obrigatorio && !bruto.length) return m.vazio || "";
+      if (bruto.some((x) => !regra.opcoes.includes(x))) return m.invalido || "Escolha entre as opções da lista.";
+      if (regra.max && bruto.length > regra.max) return m.longo || `Marque no máximo ${regra.max}.`;
+      return "";
+    }
     const v = regra.aparar ? bruto.trim() : bruto;
     const outro = (nome) => valorDe(form.elements[nome]);
-    const m = regra.msg || {};
     if (regra.obrigatorio && v === "") return m.vazio || "";
     if (v === "") return "";
+    // Número: min/max são o menor e o maior valor; data: precisa existir no calendário
+    if (regra.valor === "numero") {
+      if (!/^-?\d{1,12}$/.test(v)) return m.invalido || "Digite só números inteiros.";
+      if (regra.min && Number(v) < regra.min) return m.curto || `Use um número a partir de ${regra.min}.`;
+      if (regra.max && Number(v) > regra.max) return m.longo || `Use um número até ${regra.max}.`;
+      return "";
+    }
+    if (regra.valor === "data") {
+      const d = new Date(`${v}T12:00:00Z`);
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(d) && d.toISOString().slice(0, 10) === v ? "" : (m.invalido || "Use uma data que exista, no formato dia/mês/ano.");
+    }
     if (regra.min && tamanho(v) < regra.min) return m.curto;
     if (regra.max && tamanho(v) > regra.max) return m.longo;
     if (regra.opcoes && !regra.opcoes.includes(v)) return m.invalido || "Escolha uma das opções.";
@@ -49,7 +68,8 @@
       const alvo = document.getElementById("erro-" + nome);
       if (alvo) alvo.textContent = msg;
     };
-    const checar = (nome) => { const msg = validar(form, regras[nome], valorDe(form.elements[nome])); mostrar(nome, msg); return msg; };
+    const valorRegra = (nome) => (regras[nome].multipla ? marcadas(form.elements[nome]) : valorDe(form.elements[nome]));
+    const checar = (nome) => { const msg = validar(form, regras[nome], valorRegra(nome)); mostrar(nome, msg); return msg; };
     // Campos que dependem de outro (confirmação) são revalidados quando o outro muda
     const dependentes = (nome) => nomes.filter((n) => regras[n].igual === nome && tocado[n]);
 

@@ -2,7 +2,8 @@
 /**
  * Campo de formulário das telas de conta. $args: c (estado), nome, rotulo, tipo, autocomplete,
  * dica (texto abaixo), link ([texto, url] à direita do rótulo), senha (bool: botão Mostrar + Caps Lock),
- * texto (bool: escrita comum, com corretor e maiúscula automática — títulos e nomes).
+ * texto (bool: escrita comum, com corretor e maiúscula automática — títulos e nomes),
+ * modo (inputmode: numeric, tel… teclado certo no celular).
  * Erro do servidor já vem marcado (aria-invalid + mensagem): funciona sem JS.
  */
 if (!defined('ABSPATH')) {
@@ -26,7 +27,7 @@ $ids = trim(($args['dica'] ?? '') !== '' ? "dica-$nome " : '') . " erro-$nome" .
       <?php echo !empty($regra['obrigatorio']) ? 'required' : ''; ?>
       <?php echo isset($regra['max']) ? 'maxlength="' . (int) $regra['max'] . '"' : ''; ?>
       <?php echo isset($regra['min']) ? 'minlength="' . (int) $regra['min'] . '"' : ''; ?>
-      autocomplete="<?php echo esc_attr($args['autocomplete'] ?? 'off'); ?>"
+      autocomplete="<?php echo esc_attr($args['autocomplete'] ?? 'off'); ?>"<?php echo !empty($args['modo']) ? ' inputmode="' . esc_attr($args['modo']) . '"' : ''; ?>
       <?php echo $senha || !empty($args['texto']) ? '' : 'autocapitalize="none" autocorrect="off" spellcheck="false"'; ?>
       value="<?php echo $senha ? '' : esc_attr($c['valores'][$nome] ?? ''); ?>"
       aria-describedby="<?php echo esc_attr(trim($ids)); ?>"<?php echo $erro !== '' ? ' aria-invalid="true"' : ''; ?>>

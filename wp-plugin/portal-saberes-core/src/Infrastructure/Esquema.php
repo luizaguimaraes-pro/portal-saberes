@@ -11,7 +11,7 @@ namespace PortalSaberes\Infrastructure;
  */
 final class Esquema
 {
-    public const VERSAO = '1';
+    public const VERSAO = '2';
     private const OPCAO = 'ps_esquema_versao';
 
     public static function arquivos(): string
@@ -37,7 +37,6 @@ final class Esquema
         $pedidos = self::pedidos();
         $maxBytes = \PortalSaberes\Domain\Arquivo\TipoArquivo::maiorLimite();
         $formatos = "'" . implode("','", array_map(static fn($f) => $f->value, \PortalSaberes\Domain\Arquivo\Formato::cases())) . "'";
-        $finalidades = "'" . implode("','", array_keys(\PortalSaberes\Domain\Formulario\Finalidade::opcoes())) . "'";
 
         $ok = $wpdb->query("CREATE TABLE IF NOT EXISTS $arquivos (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -73,12 +72,13 @@ final class Esquema
             nome VARCHAR(120) NOT NULL,
             email VARCHAR(190) NOT NULL,
             instituicao VARCHAR(160) NOT NULL DEFAULT '',
-            finalidade ENUM($finalidades) NOT NULL,
+            finalidade VARCHAR(50) NOT NULL,
             material VARCHAR(300) NOT NULL,
             saber_id BIGINT UNSIGNED NULL,
             mensagem TEXT NOT NULL,
             estado ENUM('novo','em_analise','atendido','recusado') NOT NULL DEFAULT 'novo',
             ip_hash CHAR(64) NOT NULL,
+            respostas LONGTEXT NULL,
             criado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             atualizado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
@@ -88,8 +88,21 @@ final class Esquema
             CONSTRAINT ps_ped_email CHECK (email REGEXP '^[^[:space:]@]+@[^[:space:]@]+\\\\.[^[:space:]@]{2,}$'),
             CONSTRAINT ps_ped_material CHECK (CHAR_LENGTH(TRIM(material)) >= 3),
             CONSTRAINT ps_ped_mensagem CHECK (CHAR_LENGTH(TRIM(mensagem)) BETWEEN 20 AND 2000),
-            CONSTRAINT ps_ped_ip CHECK (ip_hash REGEXP '^[a-f0-9]{64}$')
+            CONSTRAINT ps_ped_ip CHECK (ip_hash REGEXP '^[a-f0-9]{64}$'),
+            CONSTRAINT ps_ped_finalidade CHECK (finalidade REGEXP '^[a-z0-9][a-z0-9_-]{0,49}$'),
+            CONSTRAINT ps_ped_respostas CHECK (respostas IS NULL OR JSON_VALID(respostas))
         ) $cs") !== false;
+
+        // v2: as opções de finalidade passaram a ser editáveis no painel (sai o ENUM, entra o CHECK de formato)
+        // e os campos criados no painel ficam no retrato JSON "respostas".
+        foreach ([
+            "ALTER TABLE $pedidos MODIFY finalidade VARCHAR(50) NOT NULL",
+            "ALTER TABLE $pedidos ADD COLUMN IF NOT EXISTS respostas LONGTEXT NULL AFTER ip_hash",
+            "ALTER TABLE $pedidos ADD CONSTRAINT IF NOT EXISTS ps_ped_finalidade CHECK (finalidade REGEXP '^[a-z0-9][a-z0-9_-]{0,49}$')",
+            "ALTER TABLE $pedidos ADD CONSTRAINT IF NOT EXISTS ps_ped_respostas CHECK (respostas IS NULL OR JSON_VALID(respostas))",
+        ] as $sql) {
+            $ok = $ok && $wpdb->query($sql) !== false;
+        }
 
         if ($ok) {
             update_site_option(self::OPCAO, self::VERSAO);

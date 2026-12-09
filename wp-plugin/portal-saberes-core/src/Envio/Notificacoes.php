@@ -28,10 +28,12 @@ final class Notificacoes implements Registrable
             'Nome: ' . $p->valor('nome'),
             'E-mail: ' . $p->valor('email'),
             'Instituição: ' . ($p->valor('instituicao') ?: '(não informada)'),
-            'Finalidade: ' . $p->finalidade()->rotulo(),
+            'Finalidade: ' . $p->finalidadeRotulo(),
             'Material: ' . $p->valor('material'),
             '',
             $p->valor('mensagem'),
+            '',
+            ...array_map(static fn(array $r): string => $r['rotulo'] . ': ' . $r['valor'], $p->respostas(true)),
             '',
             'Responder e mudar a situação: ' . admin_url('admin.php?page=ps-pedidos'),
         ]);

@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 49, tokens: 832004 }
+cost: { minutes: 80, tokens: 1162480 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -29,11 +29,16 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - O navegador confere extensão, tamanho e os primeiros bytes só para poupar espera; a decisão é do servidor (estrutura completa, varredura de conteúdo, PDF, ClamAV, recodificação de imagem).
 - Na tela de envio, os arquivos são o passo 1: um vídeo de 1 GB sobe enquanto a pessoa preenche o resto. O formulário leva só os códigos (arquivos[]).
 - Links de envio/pedido deixaram de ser Google Forms: apontam para /enviar/ e /pedir-material/ do povo.
+- Os campos do envio e do pedido são uma definição em JSON (etapas → campos), editada em Painel → Formulários. Há um modelo da rede (portal comum) e cada povo pode salvar a própria versão; quem não salvou segue o modelo. Editam administradores e a curadoria do povo.
+- Campos essenciais (o código ou o banco dependem deles) têm trava: não saem, não mudam de tipo e não afrouxam os limites dos CHECK da tabela. Texto, dica, posição e as opções de finalidade são livres.
+- Campos criados no painel recebem chave `c_*` gerada: nome livre no POST colide com variáveis de rota do WordPress (name, p, page…).
+- Cada pedido/envio guarda um retrato das respostas com os rótulos do momento, porque a definição pode mudar depois.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
 Contar só no LoginController: medido em 9/12/2026, 7 senhas erradas seguidas no wp-login.php, 7 numa única requisição XML-RPC (system.multicall) e 7 pela REST com senha de aplicativo passavam sem bloqueio, e nem somavam no contador do /entrar/.
 Manter o botão levando direto à tela "Sair da sua conta?": a conta de outro povo não tinha como saber que estava fora do povo, nem como ir para o próprio acervo. Na capa com a pintura, o botão abria o painel "Área da comunidade"; esse painel virou um item do menu, para não perder o acesso.
+- Mesclar o ajuste do povo com o modelo campo a campo: confuso de explicar e de validar. Ficou cópia inteira, com "voltar ao modelo da rede".
 
 ## Watch out
 O portal comum (site principal) não é de nenhum povo e as contas normalmente não são membros dele: o aviso só vale quando o site atual é um povo. Conta de teste cadastrada em outro site por sobra de teste manual faz os testes de acesso darem 200 onde deviam dar 403; o fixture agora limpa isso.
@@ -49,3 +54,7 @@ In the code: parts/menu-conta.php, assets/menu-conta.css e menu-conta.js (tema);
 - Rotas novas de tela exigem `wp rewrite flush` em cada site da rede, senão dão 404.
 
 In the code: wp-plugin/portal-saberes-core/src/Domain/Arquivo/, src/Envio/, src/Http/EnvioArquivosRest.php, wp-theme/portal-saberes/assets/envio.js, parts/conta/enviar.php.
+- Ler uma definição salva sempre revalida no domínio; inválida é ignorada (cai no modelo/fábrica) e vai para o error_log.
+- finalidade deixou de ser ENUM (esquema v2): o banco só confere o formato do valor.
+
+In the code: src/Domain/Formulario/ (Campo, Definicao, Esqueleto*, Trava), src/Infrastructure/DefinicaoRepository.php, src/Admin/FormulariosPagina.php, assets/admin/formularios.js, wp-theme/portal-saberes/parts/conta/formulario.php, tests/formularios.php.

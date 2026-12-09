@@ -43,6 +43,7 @@ final class Plugin
             new Domain\Arquivo\InspetorArquivo(Infrastructure\ClamAv::doAmbiente()),
             new Infrastructure\ImagemSegura(),
         );
+        $definicoes = new Infrastructure\DefinicaoRepository();
         $pedidos = new Infrastructure\PedidoRepository();
         (new self([
             new Infrastructure\ContentTypes(),
@@ -68,8 +69,9 @@ final class Plugin
             new Envio\Manutencao($recebimento),
             new Http\EnvioArquivosRest($recebimento, $politica, self::visitantes(), $povos),
             new Http\EnviarController(self::estadoConta(), $politica, self::visitantes(), $povos, $arquivos,
-                new Envio\PublicacaoEnvio($arquivos, $quarentena, $niveis)),
-            new Http\PedirController(self::estadoConta(), $pedidos, $povos, $guarda),
+                new Envio\PublicacaoEnvio($arquivos, $quarentena, $niveis), $definicoes),
+            new Http\PedirController(self::estadoConta(), $pedidos, $povos, $guarda, $definicoes),
+            new Admin\FormulariosPagina($definicoes),
             new Envio\Notificacoes(),
             new Admin\PedidosPagina($pedidos),
             new Admin\EnvioMetaBox(),

@@ -23,11 +23,28 @@ final class Regra
         public readonly array $opcoes = [],
         public readonly bool $marcado = false,
         public readonly array $msg = [],
+        /** numero: min/max passam a ser o menor e o maior valor; data: AAAA-MM-DD que existe no calendário */
+        public readonly string $valor = '',
+        /** Várias escolhas: o valor é uma lista; max = máximo de marcadas */
+        public readonly bool $multipla = false,
     ) {}
 
+    public const NUMERO = '^-?\\d{1,12}$';
+    public const DATA = '^\\d{4}-\\d{2}-\\d{2}$';
+    public const TELEFONE = '^[0-9 ()+\\-]{8,20}$';
+
     /** Mensagem do primeiro problema; '' = válido. */
-    public function validar(string $v): string
+    public function validar(string|array $v): string
     {
+        if ($this->multipla || is_array($v)) {
+            return $this->validarLista(is_array($v) ? $v : []);
+        }
+        if ($this->valor === 'numero' && $v !== '') {
+            return $this->validarNumero($v);
+        }
+        if ($this->valor === 'data' && $v !== '' && !self::dataReal($v)) {
+            return $this->msg['invalido'] ?? 'Use uma data que exista, no formato dia/mês/ano.';
+        }
         $t = mb_strlen($v);
         return match (true) {
             $this->marcado && $v === '' => $this->msg['vazio'] ?? 'Marque para continuar.',
@@ -43,6 +60,35 @@ final class Regra
         };
     }
 
+    private function validarLista(array $marcadas): string
+    {
+        $n = count($marcadas);
+        return match (true) {
+            $this->obrigatorio && $n === 0 => $this->msg['vazio'] ?? 'Marque pelo menos uma opção.',
+            array_filter($marcadas, fn($m) => !is_string($m) || !in_array($m, $this->opcoes, true)) !== [] => $this->msg['invalido'] ?? 'Escolha entre as opções da lista.',
+            $this->max > 0 && $n > $this->max => $this->msg['longo'] ?? "Marque no máximo {$this->max}.",
+            default => '',
+        };
+    }
+
+    private function validarNumero(string $v): string
+    {
+        if (!preg_match('/' . self::NUMERO . '/', $v)) {
+            return $this->msg['invalido'] ?? 'Digite só números inteiros.';
+        }
+        $n = (int) $v;
+        return match (true) {
+            $this->min !== 0 && $n < $this->min => $this->msg['curto'] ?? "Use um número a partir de {$this->min}.",
+            $this->max !== 0 && $n > $this->max => $this->msg['longo'] ?? "Use um número até {$this->max}.",
+            default => '',
+        };
+    }
+
+    public static function dataReal(string $v): bool
+    {
+        return (bool) preg_match('/' . self::DATA . '/', $v) && checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4));
+    }
+
     /** Formato lido por assets/conta.js. */
     public function paraNavegador(): array
     {
@@ -54,6 +100,8 @@ final class Regra
             'padrao' => $this->padrao ?: null,
             'email' => $this->email ? self::EMAIL : null,
             'opcoes' => $this->opcoes ?: null,
+            'valor' => $this->valor ?: null,
+            'multipla' => $this->multipla ?: null,
             'msg' => $this->msg + ['vazio' => $this->marcado ? 'Marque para continuar.' : 'Preencha este campo.'],
         ], static fn($v) => $v !== null && $v !== false);
     }

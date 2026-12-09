@@ -1,0 +1,90 @@
+<?php
+/**
+ * Formulários definidos no painel (puro PHP, sem WordPress): php tests/formularios.php
+ * Cobre: fábrica válida, travas dos essenciais, campos livres, opções, tipos e a validação das respostas.
+ */
+declare(strict_types=1);
+
+spl_autoload_register(static function (string $c): void {
+    $f = __DIR__ . '/../src/' . str_replace('\\', '/', substr($c, strlen('PortalSaberes\\'))) . '.php';
+    if (str_starts_with($c, 'PortalSaberes\\') && is_file($f)) {
+        require $f;
+    }
+});
+
+use PortalSaberes\Domain\Formulario\{Definicao, EnvioMaterial, Esqueleto, EsqueletoPedido, PedidoMaterial};
+
+$ok = 0; $falhas = 0;
+$t = static function (string $nome, bool $cond) use (&$ok, &$falhas): void {
+    $cond ? $ok++ : $falhas++;
+    echo ($cond ? '  ok   ' : '  FALHA ') . $nome . "\n";
+};
+$pedido = new EsqueletoPedido();
+$base = $pedido->fabrica();
+$com = static function (callable $muda) use ($base): array { $d = $base; $muda($d); return $d; };
+$erros = static fn(array $d) => Definicao::deArray($d, new EsqueletoPedido())[1];
+
+echo "== Fábrica\n";
+foreach (Esqueleto::todos() as $id => $e) {
+    $t("fábrica de $id é válida", $e->padrao() instanceof Definicao);
+}
+
+echo "== Travas dos essenciais\n";
+$t('não remove campo essencial', (bool) $erros($com(fn(&$d) => array_splice($d['etapas'][0]['campos'], 1, 1))));
+$t('não muda o tipo de um essencial', (bool) $erros($com(fn(&$d) => $d['etapas'][0]['campos'][1]['tipo'] = 'texto')));
+$t('não afrouxa o mínimo do banco (mensagem ≥ 20)', (bool) $erros($com(fn(&$d) => $d['etapas'][1]['campos'][2]['min'] = 5)));
+$t('não passa do teto do banco (mensagem ≤ 2000)', (bool) $erros($com(fn(&$d) => $d['etapas'][1]['campos'][2]['max'] = 9000)));
+$t('essencial obrigatório continua obrigatório', Definicao::deArray($com(fn(&$d) => $d['etapas'][0]['campos'][0]['obrigatorio'] = false), $pedido)[0]->campos()['nome']->obrigatorio);
+$t('muda texto e dica de um essencial', $erros($com(fn(&$d) => $d['etapas'][0]['campos'][0]['rotulo'] = 'Nome completo')) === []);
+$t('troca as opções de finalidade', $erros($com(fn(&$d) => $d['etapas'][1]['campos'][1]['opcoes'] = [['valor' => 'tcc', 'rotulo' => 'TCC']])) === []);
+
+echo "== Campos livres\n";
+$livre = fn(array $c) => $com(fn(&$d) => $d['etapas'][0]['campos'][] = $c);
+$t('aceita campo novo com chave c_*', $erros($livre(['chave' => 'c_cidade', 'tipo' => 'texto', 'rotulo' => 'Cidade', 'max' => 80])) === []);
+$t('recusa chave que colide com o WordPress (name)', (bool) $erros($livre(['chave' => 'name', 'tipo' => 'texto', 'rotulo' => 'X'])));
+$t('recusa chave repetida', (bool) $erros($livre(['chave' => 'email', 'tipo' => 'email', 'rotulo' => 'Outro'])));
+$t('recusa tipo inexistente', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'script', 'rotulo' => 'X'])));
+$t('recusa campo livre de arquivos', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'arquivos', 'rotulo' => 'X'])));
+$t('recusa lista sem opções', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'lista', 'rotulo' => 'X'])));
+$t('recusa opção com valor inválido', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'lista', 'rotulo' => 'X', 'opcoes' => [['valor' => '<b>', 'rotulo' => 'B']]])));
+$t('recusa opções repetidas', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'escolha', 'rotulo' => 'X', 'opcoes' => [['valor' => 'a', 'rotulo' => 'A'], ['valor' => 'a', 'rotulo' => 'B']]])));
+$t('recusa mínimo maior que máximo', (bool) $erros($livre(['chave' => 'c_x', 'tipo' => 'texto', 'rotulo' => 'X', 'min' => 50, 'max' => 10])));
+[$d] = Definicao::deArray($livre(['chave' => 'c_x', 'tipo' => 'texto', 'rotulo' => '<script>alert(1)</script>Bairro']), $pedido);
+$t('tira tags do rótulo', $d && $d->campos()['c_x']->rotulo === 'alert(1)Bairro');
+$t('recusa etapa sem título', (bool) $erros($com(fn(&$d) => $d['etapas'][0]['titulo'] = '')));
+$t('recusa mais de 8 etapas', (bool) $erros($com(fn(&$d) => $d['etapas'] = array_merge($d['etapas'], array_fill(0, 7, ['titulo' => 'E', 'campos' => []])))));
+
+echo "== Respostas\n";
+[$def] = Definicao::deArray($com(function (&$d) {
+    $d['etapas'][0]['campos'][] = ['chave' => 'c_idade', 'tipo' => 'numero', 'rotulo' => 'Idade', 'min' => 1, 'max' => 120];
+    $d['etapas'][0]['campos'][] = ['chave' => 'c_dia', 'tipo' => 'data', 'rotulo' => 'Data da visita'];
+    $d['etapas'][0]['campos'][] = ['chave' => 'c_temas', 'tipo' => 'multipla', 'rotulo' => 'Temas', 'obrigatorio' => true, 'max' => 2,
+        'opcoes' => [['valor' => 'canto', 'rotulo' => 'Canto'], ['valor' => 'pintura', 'rotulo' => 'Pintura'], ['valor' => 'lingua', 'rotulo' => 'Língua']]];
+}), $pedido);
+$valido = ['nome' => 'Ana Souza', 'email' => 'ana@exemplo.org', 'material' => 'Canto da colheita', 'finalidade' => 'escola',
+    'mensagem' => 'Para uma aula sobre música indígena no 7º ano.', 'aceite' => '1', 'c_idade' => '30', 'c_dia' => '2026-12-09', 'c_temas' => ['canto', 'lingua']];
+$r = PedidoMaterial::de($def, $valido);
+$t('resposta completa é válida', $r->validar() === []);
+$t('retrato usa os rótulos', in_array(['chave' => 'c_temas', 'rotulo' => 'Temas', 'valor' => 'Canto, Língua'], $r->respostas(true), true));
+$t('rótulo da finalidade', $r->finalidadeRotulo() !== '' && $r->finalidadeRotulo() !== 'escola');
+$e = fn(array $muda) => PedidoMaterial::de($def, array_merge($valido, $muda))->validar();
+$t('finalidade fora da lista', isset($e(['finalidade' => 'hackear'])['finalidade']));
+$t('número fora da faixa', isset($e(['c_idade' => '500'])['c_idade']));
+$t('número com letras', isset($e(['c_idade' => '3e5'])['c_idade']));
+$t('data que não existe (31/02)', isset($e(['c_dia' => '2026-02-31'])['c_dia']));
+$t('várias escolhas acima do máximo', isset($e(['c_temas' => ['canto', 'pintura', 'lingua']])['c_temas']));
+$t('várias escolhas com opção inventada', isset($e(['c_temas' => ['canto', 'x']])['c_temas']));
+$t('várias escolhas como texto vira vazio', isset($e(['c_temas' => 'canto'])['c_temas']));
+$t('campo fora da definição é ignorado', !array_key_exists('admin', PedidoMaterial::de($def, $valido + ['admin' => '1'])->valores));
+$t('nome com caractere de controle', isset($e(['nome' => "Ana\x07"])['nome']));
+
+echo "== Envio\n";
+$env = Esqueleto::de('envio')->padrao()->comFontes(['areas' => ['cantos' => 'Cantos'], 'niveis' => ['povo' => 'Povo', 'publico' => 'Público']]);
+$base = ['titulo' => 'Canto', 'descricao' => 'Gravação do canto da colheita na aldeia.', 'area' => 'cantos', 'autoria' => 'Família Patté', 'nivel' => 'povo', 'consentimento' => '1', 'arquivos' => [str_repeat('a', 32)]];
+$t('envio válido', EnvioMaterial::deEnvio($env, $base)->validar() === []);
+$t('área de outro povo é recusada', isset(EnvioMaterial::deEnvio($env, ['area' => 'outra'] + $base)->validar()['area']));
+$t('sem arquivos é recusado', isset(EnvioMaterial::deEnvio($env, ['arquivos' => []] + $base)->validar()['arquivos']));
+$t('regras do navegador sem arquivos', !isset($env->regrasNavegador()['arquivos']) && isset($env->regrasNavegador()['area']['opcoes']));
+
+echo "\n$ok ok, $falhas falha(s)\n";
+exit($falhas ? 1 : 0);

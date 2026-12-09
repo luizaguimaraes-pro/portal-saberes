@@ -18,12 +18,14 @@ final class PedidoRepository
             'nome' => $p->valor('nome'),
             'email' => strtolower($p->valor('email')),
             'instituicao' => $p->valor('instituicao'),
-            'finalidade' => $p->finalidade()->value,
+            'finalidade' => $p->finalidade(),
             'material' => $p->valor('material'),
             'saber_id' => $saberId,
             'mensagem' => $p->valor('mensagem'),
             'ip_hash' => $ipHash,
-        ], ['%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s']); // saber_id null vira NULL
+            // Retrato com os rótulos de agora: o formulário pode mudar depois sem apagar o sentido do pedido
+            'respostas' => wp_json_encode($p->respostas(), JSON_UNESCAPED_UNICODE),
+        ], ['%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s']); // saber_id null vira NULL
         return $ok ? (int) $wpdb->insert_id : 0;
     }
 

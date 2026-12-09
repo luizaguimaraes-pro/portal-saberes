@@ -1,0 +1,180 @@
+<?php
+declare(strict_types=1);
+
+namespace PortalSaberes\Admin;
+
+use PortalSaberes\Domain\Formulario\Esqueleto;
+use PortalSaberes\Domain\Formulario\TipoCampo;
+use PortalSaberes\Infrastructure\DefinicaoRepository;
+use PortalSaberes\Registrable;
+
+/**
+ * Painel → Formulários: edita os campos do envio e do pedido de material.
+ * No portal comum, edita o modelo da rede; no site de um povo, o ajuste daquele povo.
+ * Quem pode: administradores e a curadoria do povo (capacidade ps_editar_formularios).
+ * A tela só monta o editor (assets/admin/formularios.js); quem decide se é válido é o domínio.
+ */
+final class FormulariosPagina implements Registrable
+{
+    public const CAP = 'ps_editar_formularios';
+    private const PAGINA = 'ps-formularios';
+    private const NONCE = 'ps_formulario';
+    private const MAX_JSON = 65536;
+
+    public function __construct(private DefinicaoRepository $definicoes) {}
+
+    public function register(): void
+    {
+        add_filter('user_has_cap', [$this, 'capacidade'], 10, 4);
+        add_action('admin_menu', function (): void {
+            add_menu_page('Formulários', 'Formulários', self::CAP, self::PAGINA, [$this, 'tela'], 'dashicons-feedback', 27);
+        });
+        add_action('admin_enqueue_scripts', [$this, 'recursos']);
+        add_action('admin_post_ps_formulario_salvar', [$this, 'salvar']);
+        add_action('admin_post_ps_formulario_descartar', [$this, 'descartar']);
+    }
+
+    /** Administradores (e super admins) sempre; no site de um povo, também a curadoria daquele povo. */
+    public function capacidade(array $tem, array $pedidas, array $args, \WP_User $u): array
+    {
+        if (in_array(self::CAP, $pedidas, true)) {
+            $curadoria = !is_main_site() && in_array('curador_comunidade', (array) $u->roles, true);
+            $tem[self::CAP] = !empty($tem['manage_options']) || is_super_admin($u->ID) || $curadoria;
+        }
+        return $tem;
+    }
+
+    public function recursos(string $gancho): void
+    {
+        if ($gancho !== 'toplevel_page_' . self::PAGINA) {
+            return;
+        }
+        $base = plugin_dir_url(dirname(__DIR__)) . 'assets/admin/';
+        $dir = dirname(__DIR__, 2) . '/assets/admin/';
+        wp_enqueue_style('ps-formularios', $base . 'formularios.css', [], (string) filemtime($dir . 'formularios.css'));
+        wp_enqueue_script('ps-formularios', $base . 'formularios.js', [], (string) filemtime($dir . 'formularios.js'), true);
+    }
+
+    public function tela(): void
+    {
+        if (!current_user_can(self::CAP)) {
+            return;
+        }
+        $todos = Esqueleto::todos();
+        $id = sanitize_key(wp_unslash($_GET['formulario'] ?? '')) ?: array_key_first($todos);
+        $esq = $todos[$id] ?? reset($todos);
+        $id = $esq->id();
+        $blog = get_current_blog_id();
+        $rede = is_main_site();
+        $origem = $rede ? ($this->definicoes->daRede($id) ? DefinicaoRepository::ORIGEM_REDE : DefinicaoRepository::ORIGEM_FABRICA) : $this->definicoes->origem($id, $blog);
+        $def = $rede ? $this->definicoes->modelo($id) : $this->definicoes->efetiva($id, $blog);
+        $erros = get_transient($this->chaveErros());
+        delete_transient($this->chaveErros());
+
+        $tetos = [];
+        foreach (TipoCampo::cases() as $t) {
+            $tetos[$t->value] = ['tamanho' => $t->temTamanho(), 'faixa' => $t->temFaixa(), 'opcoes' => $t->temOpcoes(), 'teto' => $t->teto(), 'rotulo' => $t->rotulo()];
+        }
+        $dados = [
+            'definicao' => is_array($erros) && isset($erros['rascunho']) ? $erros['rascunho'] : $def->paraArray(),
+            'travas' => array_map(static fn($t) => $t->paraEditor(), $esq->essenciais()),
+            'tipos' => $tetos,
+            'criaveis' => TipoCampo::criaveis(),
+            'fontes' => ['areas' => 'As áreas do saber deste povo', 'niveis' => 'Os níveis de acesso do acervo'],
+        ];
+
+        echo '<div class="wrap ps-formularios"><h1>Formulários</h1>';
+        echo '<p class="ps-form-intro">' . esc_html($rede
+            ? 'Este é o modelo da rede: todo povo que não personalizou usa este desenho.'
+            : 'Formulários deste povo. Ao salvar, o povo passa a usar a sua própria versão; o modelo da rede continua igual para os outros povos.') . '</p>';
+        echo '<nav class="nav-tab-wrapper">';
+        foreach ($todos as $k => $e) {
+            printf('<a class="nav-tab%s" href="%s">%s</a>', $k === $id ? ' nav-tab-active' : '',
+                esc_url(add_query_arg(['page' => self::PAGINA, 'formulario' => $k], admin_url('admin.php'))), esc_html($e->titulo()));
+        }
+        echo '</nav>';
+
+        if (isset($_GET['feito'])) {
+            $msg = ['salvo' => 'Formulário salvo. A página já mostra os campos novos.', 'descartado' => $rede ? 'O modelo voltou ao desenho original.' : 'Este povo voltou a usar o modelo da rede.'][$_GET['feito']] ?? '';
+            if ($msg) {
+                printf('<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html($msg));
+            }
+        }
+        if (is_array($erros) && !empty($erros['lista'])) {
+            echo '<div class="notice notice-error"><p><strong>O formulário não foi salvo. Corrija:</strong></p><ul class="ps-form-erros">';
+            foreach ($erros['lista'] as $e) {
+                echo '<li>' . esc_html((string) $e) . '</li>';
+            }
+            echo '</ul></div>';
+        }
+
+        $rotuloOrigem = [
+            DefinicaoRepository::ORIGEM_POVO => 'Versão própria deste povo',
+            DefinicaoRepository::ORIGEM_REDE => $rede ? 'Modelo da rede (editado)' : 'Usando o modelo da rede',
+            DefinicaoRepository::ORIGEM_FABRICA => $rede ? 'Desenho original do portal' : 'Usando o modelo da rede (original)',
+        ][$origem];
+        echo '<div class="ps-form-origem"><span class="ps-form-selo ps-form-selo-' . esc_attr($origem) . '">' . esc_html($rotuloOrigem) . '</span>';
+        if (($rede && $origem === DefinicaoRepository::ORIGEM_REDE) || (!$rede && $origem === DefinicaoRepository::ORIGEM_POVO)) {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'' . esc_js($rede ? 'Voltar ao desenho original? As mudanças no modelo serão perdidas.' : 'Voltar ao modelo da rede? A versão deste povo será apagada.') . '\')">';
+            wp_nonce_field(self::NONCE);
+            printf('<input type="hidden" name="action" value="ps_formulario_descartar"><input type="hidden" name="formulario" value="%s">', esc_attr($id));
+            echo '<button class="button-link ps-form-descartar">' . esc_html($rede ? 'Voltar ao desenho original' : 'Voltar ao modelo da rede') . '</button></form>';
+        }
+        echo '</div>';
+
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" id="ps-form-editor-form">';
+        wp_nonce_field(self::NONCE);
+        printf('<input type="hidden" name="action" value="ps_formulario_salvar"><input type="hidden" name="formulario" value="%s">', esc_attr($id));
+        echo '<textarea name="definicao" id="ps-form-json" hidden></textarea>';
+        printf('<div id="ps-form-editor" data-config="%s"><p>Carregando o editor…</p></div>', esc_attr(wp_json_encode($dados, JSON_UNESCAPED_UNICODE)));
+        echo '<noscript><p>O editor de formulários precisa de JavaScript.</p></noscript>';
+        echo '</form></div>';
+    }
+
+    public function salvar(): void
+    {
+        $id = $this->conferir();
+        $json = (string) wp_unslash($_POST['definicao'] ?? '');
+        $dados = strlen($json) <= self::MAX_JSON ? json_decode($json, true, 16) : null;
+        $erros = is_array($dados)
+            ? (is_main_site() ? $this->definicoes->salvarRede($id, $dados) : $this->definicoes->salvarPovo($id, get_current_blog_id(), $dados))
+            : ['O editor enviou dados que não puderam ser lidos. Recarregue a página e tente de novo.'];
+        if ($erros) {
+            // O rascunho volta ao editor para a pessoa corrigir sem perder o que fez
+            set_transient($this->chaveErros(), ['lista' => $erros, 'rascunho' => is_array($dados) ? $dados : null], 300);
+            $this->voltar($id);
+        }
+        $this->voltar($id, 'salvo');
+    }
+
+    public function descartar(): void
+    {
+        $id = $this->conferir();
+        is_main_site() ? $this->definicoes->descartarRede($id) : $this->definicoes->descartarPovo($id, get_current_blog_id());
+        $this->voltar($id, 'descartado');
+    }
+
+    private function conferir(): string
+    {
+        if (!current_user_can(self::CAP)) {
+            wp_die('Sem permissão para editar formulários.', 403);
+        }
+        check_admin_referer(self::NONCE);
+        $id = sanitize_key(wp_unslash($_POST['formulario'] ?? ''));
+        if (Esqueleto::de($id) === null) {
+            wp_die('Formulário desconhecido.', 400);
+        }
+        return $id;
+    }
+
+    private function voltar(string $id, string $feito = ''): never
+    {
+        wp_safe_redirect(add_query_arg(array_filter(['page' => self::PAGINA, 'formulario' => $id, 'feito' => $feito]), admin_url('admin.php')));
+        exit;
+    }
+
+    private function chaveErros(): string
+    {
+        return 'ps_form_erros_' . get_current_user_id();
+    }
+}

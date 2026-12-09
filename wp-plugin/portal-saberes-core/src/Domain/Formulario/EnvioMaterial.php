@@ -8,6 +8,7 @@ use PortalSaberes\Domain\NivelAcesso;
 /**
  * Envio de material ao acervo de um povo, por quem é desse povo.
  * Vira um saber "pendente": só aparece depois que a curadoria revisa e publica.
+ * Campos e textos vêm da definição (EsqueletoEnvio); as áreas válidas são as opções do campo "area".
  * Os arquivos chegam antes (envio em partes, já inspecionados) e aqui vêm só os códigos deles.
  */
 final class EnvioMaterial extends Formulario
@@ -18,40 +19,13 @@ final class EnvioMaterial extends Formulario
 
     /** @var list<string> */
     private array $codigos = [];
-    /** @var list<string> áreas existentes no povo */
-    private array $areas = [];
 
-    public static function regras(): array
+    public static function deEnvio(Definicao $definicao, array $entrada): self
     {
-        return [
-            'titulo' => new Regra(obrigatorio: true, min: 3, max: 140, msg: [
-                'vazio' => 'Dê um título ao material.', 'curto' => 'O título precisa ter pelo menos 3 caracteres.',
-            ]),
-            'descricao' => new Regra(obrigatorio: true, min: 20, max: 4000, msg: [
-                'vazio' => 'Conte o que é o material.', 'curto' => 'Conte um pouco mais (pelo menos 20 caracteres): o que é, quem aparece, quando foi feito.',
-            ]),
-            'area' => new Regra(obrigatorio: true, msg: ['vazio' => 'Escolha a área do saber.', 'invalido' => 'Escolha uma das áreas da lista.']),
-            'autoria' => new Regra(obrigatorio: true, min: 2, max: 160, msg: [
-                'vazio' => 'Diga quem guarda ou contou este saber.',
-            ]),
-            'local' => new Regra(max: 160),
-            'nivel' => new Regra(obrigatorio: true, opcoes: array_map(static fn(NivelAcesso $n) => $n->value, NivelAcesso::cases()), msg: [
-                'vazio' => 'Escolha quem pode ver.',
-            ]),
-            'consentimento' => new Regra(marcado: true, msg: [
-                'vazio' => 'Para enviar, confirme que a comunidade e as pessoas que aparecem autorizam.',
-            ]),
-        ];
-    }
-
-    /** @param list<string> $areas slugs das áreas do povo (opções válidas para o campo "area") */
-    public static function deEnvio(array $entrada, array $areas): self
-    {
-        $f = self::de($entrada);
-        $f->areas = $areas;
+        $f = self::de($definicao, $entrada);
         $brutos = $entrada['arquivos'] ?? [];
         $f->codigos = is_array($brutos)
-            ? array_values(array_unique(array_filter(array_map(static fn($c) => is_string($c) ? strtolower(trim($c)) : '', $brutos))))
+            ? array_values(array_unique(array_filter(array_map(static fn($c) => is_string($c) ? strtolower(trim($c)) : '', array_slice($brutos, 0, self::MAX_ARQUIVOS + 1)))))
             : [];
         return $f;
     }
@@ -59,9 +33,6 @@ final class EnvioMaterial extends Formulario
     public function validar(): array
     {
         $erros = parent::validar();
-        if (!isset($erros['area']) && !in_array($this->valor('area'), $this->areas, true)) {
-            $erros['area'] = 'Escolha uma das áreas da lista.';
-        }
         $invalidos = array_filter($this->codigos, static fn(string $c): bool => !preg_match(self::CODIGO, $c));
         $erros += match (true) {
             $this->codigos === [] => ['arquivos' => 'Anexe pelo menos um arquivo.'],

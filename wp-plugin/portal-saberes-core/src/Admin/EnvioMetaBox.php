@@ -31,6 +31,11 @@ final class EnvioMetaBox implements Registrable
             'Quem pode ver (sugerido)' => $sugerido ? $sugerido->rotulo() : '—',
             'Autorização confirmada em' => isset($c['em']) ? mysql2date('d/m/Y H:i', get_date_from_gmt((string) $c['em'])) : '—',
         ];
+        foreach ((array) get_post_meta($post->ID, PublicacaoEnvio::META_RESPOSTAS, true) as $r) {
+            if (is_array($r) && isset($r['rotulo'], $r['valor'])) {
+                $linhas[(string) $r['rotulo']] = (string) $r['valor'];
+            }
+        }
         echo '<dl>';
         foreach ($linhas as $k => $v) {
             printf('<dt><strong>%s</strong></dt><dd style="margin:0 0 8px">%s</dd>', esc_html($k), esc_html($v));

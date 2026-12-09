@@ -22,6 +22,8 @@ final class PublicacaoEnvio
     public const META_AUTORIA = '_ps_envio_autoria';
     public const META_LOCAL = '_ps_envio_local';
     public const META_CONSENTIMENTO = '_ps_envio_consentimento';
+    /** Campos criados no painel: [{chave, rotulo, valor}], com os rótulos do momento do envio. */
+    public const META_RESPOSTAS = '_ps_envio_respostas';
 
     public function __construct(
         private ArquivoRepository $arquivos,
@@ -60,6 +62,7 @@ final class PublicacaoEnvio
         update_post_meta($postId, self::META_SUGESTAO, $envio->nivel()->value);
         update_post_meta($postId, self::META_AUTORIA, $envio->valor('autoria'));
         update_post_meta($postId, self::META_LOCAL, $envio->valor('local'));
+        update_post_meta($postId, self::META_RESPOSTAS, $envio->respostas(true));
         update_post_meta($postId, self::META_CONSENTIMENTO, ['usuario' => $usuarioId, 'em' => gmdate('c')]);
 
         $capa = 0;

@@ -1,7 +1,7 @@
 <?php
 /**
  * Campos que não são caixa de uma linha: texto longo, lista, escolha única e caixa de aceite.
- * $args: c (estado), nome, rotulo, tipo (textarea|select|radio|checkbox), dica,
+ * $args: c (estado), nome, rotulo, tipo (textarea|select|radio|multipla|checkbox), dica,
  * opcoes (valor => rótulo | valor => [rotulo, descricao]), linhas (textarea), vazio (primeira opção da lista).
  * Mesmo contrato do campo.php: erro do servidor já vem marcado e funciona sem JS.
  */
@@ -12,8 +12,11 @@ $c = $args['c'];
 $nome = $args['nome'];
 $tipo = $args['tipo'];
 $erro = $c['erros'][$nome] ?? '';
-$regra = $c['regras'][$nome] ?? [];
-$valor = (string) ($c['valores'][$nome] ?? '');
+// Várias escolhas: o HTML usa nome[] e a regra do navegador vem com essa chave
+$regra = $c['regras'][$tipo === 'multipla' ? $nome . '[]' : $nome] ?? [];
+$bruto = $c['valores'][$nome] ?? '';
+$marcadas = is_array($bruto) ? array_map('strval', $bruto) : [];
+$valor = is_array($bruto) ? '' : (string) $bruto;
 $dica = (string) ($args['dica'] ?? '');
 $descritores = trim(($dica !== '' ? "dica-$nome " : '') . "erro-$nome");
 $invalido = $erro !== '' ? ' aria-invalid="true"' : '';
@@ -21,14 +24,14 @@ $obrigatorio = !empty($regra['obrigatorio']) ? ' required' : '';
 $opcoes = $args['opcoes'] ?? [];
 $classe = 'campo campo-' . $tipo . ($erro !== '' ? ' com-erro' : '');
 ?>
-<?php if ($tipo === 'radio') : ?>
+<?php if ($tipo === 'radio' || $tipo === 'multipla') : $multipla = $tipo === 'multipla'; ?>
 <fieldset class="<?php echo esc_attr($classe); ?>" aria-describedby="<?php echo esc_attr($descritores); ?>">
-  <legend><?php echo esc_html($args['rotulo']); ?></legend>
+  <legend><?php echo esc_html($args['rotulo']); ?><?php echo empty($regra['obrigatorio']) ? ' <span class="opcional">(se quiser)</span>' : ''; ?><?php echo $multipla && !empty($regra['max']) ? ' <span class="opcional">(até ' . (int) $regra['max'] . ')</span>' : ''; ?></legend>
   <?php if ($dica !== '') : ?><p class="campo-dica" id="dica-<?php echo esc_attr($nome); ?>"><?php echo esc_html($dica); ?></p><?php endif; ?>
   <div class="escolhas">
     <?php foreach ($opcoes as $v => $o) : [$rot, $desc] = is_array($o) ? [$o['rotulo'], $o['descricao'] ?? ''] : [$o, '']; ?>
     <label class="escolha">
-      <input type="radio" name="<?php echo esc_attr($nome); ?>" value="<?php echo esc_attr((string) $v); ?>"<?php checked($valor, (string) $v); echo $obrigatorio . $invalido; ?>>
+      <input type="<?php echo $multipla ? 'checkbox' : 'radio'; ?>" name="<?php echo esc_attr($multipla ? $nome . '[]' : $nome); ?>" value="<?php echo esc_attr((string) $v); ?>"<?php echo $multipla ? checked(in_array((string) $v, $marcadas, true), true, false) : checked($valor, (string) $v, false); echo $multipla ? $invalido : $obrigatorio . $invalido; ?>>
       <span><strong><?php echo esc_html($rot); ?></strong><?php if ($desc !== '') : ?><small><?php echo esc_html($desc); ?></small><?php endif; ?></span>
     </label>
     <?php endforeach; ?>
