@@ -84,7 +84,8 @@ final class AcessoMetaBox implements Registrable
     {
         $post = get_post($postId);
         if ($coluna === 'ps_acesso' && $post) {
-            echo esc_html($this->niveis->de($post)->rotulo());
+            $nivel = $this->niveis->de($post);
+            printf('<span class="ps-nivel ps-nivel-%s">%s</span>', esc_attr($nivel->value), esc_html($nivel->rotulo()));
         }
     }
 }

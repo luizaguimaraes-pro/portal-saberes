@@ -1,0 +1,12 @@
+/* Conteúdo dentro do editor de blocos (iframe): como o texto aparece no site. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap");
+body { background: #FAF8F3; color: #181613; font: 400 18px/1.7 "Manrope", system-ui, sans-serif; }
+.editor-styles-wrapper { background: #FAF8F3; color: #181613; font-family: "Manrope", system-ui, sans-serif; }
+.editor-styles-wrapper .editor-post-title, .editor-styles-wrapper .wp-block-post-title {
+  font: 500 clamp(34px, 4vw, 52px)/1.05 "Newsreader", Georgia, serif; letter-spacing: -.02em; color: #181613; }
+.editor-styles-wrapper h1, .editor-styles-wrapper h2, .editor-styles-wrapper h3, .editor-styles-wrapper h4 { font-family: "Newsreader", Georgia, serif; font-weight: 500; letter-spacing: -.01em; line-height: 1.15; }
+.editor-styles-wrapper p, .editor-styles-wrapper li { max-width: 68ch; color: #3D3833; }
+.editor-styles-wrapper a { color: #B83E22; text-underline-offset: 4px; }
+.editor-styles-wrapper blockquote { border-left: 3px solid #B83E22; padding-left: 18px; font: italic 400 22px/1.5 "Newsreader", Georgia, serif; }
+.editor-styles-wrapper figcaption { color: #6F675E; font-size: 14px; }
+.editor-styles-wrapper ::selection { background: rgba(184, 62, 34, .2); }

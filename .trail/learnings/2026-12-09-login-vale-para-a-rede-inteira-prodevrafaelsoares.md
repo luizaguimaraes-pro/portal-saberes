@@ -3,7 +3,7 @@ title: Login vale para a rede inteira; a permissão é de cada povo
 author: Prodevrafaelsoares
 date: 2026-12-09
 branch: feat/rede-acesso-midia
-cost: { minutes: 82, tokens: 1177695 }
+cost: { minutes: 83, tokens: 1179074 }
 id: l-20ffc0a0
 scope: repo
 status: active
@@ -35,6 +35,9 @@ O botão com o nome da pessoa no topo da capa abre um menu com: nome e papel nes
 - Cada pedido/envio guarda um retrato das respostas com os rótulos do momento, porque a definição pode mudar depois.
 - Conta que abre o painel de um site da rede onde não tem papel é levada ao painel do próprio povo, mas só se pertence a UM site. Com vários, fica o aviso padrão do multisite, que lista "Seus sites": escolher por ela poderia levar ao povo errado.
 - Super admin e painel da rede ficam de fora.
+- A blindagem é por origem, não por lista de plugins ruins: no site com o tema portal-saberes só ficam estilos e scripts do núcleo, do nosso tema e do nosso plugin; funções de plugins de fora ligadas a wp_head, wp_footer e wp_body_open saem (descobertas pelo arquivo onde foram escritas). O CSS de design do próprio WordPress (global-styles, biblioteca de blocos, emoji, CSS adicional) também sai, porque briga com o tema.
+- No painel, só nas telas do acervo: saem os estilos de fora; scripts ficam, porque são função de outros plugins. O esquema de cores do usuário é fixado no padrão.
+- Plugin que precisa continuar no site (SEO, estatísticas): filtro portal_saberes/plugins_permitidos ou constante PS_PLUGINS_PERMITIDOS.
 
 ## Tried and ruled out
 Separar a sessão por aldeia (cookie por caminho de site): obriga a entrar de novo em cada povo, quebra o painel da rede e o super admin, e não protege nada a mais, porque quem protege o conteúdo é a permissão por povo.
@@ -63,3 +66,7 @@ In the code: src/Domain/Formulario/ (Campo, Definicao, Esqueleto*, Trava), src/I
 - O gancho é admin_page_access_denied com prioridade 10, antes do aviso padrão do WordPress (_access_denied_splash, prioridade 99).
 
 In the code: wp-plugin/portal-saberes-core/src/Http/PainelDoPovo.php, registrado em src/Plugin.php.
+- Conteúdo com blocos perde o CSS da biblioteca de blocos no site: o visual do conteúdo é responsabilidade do tema.
+- O CSS do painel usa classe dobrada em vez de !important; as fontes entram por @import dentro do nosso CSS, porque um estilo enfileirado de domínio externo seria barrado pela própria blindagem.
+
+In the code: wp-plugin/portal-saberes-core/src/Apresentacao/, src/Admin/PainelVisual.php, assets/admin/painel.css, tests/blindagem-http.sh, tests/apresentacao.php.

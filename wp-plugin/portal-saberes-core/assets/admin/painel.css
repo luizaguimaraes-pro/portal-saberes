@@ -1,0 +1,110 @@
+/* Painel do acervo com a identidade do portal (Newsreader + Manrope, papel, tinta, urucum).
+   Tudo preso a body.ps-painel (classe dobrada: vence o núcleo e plugins sem !important).
+   Carregado por último; estilos de plugins de fora já foram tirados destas telas (Apresentacao\Blindagem). */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap");
+
+body.ps-painel {
+  --ps-papel: #FAF8F3; --ps-papel-2: #F1ECE2; --ps-tinta: #181613; --ps-grafite: #3D3833; --ps-cinza: #6F675E;
+  --ps-urucum: #B83E22; --ps-urucum-escuro: #8F2F19; --ps-ok: #2F5D3A; --ps-ok-fundo: #E9F1E7; --ps-ocre: #8A6417; --ps-ocre-fundo: #F6EEDB;
+  --ps-fio: 1px solid rgba(24, 22, 19, .12); --ps-raio: 10px;
+  --ps-serifa: "Newsreader", Georgia, serif; --ps-sans: "Manrope", system-ui, sans-serif;
+}
+body.ps-painel.ps-painel, body.ps-painel.ps-painel #wpcontent, body.ps-painel.ps-painel #wpbody-content { background: var(--ps-papel); color: var(--ps-tinta); font-family: var(--ps-sans); }
+body.ps-painel.ps-painel #wpbody-content .wrap { margin: 28px 32px 0 12px; }
+body.ps-painel.ps-painel a { color: var(--ps-tinta); }
+body.ps-painel.ps-painel a:hover, body.ps-painel.ps-painel a:focus { color: var(--ps-urucum); }
+body.ps-painel.ps-painel :focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+/* Títulos */
+body.ps-painel.ps-painel .wrap h1, body.ps-painel.ps-painel .wrap .wp-heading-inline {
+  font: 500 34px/1.1 var(--ps-serifa); letter-spacing: -.01em; color: var(--ps-tinta); margin: 0 12px 6px 0; padding: 0; }
+body.ps-painel.ps-painel .wrap h2 { font-family: var(--ps-serifa); font-weight: 500; }
+body.ps-painel.ps-painel .wp-header-end { border-color: transparent; margin-bottom: 18px; }
+
+/* Botões: tinta como o botão do topo do site; contorno para os secundários */
+body.ps-painel.ps-painel.wp-core-ui .button, body.ps-painel.ps-painel .page-title-action {
+  min-height: 38px; padding: 0 16px; line-height: 36px; border-radius: 999px; font: 600 14px/36px var(--ps-sans);
+  color: var(--ps-tinta); background: #fff; border: 1px solid rgba(24, 22, 19, .3); box-shadow: none; text-shadow: none; transition: background-color .15s, border-color .15s, color .15s; }
+body.ps-painel.ps-painel.wp-core-ui .button:hover, body.ps-painel.ps-painel .page-title-action:hover { background: var(--ps-papel-2); border-color: var(--ps-tinta); color: var(--ps-tinta); }
+body.ps-painel.ps-painel.wp-core-ui .button-primary, body.ps-painel.ps-painel .page-title-action { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel.wp-core-ui .button-primary:hover, body.ps-painel.ps-painel .page-title-action:hover { background: var(--ps-urucum); border-color: var(--ps-urucum); color: #fff; }
+body.ps-painel.ps-painel .page-title-action { top: -6px; margin-left: 4px; }
+
+/* Abas de situação (Todos / Publicados / Pendentes) */
+body.ps-painel.ps-painel .subsubsub { display: flex; flex-wrap: wrap; gap: 6px; float: none; margin: 4px 0 14px; color: transparent; font-size: 14px; }
+body.ps-painel.ps-painel .subsubsub li { color: transparent; }
+body.ps-painel.ps-painel .subsubsub a { display: inline-flex; gap: 6px; padding: 6px 14px; border-radius: 999px; border: var(--ps-fio); background: #fff; font-weight: 600; text-decoration: none; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .subsubsub a .count { color: var(--ps-cinza); font-weight: 500; }
+body.ps-painel.ps-painel .subsubsub a.current { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .subsubsub a.current .count { color: rgba(255, 255, 255, .7); }
+
+/* Campos de filtro e busca: mesmos campos do site */
+body.ps-painel.ps-painel input[type="text"], body.ps-painel.ps-painel input[type="search"], body.ps-painel.ps-painel input[type="email"],
+body.ps-painel.ps-painel input[type="number"], body.ps-painel.ps-painel input[type="url"], body.ps-painel.ps-painel textarea, body.ps-painel.ps-painel select {
+  min-height: 38px; border-radius: 8px; border: 1px solid rgba(24, 22, 19, .3); background-color: #fff; color: var(--ps-tinta); font-family: var(--ps-sans); box-shadow: none; }
+body.ps-painel.ps-painel input:focus, body.ps-painel.ps-painel textarea:focus, body.ps-painel.ps-painel select:focus { border-color: var(--ps-tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .22); outline: none; }
+body.ps-painel.ps-painel .search-box input[type="search"] { min-width: 240px; }
+body.ps-painel.ps-painel .tablenav { height: auto; margin: 10px 0 12px; }
+body.ps-painel.ps-painel .tablenav .displaying-num { color: var(--ps-cinza); }
+
+/* Tabela: cartão de papel, linhas separadas por fio, sem listras */
+body.ps-painel.ps-painel .wp-list-table { border: var(--ps-fio); border-radius: var(--ps-raio); overflow: hidden; background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); border-spacing: 0; }
+body.ps-painel.ps-painel .wp-list-table thead th, body.ps-painel.ps-painel .wp-list-table thead td,
+body.ps-painel.ps-painel .wp-list-table tfoot th, body.ps-painel.ps-painel .wp-list-table tfoot td { background: var(--ps-papel); border-color: rgba(24, 22, 19, .1); font-weight: 700; font-size: 13px; color: var(--ps-grafite); padding-top: 12px; padding-bottom: 12px; }
+body.ps-painel.ps-painel .wp-list-table thead a, body.ps-painel.ps-painel .wp-list-table tfoot a { color: var(--ps-grafite); }
+body.ps-painel.ps-painel .striped > tbody > :nth-child(odd), body.ps-painel.ps-painel .wp-list-table tbody tr { background: #fff; }
+body.ps-painel.ps-painel .wp-list-table tbody tr:hover { background: var(--ps-papel); }
+body.ps-painel.ps-painel .wp-list-table tbody td, body.ps-painel.ps-painel .wp-list-table tbody th { border-top: var(--ps-fio); padding-top: 14px; padding-bottom: 14px; color: var(--ps-grafite); font-size: 14px; }
+body.ps-painel.ps-painel .wp-list-table .row-title { font: 600 18px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .wp-list-table .row-title:hover { color: var(--ps-urucum); }
+body.ps-painel.ps-painel .row-actions { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .row-actions .trash a, body.ps-painel.ps-painel .row-actions .delete a { color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .wp-list-table .column-date { color: var(--ps-cinza); font-size: 13px; }
+body.ps-painel.ps-painel .wp-list-table [class*="column-taxonomy"] a { display: inline-block; padding: 2px 10px; margin: 0 4px 4px 0; border-radius: 999px; background: var(--ps-papel-2); text-decoration: none; font-size: 13px; font-weight: 600; color: var(--ps-grafite); }
+body.ps-painel.ps-painel input[type="checkbox"] { border-radius: 4px; border-color: rgba(24, 22, 19, .4); }
+body.ps-painel.ps-painel input[type="checkbox"]:checked { background: var(--ps-tinta); border-color: var(--ps-tinta); }
+body.ps-painel.ps-painel input[type="checkbox"]:checked::before { content: ""; display: block; width: 5px; height: 9px; margin: 2px auto 0; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* Rascunho que chegou pelo envio: faixa de urucum e selo "Pendente" */
+body.ps-painel.ps-painel .wp-list-table tr.status-pending { box-shadow: inset 3px 0 0 var(--ps-urucum); }
+body.ps-painel.ps-painel .post-state { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: var(--ps-urucum); color: #fff; font: 700 11px/1.7 var(--ps-sans); letter-spacing: .02em; vertical-align: 3px; }
+body.ps-painel.ps-painel .post-state::before { content: ""; }
+
+/* Quem pode ver: cada nível com a sua cor */
+body.ps-painel.ps-painel .ps-nivel { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-nivel::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.ps-painel.ps-painel .ps-nivel-publico { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-nivel-povo { background: #FBEDE7; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-nivel-professores { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+
+/* Avisos */
+body.ps-painel.ps-painel .notice { border-radius: 0 var(--ps-raio) var(--ps-raio) 0; box-shadow: none; border-top: var(--ps-fio); border-right: var(--ps-fio); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .notice-success { border-left-color: var(--ps-ok); }
+body.ps-painel.ps-painel .notice-error { border-left-color: var(--ps-urucum); }
+
+/* Áreas (taxonomia): formulário lateral como cartão */
+body.ps-painel.ps-painel #col-left .form-wrap { background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); padding: 18px 20px; }
+body.ps-painel.ps-painel .form-wrap label, body.ps-painel.ps-painel .form-field label { font-weight: 700; }
+
+/* ---- Editor de blocos (criar e editar) ---- */
+body.ps-painel.ps-painel .editor-header, body.ps-painel.ps-painel .interface-interface-skeleton__header { background: var(--ps-papel); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .editor-header .components-button.is-primary,
+body.ps-painel.ps-painel .editor-post-publish-panel .components-button.is-primary { background: var(--ps-tinta); color: #fff; border-radius: 999px; padding: 0 18px; font-family: var(--ps-sans); font-weight: 700; }
+body.ps-painel.ps-painel .editor-header .components-button.is-primary:hover:not(:disabled) { background: var(--ps-urucum); color: #fff; }
+body.ps-painel.ps-painel .editor-header .components-button.is-tertiary,
+body.ps-painel.ps-painel .editor-header .components-button.is-secondary { color: var(--ps-tinta); box-shadow: inset 0 0 0 1px rgba(24, 22, 19, .3); border-radius: 999px; }
+body.ps-painel.ps-painel .editor-document-bar { background: #fff; border-radius: 999px; }
+body.ps-painel.ps-painel .editor-sidebar, body.ps-painel.ps-painel .interface-complementary-area { background: #fff; font-family: var(--ps-sans); }
+body.ps-painel.ps-painel .editor-sidebar .components-panel__header, body.ps-painel.ps-painel .interface-complementary-area-header { background: var(--ps-papel); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .components-panel__body { border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .components-panel__body-title .components-button { font: 700 14px/1.3 var(--ps-sans); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .components-tab-panel__tabs-item.is-active, body.ps-painel.ps-painel [role="tab"][aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--ps-urucum); color: var(--ps-tinta); }
+/* Caixas do plugin abaixo do conteúdo (Quem pode ver, Envio, Mídia) */
+body.ps-painel.ps-painel .edit-post-meta-boxes-area { background: var(--ps-papel); }
+body.ps-painel.ps-painel .edit-post-meta-boxes-area .postbox { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; margin: 12px 16px; }
+body.ps-painel.ps-painel .postbox .postbox-header { border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .postbox .hndle, body.ps-painel.ps-painel .postbox-header h2 { font: 600 17px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .components-checkbox-control__input[type="checkbox"]:checked,
+body.ps-painel.ps-painel .components-form-toggle.is-checked .components-form-toggle__track { background: var(--ps-tinta); border-color: var(--ps-tinta); }
+
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel * { transition: none; } }

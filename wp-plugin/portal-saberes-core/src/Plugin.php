@@ -77,6 +77,9 @@ final class Plugin
             new Admin\EnvioMetaBox(),
             // Segurança da instalação: freio em toda autenticação, portas sem uso fechadas, sem expor logins e versão
             new Http\PainelDoPovo(),
+            // Visual do portal no painel do acervo e blindagem contra estilos de plugins de fora
+            new Apresentacao\Blindagem($telasAcervo = new Apresentacao\TelasDoAcervo()),
+            new Admin\PainelVisual($telasAcervo),
             new Seguranca\FreioLogin($limiteLogin),
             new Seguranca\PortasFechadas(),
             new Seguranca\SemEnumeracaoUsuarios(),
