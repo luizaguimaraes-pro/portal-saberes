@@ -12,7 +12,8 @@ docker compose up -d --remove-orphans --scale setup=0
 docker compose run --rm setup
 
 echo "== Saúde"
-url="https://dev.vozesdotempo.com.br/wp-login.php"
+# Página inicial e a tela de entrar do portal (o /wp-login.php redireciona para /entrar/)
+url="https://dev.vozesdotempo.com.br/entrar/"
 for _ in $(seq 1 30); do
   codigo=$(curl -s -o /dev/null -w '%{http_code}' --resolve "dev.vozesdotempo.com.br:443:127.0.0.1" "$url" || true)
   [[ $codigo == 200 ]] && { echo "site ok ($codigo)"; break; }
