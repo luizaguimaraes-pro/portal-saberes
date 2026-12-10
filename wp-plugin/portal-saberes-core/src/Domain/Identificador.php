@@ -44,6 +44,6 @@ final class Identificador
     public static function regra(): array
     {
         return ['aparar' => true, 'obrigatorio' => true, 'max' => self::MAX, 'padrao' => self::PADRAO,
-            'email' => self::PADRAO_EMAIL, 'msg' => self::MSG];
+            'email' => self::PADRAO_EMAIL, 'emailSeArroba' => true, 'msg' => self::MSG];
     }
 }
