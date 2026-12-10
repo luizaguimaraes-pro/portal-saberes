@@ -1,0 +1,78 @@
+/* Áreas do acervo: lista com o formulário do portal ao lado e tela de edição em duas colunas.
+   Prefixo body.ps-painel.ps-painel: mesmo peso das regras do painel (painel.css / editor.css). */
+
+/* ---- Lista ---- */
+body.taxonomy-area_saber #col-left .form-wrap,
+body.taxonomy-area_saber #addtag,
+body.taxonomy-area_saber .form-wrap > h2,
+body.taxonomy-area_saber #col-left .form-wrap > p,
+body.taxonomy-area_saber .inline-edit-row { display: none !important; }
+
+/* Lista com a largura toda; criar fica numa tela própria (Adicionar área) */
+body.ps-painel.ps-painel.taxonomy-area_saber #col-left,
+body.ps-painel.ps-painel.taxonomy-area_saber #col-right { float: none; width: auto; }
+body.ps-painel.ps-painel.taxonomy-area_saber #col-left .col-wrap,
+body.ps-painel.ps-painel.taxonomy-area_saber #col-right .col-wrap { padding: 0; }
+body.ps-painel.ps-painel.taxonomy-area_saber #col-left .form-wrap { margin: 0; }
+body.ps-painel.ps-painel.taxonomy-area_saber #col-left .ps-alerta { margin: 0 0 16px; }
+
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-ps_capa { width: 76px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-slug { width: 150px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-posts { width: 104px; text-align: right; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-name { width: 270px; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description { color: var(--ps-grafite); }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description,
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-description p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table td.column-slug { color: var(--ps-cinza); font-size: 13px; word-break: break-all; }
+body.ps-painel.ps-painel.taxonomy-area_saber .row-actions { flex-wrap: nowrap; }
+
+body.ps-painel.ps-painel .ps-miniatura { display: block; width: 64px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--ps-papel-2); }
+body.ps-painel.ps-painel .ps-sem-capa { display: grid; place-items: center; font: 500 20px/1 var(--ps-serifa); color: var(--ps-cinza); border: 1px dashed rgba(24, 22, 19, .25); box-sizing: border-box; }
+
+/* ---- Formulário (criar e editar); espaçamento comum em editor.css (.ps-form-cartoes) ---- */
+
+/* Endereço: um campo só, com o começo do link dentro da mesma borda */
+body.ps-painel.ps-painel .ps-endereco { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; border: 1px solid rgba(24, 22, 19, .22); border-radius: 10px;
+  background: #fff; cursor: text; transition: border-color .15s, box-shadow .15s; }
+body.ps-painel.ps-painel .ps-endereco:hover { border-color: rgba(24, 22, 19, .4); }
+body.ps-painel.ps-painel .ps-endereco:focus-within { border-color: var(--ps-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); }
+body.ps-painel.ps-painel .ps-endereco > span { flex: none; padding: 0 0 0 14px; font: 500 16px/1.45 var(--ps-sans); color: var(--ps-cinza); white-space: nowrap; user-select: none; }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .ps-endereco > input { flex: 1; min-width: 0; min-height: 44px; padding: 11px 14px 11px 1px;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; outline: none; }
+/* Erro e "Não informar" ficam na borda do conjunto */
+body.ps-painel.ps-painel .campo.com-erro .ps-endereco { border-color: var(--pc-erro); background: var(--pc-erro-fundo); }
+body.ps-painel.ps-painel .campo.recusado .ps-endereco { border-style: dashed; border-color: rgba(24, 22, 19, .3); cursor: not-allowed;
+  background: repeating-linear-gradient(-45deg, var(--ps-papel-2), var(--ps-papel-2) 6px, var(--ps-papel) 6px, var(--ps-papel) 12px); }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.recusado .ps-endereco > input,
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.com-erro .ps-endereco > input { border: 0; background: transparent; box-shadow: none; }
+
+body.ps-painel.ps-painel .ps-area-link { margin: 0 0 14px; }
+body.ps-painel.ps-painel .ps-area-link a { font-weight: 600; color: var(--ps-tinta); text-underline-offset: 4px; }
+body.ps-painel.ps-painel .ps-area-editar .ps-lixeira { margin: 14px 0 0; text-align: center; }
+body.ps-painel.ps-painel .ps-cancelar a { color: var(--ps-grafite); }
+
+/* Prévia do cartão da página inicial */
+body.ps-painel.ps-painel .ps-previa-cartao { position: relative; display: grid; align-items: end; aspect-ratio: 16 / 10; margin: 0 0 20px; overflow: hidden;
+  border-radius: var(--ps-raio); background: var(--ps-grafite); color: #fff; isolation: isolate; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-imagem { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; transition: opacity .2s; }
+body.ps-painel.ps-painel .ps-previa-cartao::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(24, 22, 19, .82), rgba(24, 22, 19, .1) 70%); }
+body.ps-painel.ps-painel .ps-previa-cartao figcaption { display: grid; gap: 4px; padding: 16px; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-rotulo { font-size: 12px; font-weight: 600; opacity: .85; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-rotulo:empty { display: none; }
+body.ps-painel.ps-painel .ps-previa-cartao .previa-nome { font: 500 24px/1.15 var(--ps-serifa); }
+body.ps-painel.ps-painel .ps-previa-cartao.claro { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-previa-cartao.claro::after { background: linear-gradient(to top, rgba(250, 248, 243, .9), rgba(250, 248, 243, .1) 70%); }
+
+/* Capa: envio seguro */
+body.ps-painel.ps-painel .ps-capa .seletor { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+body.ps-painel.ps-painel .ps-capa.recusado .soltar { cursor: not-allowed; opacity: .55; border-style: dashed; background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(24, 22, 19, .04) 6px 12px); }
+body.ps-painel.ps-painel .ps-capa .fichas:empty { display: none; }
+
+
+
+/* Celular: o WordPress põe a 2ª coluna ao lado da caixa de marcar e joga da 3ª em diante para a linha de baixo.
+   Aqui a capa é a 2ª e o Nome a 3ª: a capa sai (continua na tela da área) e o Nome volta para o lado da caixa. */
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-ps_capa { display: none; }
+  body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table tbody tr .column-primary { flex: 1 1 0; min-width: 0; width: auto; }
+}

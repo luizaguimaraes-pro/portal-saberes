@@ -1,0 +1,230 @@
+# Ambiente Vozes do Tempo: WordPress Multisite + MariaDB + MinIO (mídia).
+# Configuração em .env (copie de .env.example). Subir: docker compose up -d
+# Acesso: ${PS_PROTOCOLO}://${PS_DOMINIO}/  (rede)  e  /xokleng/, /kaingang/, /guarani/ (povos)
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${PS_DB_NOME}
+  WORDPRESS_DB_USER: ${PS_DB_USUARIO}
+  WORDPRESS_DB_PASSWORD: ${PS_DB_SENHA}
+  # Chaves de sessão (scripts/regenerar-segredos.sh). Ficam aqui para o site, o trabalhador da fila e o WP-CLI
+  # assinarem cookies e nonces com as MESMAS chaves. Vazias, o WordPress usa as que guarda no banco
+  # (getenv_docker trata variável vazia como definida: o padrão do wp-config.php não entra).
+  WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
+  WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
+  WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
+  WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
+  WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
+  WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
+  WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
+  WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
+  # Multisite e ambiente lidos das variáveis (nada fixo no wp-config.php)
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', getenv('PS_AMBIENTE') ?: 'production');
+    define('WP_ALLOW_MULTISITE', true);
+    define('MULTISITE', true);
+    define('SUBDOMAIN_INSTALL', false);
+    define('DOMAIN_CURRENT_SITE', getenv('PS_DOMINIO'));
+    define('PATH_CURRENT_SITE', '/');
+    define('SITE_ID_CURRENT_SITE', 1);
+    define('BLOG_ID_CURRENT_SITE', 1);
+    // Painel não edita PHP de tema/plugin: código só entra por deploy (conta de admin roubada não vira execução de código)
+    define('DISALLOW_FILE_EDIT', true);
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${PS_DB_NOME}
+      MARIADB_USER: ${PS_DB_USUARIO}
+      MARIADB_PASSWORD: ${PS_DB_SENHA}
+      MARIADB_ROOT_PASSWORD: ${PS_DB_SENHA_ROOT}
+    volumes: [db:/var/lib/mysql]
+    networks: [default, midia-interno]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  # Armazenamento de mídia compatível com S3 (em produção pode ser AWS S3, Cloudflare R2 etc.)
+  minio:
+    image: ${PS_MINIO_IMAGEM}
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${PS_MINIO_USUARIO_ROOT}
+      MINIO_ROOT_PASSWORD: ${PS_MINIO_SENHA_ROOT}
+      MINIO_KMS_SECRET_KEY: ${PS_MINIO_KMS_CHAVE}
+    ports:
+      - "${PS_MINIO_PORTA_API:-9000}:9000"              # API: navegadores baixam a mídia pública daqui
+      - "127.0.0.1:${PS_MINIO_PORTA_CONSOLE:-9001}:9001" # console de administração: só nesta máquina
+    volumes: [midia:/data]
+    networks: [default, midia-interno]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 20
+
+  # Cria bucket, regras de acesso e o usuário de serviço do WordPress. Idempotente; roda e sai.
+  minio-init:
+    image: ${PS_MINIO_IMAGEM}
+    depends_on: { minio: { condition: service_healthy } }
+    env_file: .env
+    entrypoint: ["bash", "/init.sh"]
+    volumes:
+      - ./docker/minio-init.sh:/init.sh:ro
+      - ./docker/minio-politica.json:/politica.json:ro
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+      quarentena-init: { condition: service_completed_successfully }
+      clamav: { condition: service_started }
+    ports: ["${PS_PORTA}:80"]
+    # Só as variáveis que o site usa (sem env_file): senhas root do banco e do MinIO, senha inicial do
+    # administrador e senha de teste nunca chegam ao WordPress. Variável nova lida pelo código entra aqui.
+    environment: &portal-env
+      <<: *wp-env
+      WORDPRESS_DEBUG: ${PS_DEBUG:-0}
+      PS_AMBIENTE: ${PS_AMBIENTE:-}
+      PS_DOMINIO: ${PS_DOMINIO:-}
+      PS_LOGIN_TENTATIVAS: ${PS_LOGIN_TENTATIVAS:-}
+      PS_LOGIN_JANELA_MINUTOS: ${PS_LOGIN_JANELA_MINUTOS:-}
+      PS_PLUGINS_PERMITIDOS: ${PS_PLUGINS_PERMITIDOS:-}
+      PS_SMTP_SENHA: ${PS_SMTP_SENHA:-}
+      PS_CHAVE_CRIPTO: ${PS_CHAVE_CRIPTO:-}
+      PS_CHAVE_CRIPTO_ANTIGA: ${PS_CHAVE_CRIPTO_ANTIGA:-}
+      PS_S3_BUCKET: ${PS_S3_BUCKET:-}
+      PS_S3_REGIAO: ${PS_S3_REGIAO:-}
+      PS_S3_ENDPOINT: ${PS_S3_ENDPOINT:-}
+      PS_S3_ENDPOINT_PUBLICO: ${PS_S3_ENDPOINT_PUBLICO:-}
+      PS_S3_CDN: ${PS_S3_CDN:-}
+      PS_S3_CHAVE: ${PS_S3_CHAVE:-}
+      PS_S3_SEGREDO: ${PS_S3_SEGREDO:-}
+      PS_S3_LINK_MINUTOS: ${PS_S3_LINK_MINUTOS:-}
+      # Envio de material: antivírus e quarentena (fora da pasta pública). A quarentena é um volume
+      # dividido com o trabalhador da fila, que examina e anexa os arquivos fora da requisição.
+      PS_CLAMAV_HOST: clamav
+      PS_CLAMAV_PORTA: "3310"
+      PS_QUARENTENA: /var/ps-quarentena
+    volumes:
+      - quarentena:/var/ps-quarentena
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
+      - ./docker/htaccess-multisite:/var/www/html/.htaccess:ro
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Trabalhador da fila: examina (antivírus, estrutura) e anexa os arquivos enviados fora das requisições
+  # do site, para o WordPress nunca ficar preso esperando. Mesma imagem e variáveis do site; sem porta.
+  # Sai sozinho a cada hora (ou se a memória crescer) e o Docker sobe de novo. Se ele parar, o WP-Cron assume.
+  # Logs: docker compose logs -f fila (uma linha JSON por tarefa).
+  fila:
+    image: wordpress:php8.3-apache
+    user: "33:33"
+    restart: unless-stopped
+    init: true # PID 1 pequeno: repassa o docker stop ao PHP e o serviço para na hora (sem esperar 30 s)
+    depends_on:
+      wordpress: { condition: service_started }
+      quarentena-init: { condition: service_completed_successfully }
+    environment:
+      <<: *portal-env
+      PS_WP_RAIZ: /var/www/html
+    entrypoint: ["php", "-d", "memory_limit=256M", "-d", "max_execution_time=0", "/var/www/html/wp-content/plugins/portal-saberes-core/bin/fila.php"]
+    stop_signal: SIGTERM # a imagem do Apache para com SIGWINCH, que o PHP ignora
+    stop_grace_period: 30s
+    volumes:
+      - quarentena:/var/ps-quarentena
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Trabalhador isolado de mídia: original limpo (sem metadados, sem perder qualidade) e versões para a web
+  # (imagem: WebP web e miniatura; vídeo: H.264 1080p e capa). Lê arquivo de terceiros com ffmpeg, exiftool
+  # e ImageMagick, por isso: só na rede interna (banco e armazenamento; sem internet), raiz só leitura,
+  # sem nenhuma capacidade do kernel, sem ganhar privilégios, com teto de CPU, memória e processos.
+  # Acervo antigo: docker compose run --rm --entrypoint wp setup portal midia processar --rede --url=$PS_DOMINIO (--simular antes)
+  midia:
+    build: ./docker/midia
+    user: "33:33"
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    environment:
+      <<: *portal-env
+      PS_WP_RAIZ: /var/www/html
+    entrypoint: ["php", "-d", "memory_limit=512M", "-d", "max_execution_time=0", "/var/www/html/wp-content/plugins/portal-saberes-core/bin/fila.php", "--midia"]
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    networks: [midia-interno]
+    read_only: true
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    cpus: 2
+    mem_limit: 4g
+    volumes:
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes:ro
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core:ro
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Pasta da quarentena só do www-data (33), sem acesso de mais ninguém. Roda uma vez a cada subida e sai.
+  quarentena-init:
+    image: wordpress:cli-php8.3
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown 33:33 /var/ps-quarentena && chmod 700 /var/ps-quarentena"]
+    volumes: [quarentena:/var/ps-quarentena]
+
+  # Antivírus dos arquivos enviados ao acervo. Só a rede interna fala com ele (sem porta publicada).
+  # Na primeira subida baixa as assinaturas (alguns minutos); até lá o envio é recusado, nunca aceito sem exame.
+  # Usa ~1 a 1,5 GB de RAM. Limites de 1100 MB: o maior arquivo aceito é um vídeo de 1 GB.
+  clamav:
+    image: clamav/clamav:stable
+    environment:
+      CLAMD_CONF_StreamMaxLength: 1100M
+      CLAMD_CONF_MaxScanSize: 1100M
+      CLAMD_CONF_MaxFileSize: 1100M
+      CLAMD_CONF_ReadTimeout: "300"
+      CLAMD_CONF_AlertEncrypted: "yes"
+      CLAMD_CONF_AlertBrokenExecutables: "yes"
+    # ps-teste.ndb: assinatura inofensiva só para testar a cadeia de envio (tests/antivirus-http.sh).
+    # Fica fora da pasta de assinaturas (o /init dá chown nela) e é copiada na partida. Não leve para produção.
+    volumes: [clamav:/var/lib/clamav, ./docker/clamav:/ps-assinaturas:ro]
+    entrypoint: ["/bin/sh", "-c", "cp /ps-assinaturas/*.ndb /var/lib/clamav/ 2>/dev/null; exec /init"]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      retries: 20
+      start_period: 300s
+
+  # Prepara a rede de forma idempotente (instala, ativa plugin/tema, cria os sites dos povos) e sai.
+  setup:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    depends_on: [wordpress]
+    env_file: .env
+    environment: *wp-env
+    volumes:
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
+      - ./docker/setup.sh:/setup.sh:ro
+    entrypoint: ["sh", "/setup.sh"]
+
+networks:
+  # Rede só entre o trabalhador de mídia, o banco e o armazenamento: sem saída para a internet
+  midia-interno:
+    internal: true
+
+volumes:
+  quarentena:
+  clamav:
+  db:
+  wp:
+  midia:

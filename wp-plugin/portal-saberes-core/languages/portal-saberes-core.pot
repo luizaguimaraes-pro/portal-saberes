@@ -1,0 +1,683 @@
+# Copyright (C) 2026 
+# This file is distributed under the same license as the Portal Saberes — Core plugin.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-10T13:37:57+00:00\n"
+"Project-Id-Version: Portal Saberes — Core 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: portal-saberes-core\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: portal-saberes-core.php:3
+msgid "Portal Saberes — Core"
+msgstr ""
+
+#. Description of the plugin
+#: portal-saberes-core.php:4
+msgid "Domínio do portal Vozes do Tempo: povos (tenants), áreas de saberes, acervo, perguntas, painéis da pintura e curadoria. A apresentação fica no tema."
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:29
+#: views/admin/pessoas.php:27
+msgid "Pessoas do povo"
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:101
+#: src/Domain/Pessoas/ConvitePessoa.php:22
+msgid "Escolha um papel da lista."
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:106
+msgid "Não foi possível trocar o papel agora. Tente de novo."
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:118
+msgid "Não foi possível tirar a pessoa do povo agora. Tente de novo."
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:131
+msgid "Esta pessoa não faz parte do povo."
+msgstr ""
+
+#: src/Admin/PessoasPagina.php:145
+msgid "Sem permissão."
+msgstr ""
+
+#: src/Admin/RegistroPagina.php:73
+#, php-format
+msgid "Site removido (nº %d)"
+msgstr ""
+
+#: src/Apresentacao/BotaoComoFazer.php:23
+msgid "Como fazer"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:24
+msgid "Escrever e publicar um saber"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:24
+msgid "Painel · Acervo"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:25
+msgid "Responder um pedido de material"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:25
+msgid "Painel · Pedidos recebidos"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:26
+msgid "Convidar pessoas e trocar o papel"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:26
+msgid "Painel · Pessoas do povo"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:27
+msgid "Mudar os formulários do site"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:27
+msgid "Painel · Formulários"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:28
+msgid "Configurar o site do povo"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:28
+msgid "Painel · Povo deste site"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:29
+msgid "Entrar no portal"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:29
+msgid "Site · Entrar"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:30
+msgid "Enviar material para o acervo"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:30
+msgid "Site · Enviar material"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:31
+msgid "Pedir material em alta resolução"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:31
+msgid "Site · Pedir material"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:50
+msgid "Use o endereço de um vídeo do YouTube, como https://www.youtube.com/watch?v=…"
+msgstr ""
+
+#: src/Domain/Ajuda/ComoFazer.php:50
+msgid "Use no máximo 200 caracteres."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:61
+#: src/Domain/Arquivo/DocumentoOffice.php:73
+msgid "O documento chegou com defeito ou incompleto. Salve de novo e tente enviar."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:66
+#: src/Domain/Arquivo/DocumentoOffice.php:78
+msgid "Este documento está com defeito por dentro e não pode ser conferido com segurança."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:81
+msgid "O documento está protegido por senha. Tire a senha e envie de novo."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:86
+msgid "Este documento fica grande demais quando é aberto e não pode ser conferido."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:103
+#: src/Domain/Arquivo/DocumentoOffice.php:111
+#: src/Domain/Arquivo/DocumentoOffice.php:123
+#: src/Domain/Arquivo/DocumentoOffice.php:175
+#: src/Domain/Arquivo/DocumentoOffice.php:231
+msgid "Este documento tem partes que podem esconder programas, como macros ou objetos embutidos."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:127
+msgid "Este documento busca conteúdo na internet quando é aberto, e isso não é aceito."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:136
+msgid "Este documento tem um comando escondido (DDE) que roda quando ele é aberto."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:184
+msgid "Este documento tem um programa (macro) que roda sozinho quando ele é aberto."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:208
+msgid "Para enviar, salve como PDF (no Word: Arquivo › Salvar como › PDF) e tente de novo."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:213
+msgid "O texto deste documento é grande demais para ser conferido. Divida em documentos menores ou envie como PDF."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:225
+msgid "Não foi possível ler o arquivo."
+msgstr ""
+
+#: src/Domain/Arquivo/DocumentoOffice.php:229
+msgid "Este arquivo termina em .doc, mas não é um documento do Word. Confira se escolheu o arquivo certo."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:20
+msgid "Informe o nome da pessoa."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:20
+msgid "Use pelo menos 3 letras."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:20
+msgid "Use no máximo 120 caracteres."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:21
+msgid "Informe o e-mail da pessoa."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:21
+msgid "Use no máximo 190 caracteres."
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:21
+msgid "Este e-mail parece incompleto. Ele deve ser como nome@provedor.com"
+msgstr ""
+
+#: src/Domain/Pessoas/ConvitePessoa.php:22
+msgid "Escolha o papel da pessoa."
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:41
+msgid "Membro do povo"
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:42
+msgid "Professor indígena"
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:43
+msgid "Colaborador"
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:44
+msgid "Curador"
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:52
+msgid "Vê os saberes do povo e pode enviar material para a curadoria."
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:53
+msgid "Vê também os materiais para professores."
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:54
+msgid "Escreve saberes no painel. A curadoria revisa antes de publicar."
+msgstr ""
+
+#: src/Domain/Pessoas/PapelPovo.php:55
+msgid "Revisa, publica e cuida das pessoas do povo."
+msgstr ""
+
+#: src/Domain/Pessoas/PoliticaPessoas.php:28
+msgid "Você não pode mudar o seu próprio acesso."
+msgstr ""
+
+#: src/Domain/Pessoas/PoliticaPessoas.php:29
+msgid "Esta pessoa tem outro tipo de acesso ao painel. Ele só muda na tela Usuários, pela administração do site."
+msgstr ""
+
+#: src/Domain/Pessoas/PoliticaPessoas.php:30
+msgid "Esta pessoa cuida da administração do site. Só a administração da rede muda o acesso dela."
+msgstr ""
+
+#: src/Domain/Pessoas/PoliticaPessoas.php:31
+msgid "Só a administração do site muda o acesso de quem é da curadoria."
+msgstr ""
+
+#: src/Domain/Pessoas/PoliticaPessoas.php:39
+msgid "Só a administração do site dá o papel de curador."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:78
+msgid "Esta pessoa já faz parte do povo. Troque o papel dela na lista."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:82
+msgid "Não foi possível incluir a pessoa agora. Tente de novo."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:92
+msgid "Não foi possível criar a conta agora. Tente de novo."
+msgstr ""
+
+#. translators: %s: nome do site do povo
+#: src/Infrastructure/PessoasRepository.php:135
+#, php-format
+msgid "Convite para o %s"
+msgstr ""
+
+#. translators: %s: nome da pessoa
+#: src/Infrastructure/PessoasRepository.php:136
+#: src/Infrastructure/PessoasRepository.php:154
+#, php-format
+msgid "Olá, %s."
+msgstr ""
+
+#. translators: 1: nome do site do povo, 2: papel da pessoa (ex.: professor indígena)
+#: src/Infrastructure/PessoasRepository.php:138
+#, php-format
+msgid "Você recebeu um convite para participar do %1$s como %2$s."
+msgstr ""
+
+#. translators: %d: horas de validade do link
+#: src/Infrastructure/PessoasRepository.php:139
+#, php-format
+msgid "Para começar, crie a sua senha pelo link abaixo. Ele vale por %d horas e só pode ser usado uma vez:"
+msgstr ""
+
+#. translators: %s: e-mail da pessoa
+#: src/Infrastructure/PessoasRepository.php:143
+#, php-format
+msgid "Depois, entre com o seu e-mail (%s) e a senha que você criou."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:144
+msgid "Não esperava este convite? Pode ignorar este e-mail."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:146
+#: src/Infrastructure/PessoasRepository.php:161
+msgid "— "
+msgstr ""
+
+#. translators: %s: nome do site do povo
+#: src/Infrastructure/PessoasRepository.php:153
+#, php-format
+msgid "Você agora faz parte do %s"
+msgstr ""
+
+#. translators: 1: nome do site do povo, 2: papel da pessoa
+#: src/Infrastructure/PessoasRepository.php:156
+#, php-format
+msgid "Você agora faz parte do %1$s como %2$s."
+msgstr ""
+
+#: src/Infrastructure/PessoasRepository.php:157
+msgid "Entre com a mesma conta e a mesma senha que você já usa no portal:"
+msgstr ""
+
+#: views/admin/editor/_arquivos.php:16
+msgid "Um arquivo não pôde ser guardado"
+msgid_plural "Alguns arquivos não puderam ser guardados"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/admin/editor/_arquivos.php:25
+msgid "Guardando na biblioteca…"
+msgstr ""
+
+#: views/admin/editor/_arquivos.php:28
+msgid "Os arquivos ficam prontos em instantes. Você pode continuar editando."
+msgstr ""
+
+#: views/admin/pessoas.php:9
+msgid "Convite enviado. A pessoa recebe um e-mail para criar a senha. Se não chegar, peça para ela olhar a pasta de spam."
+msgstr ""
+
+#: views/admin/pessoas.php:9
+msgid "A pessoa já tinha conta no portal e agora faz parte do povo. Ela recebeu um aviso por e-mail."
+msgstr ""
+
+#: views/admin/pessoas.php:10
+msgid "Papel trocado. A mudança já vale para a pessoa."
+msgstr ""
+
+#: views/admin/pessoas.php:10
+msgid "A pessoa saiu do povo. A conta dela continua valendo nos outros povos."
+msgstr ""
+
+#: views/admin/pessoas.php:12
+msgid "Outro acesso"
+msgstr ""
+
+#: views/admin/pessoas.php:13
+msgid "Administração"
+msgstr ""
+
+#: views/admin/pessoas.php:27
+msgid "Quem faz parte deste povo e o que cada pessoa pode fazer no portal. Convide pelo e-mail: a pessoa recebe um link para criar a senha."
+msgstr ""
+
+#: views/admin/pessoas.php:40
+#: views/admin/pessoas.php:41
+msgid "Buscar pessoas"
+msgstr ""
+
+#: views/admin/pessoas.php:41
+msgid "Nome ou e-mail"
+msgstr ""
+
+#. translators: %d: número de pessoas
+#: views/admin/pessoas.php:43
+#, php-format
+msgid "%d pessoa encontrada"
+msgid_plural "%d pessoas encontradas"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: número de pessoas
+#: views/admin/pessoas.php:43
+#, php-format
+msgid "%d pessoa no povo"
+msgid_plural "%d pessoas no povo"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/admin/pessoas.php:45
+msgid "Pessoa"
+msgstr ""
+
+#: views/admin/pessoas.php:45
+#: views/admin/pessoas.php:64
+msgid "Papel"
+msgstr ""
+
+#: views/admin/pessoas.php:45
+#: views/admin/pessoas.php:81
+msgid "Ações"
+msgstr ""
+
+#: views/admin/pessoas.php:48
+msgid "Ninguém encontrado"
+msgstr ""
+
+#: views/admin/pessoas.php:48
+msgid "Ninguém no povo ainda"
+msgstr ""
+
+#: views/admin/pessoas.php:49
+msgid "Confira o nome ou o e-mail buscado."
+msgstr ""
+
+#: views/admin/pessoas.php:49
+msgid "Convide a primeira pessoa no quadro “Convidar pessoa”."
+msgstr ""
+
+#: views/admin/pessoas.php:62
+msgid "Mostrar detalhes"
+msgstr ""
+
+#. translators: %s: nome da pessoa
+#: views/admin/pessoas.php:71
+#, php-format
+msgid "Papel de %s"
+msgstr ""
+
+#: views/admin/pessoas.php:77
+msgid "Salvar"
+msgstr ""
+
+#. translators: %s: nome da pessoa. Título|texto|botão do diálogo de confirmação, separados por |
+#: views/admin/pessoas.php:84
+#, php-format
+msgid "Tirar %s do povo?|A pessoa deixa de ver os conteúdos só do povo e de usar o painel deste site. A conta continua valendo nos outros povos, e você pode convidar de novo depois.|Tirar do povo"
+msgstr ""
+
+#: views/admin/pessoas.php:87
+msgid "Tirar do povo"
+msgstr ""
+
+#: views/admin/pessoas.php:102
+msgid "Convidar pessoa"
+msgstr ""
+
+#: views/admin/pessoas.php:109
+msgid "Como a pessoa é chamada no portal."
+msgstr ""
+
+#: views/admin/pessoas.php:109
+msgid "Maria Kaingang"
+msgstr ""
+
+#: views/admin/pessoas.php:111
+msgid "O convite chega neste e-mail. Se a pessoa já tem conta no portal, ela só passa a fazer parte deste povo."
+msgstr ""
+
+#: views/admin/pessoas.php:116
+msgid "O que a pessoa pode fazer. Dá para trocar depois."
+msgstr ""
+
+#: views/admin/pessoas.php:118
+msgid "Enviando o convite…"
+msgstr ""
+
+#: views/admin/pessoas.php:118
+msgid "Enviar convite"
+msgstr ""
+
+#: views/admin/pessoas.php:122
+msgid "O que cada papel faz"
+msgstr ""
+
+#: views/admin/rede/ajuda.php:12
+msgid "Para as equipes de cada povo, nas telas do painel. O botão “Como fazer” aparece no topo da tela."
+msgstr ""
+
+#: views/admin/rede/ajuda.php:13
+msgid "Para a comunidade, nas telas de entrar, enviar e pedir material."
+msgstr ""
+
+#: views/admin/rede/ajuda.php:17
+msgid "Vídeos do painel"
+msgstr ""
+
+#: views/admin/rede/ajuda.php:17
+msgid "Vídeos do site"
+msgstr ""
+
+#: views/admin/rede/ajuda.php:18
+msgid "Use vídeos curtos, de até 3 minutos, publicados no YouTube como “não listado”. Com “Não informar”, a tela fica sem o botão."
+msgstr ""
+
+#: views/admin/rede/ajuda.php:22
+msgid "Aparece em "
+msgstr ""
+
+#: views/admin/registro.php:17
+msgid "Hoje"
+msgstr ""
+
+#: views/admin/registro.php:17
+msgid "Últimos 7 dias"
+msgstr ""
+
+#: views/admin/registro.php:18
+msgid "Últimos 30 dias"
+msgstr ""
+
+#: views/admin/registro.php:18
+msgid "Últimos 90 dias"
+msgstr ""
+
+#: views/admin/registro.php:19
+#: views/admin/registro.php:79
+msgid "Configurações da rede"
+msgstr ""
+
+#: views/admin/registro.php:26
+#: views/admin/registro.php:77
+#: views/admin/registro.php:144
+#: views/admin/registro.php:166
+msgid "Onde"
+msgstr ""
+
+#: views/admin/registro.php:29
+msgid "O que"
+msgstr ""
+
+#: views/admin/registro.php:32
+#: views/admin/registro.php:95
+#: views/admin/registro.php:145
+#: views/admin/registro.php:167
+msgid "Quem"
+msgstr ""
+
+#: views/admin/registro.php:35
+#: views/admin/registro.php:104
+#: views/admin/registro.php:145
+#: views/admin/registro.php:168
+msgid "Quando"
+msgstr ""
+
+#: views/admin/registro.php:47
+#: views/admin/registro.php:48
+msgid "Anterior"
+msgstr ""
+
+#: views/admin/registro.php:53
+#: views/admin/registro.php:55
+msgid "Página"
+msgstr ""
+
+#: views/admin/registro.php:59
+#: views/admin/registro.php:60
+msgid "Próxima"
+msgstr ""
+
+#: views/admin/registro.php:65
+msgid "Registro de alterações"
+msgstr ""
+
+#. translators: %d: dias que o registro fica guardado
+#: views/admin/registro.php:67
+#, php-format
+msgid "Quem mudou as configurações da rede e dos sites, quando e o quê. Senhas nunca aparecem aqui. O registro guarda os últimos %d dias."
+msgstr ""
+
+#: views/admin/registro.php:70
+msgid "Um dos filtros do link não existe mais e foi deixado de lado."
+msgstr ""
+
+#: views/admin/registro.php:73
+msgid "Filtrar o registro"
+msgstr ""
+
+#: views/admin/registro.php:79
+msgid "Rede e todos os sites"
+msgstr ""
+
+#: views/admin/registro.php:86
+#: views/admin/registro.php:144
+msgid "O que foi feito"
+msgstr ""
+
+#: views/admin/registro.php:88
+msgid "Todas as ações"
+msgstr ""
+
+#: views/admin/registro.php:97
+msgid "Todas as pessoas"
+msgstr ""
+
+#: views/admin/registro.php:106
+msgid "Qualquer data"
+msgstr ""
+
+#: views/admin/registro.php:113
+msgid "Filtrar"
+msgstr ""
+
+#: views/admin/registro.php:115
+msgid "Limpar filtros"
+msgstr ""
+
+#: views/admin/registro.php:123
+msgid "Nenhuma alteração"
+msgstr ""
+
+#. translators: %d: total de alterações
+#: views/admin/registro.php:125
+#, php-format
+msgid "<strong>%d</strong> alteração"
+msgid_plural "<strong>%d</strong> alterações"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: primeiro item, 2: último item, 3: total de alterações
+#: views/admin/registro.php:129
+#, php-format
+msgid "Mostrando <strong>%1$d–%2$d</strong> de <strong>%3$d</strong> alteração"
+msgid_plural "Mostrando <strong>%1$d–%2$d</strong> de <strong>%3$d</strong> alterações"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/admin/registro.php:133
+msgid "Filtros ligados"
+msgstr ""
+
+#: views/admin/registro.php:136
+msgid "(tirar este filtro)"
+msgstr ""
+
+#: views/admin/registro.php:151
+msgid "Esta página não existe"
+msgstr ""
+
+#: views/admin/registro.php:152
+msgid "Voltar para a primeira página"
+msgstr ""
+
+#: views/admin/registro.php:154
+msgid "Nenhuma alteração com esses filtros"
+msgstr ""
+
+#: views/admin/registro.php:155
+msgid "Tire um dos filtros acima ou escolha um período maior."
+msgstr ""
+
+#: views/admin/registro.php:157
+msgid "Nenhuma alteração ainda"
+msgstr ""
+
+#: views/admin/registro.php:158
+msgid "Quando alguém salvar uma configuração, ela aparece aqui."
+msgstr ""
+
+#: views/admin/registro.php:175
+msgid "Páginas do registro"
+msgstr ""
+
+#: views/admin/registro.php:179
+msgid "Por página"
+msgstr ""
+
+#: views/admin/registro.php:185
+msgid "Aplicar"
+msgstr ""

@@ -1,0 +1,347 @@
+/* Painel do acervo com a identidade do portal (Newsreader + Manrope, papel, tinta, urucum).
+   Tudo preso a body.ps-painel (classe dobrada: vence o núcleo e plugins sem !important).
+   Carregado por último; estilos de plugins de fora já foram tirados destas telas (Apresentacao\Blindagem). */
+
+body.ps-painel {
+  --ps-papel: #FAF8F3; --ps-papel-2: #F1ECE2; --ps-tinta: #181613; --ps-grafite: #3D3833; --ps-cinza: #6F675E;
+  --ps-urucum: #B83E22; --ps-urucum-escuro: #8F2F19; --ps-ok: #2F5D3A; --ps-ok-fundo: #E9F1E7; --ps-ocre: #8A6417; --ps-ocre-fundo: #F6EEDB;
+  --ps-fio: 1px solid rgba(24, 22, 19, .12); --ps-raio: 10px;
+  --ps-serifa: "Newsreader", Georgia, serif; --ps-sans: "Manrope", system-ui, sans-serif;
+}
+body.ps-painel.ps-painel, body.ps-painel.ps-painel #wpcontent, body.ps-painel.ps-painel #wpbody-content { background: var(--ps-papel); color: var(--ps-tinta); font-family: var(--ps-sans); }
+body.ps-painel.ps-painel #wpbody-content .wrap { margin: 28px 32px 0 12px; }
+body.ps-painel.ps-painel a { color: var(--ps-tinta); }
+body.ps-painel.ps-painel a:hover, body.ps-painel.ps-painel a:focus { color: var(--ps-urucum); }
+body.ps-painel.ps-painel :focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+/* Títulos */
+body.ps-painel.ps-painel .wrap h1, body.ps-painel.ps-painel .wrap .wp-heading-inline {
+  font: 500 34px/1.1 var(--ps-serifa); letter-spacing: -.01em; color: var(--ps-tinta); margin: 0 12px 6px 0; padding: 0; }
+body.ps-painel.ps-painel .wrap h2 { font-family: var(--ps-serifa); font-weight: 500; }
+body.ps-painel.ps-painel .wp-header-end { border-color: transparent; margin-bottom: 18px; }
+
+/* Botões: tinta como o botão do topo do site; contorno para os secundários */
+body.ps-painel.ps-painel.wp-core-ui .button, body.ps-painel.ps-painel .page-title-action {
+  min-height: 38px; padding: 0 16px; line-height: 36px; border-radius: 999px; font: 600 14px/36px var(--ps-sans);
+  color: var(--ps-tinta); background: #fff; border: 1px solid rgba(24, 22, 19, .3); box-shadow: none; text-shadow: none; transition: background-color .15s, border-color .15s, color .15s; }
+body.ps-painel.ps-painel.wp-core-ui .button:hover, body.ps-painel.ps-painel .page-title-action:hover { background: var(--ps-papel-2); border-color: var(--ps-tinta); color: var(--ps-tinta); }
+body.ps-painel.ps-painel.wp-core-ui .button-primary, body.ps-painel.ps-painel .page-title-action { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel.wp-core-ui .button-primary:hover, body.ps-painel.ps-painel .page-title-action:hover { background: var(--ps-urucum); border-color: var(--ps-urucum); color: #fff; }
+body.ps-painel.ps-painel .page-title-action { top: -6px; margin-left: 4px; }
+
+/* Cabeçalho padrão (Cabecalho.php / cabecalho.js): título e frase à esquerda, ação principal à direita */
+body.ps-painel.ps-painel .ps-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin: 8px 0 20px; }
+body.ps-painel.ps-painel .ps-cabecalho-texto { flex: 1 1 420px; min-width: 0; }
+body.ps-painel.ps-painel .ps-cabecalho h1 { margin: 0; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-descricao { max-width: 68ch; margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-cabecalho .subtitle { display: block; margin: 6px 0 0; padding: 0; font-size: 14px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-cabecalho-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+body.ps-painel.ps-painel .ps-cabecalho-acoes .page-title-action, body.ps-painel.ps-painel .ps-cabecalho-acoes .button { position: static; top: auto; margin: 0; }
+body.ps-painel.ps-painel .ps-cabecalho + .wp-header-end { margin: 0; }
+/* Sem JS a frase e o botão ficam acima do título; com JS, título e botão só aparecem já montados (sem pular) */
+body.ps-painel.ps-painel #wpbody-content > .ps-cab-dados { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 0; }
+body.ps-painel.ps-painel #wpbody-content > .ps-cab-dados .ps-descricao { margin: 0; }
+.ps-cab-montando body.ps-painel #wpbody-content > .ps-cab-dados,
+.ps-cab-montando body.ps-painel #wpbody-content > .wrap > h1,
+.ps-cab-montando body.ps-painel #wpbody-content > .wrap > .page-title-action { visibility: hidden; }
+
+/* Linha de ferramentas: filtros (abas) à esquerda, busca à direita, na mesma altura em todas as telas */
+body.ps-painel.ps-painel .wrap > .subsubsub { float: left; margin: 0 0 16px; }
+body.ps-painel.ps-painel .wrap .search-box { float: right; display: flex; gap: 8px; margin: 0 0 16px; height: auto; position: static; }
+body.ps-painel.ps-painel .wrap .search-box input[type="search"] { margin: 0; }
+body.ps-painel.ps-painel .wrap .tablenav, body.ps-painel.ps-painel .wrap > .wp-list-table, body.ps-painel.ps-painel .wrap form > .wp-list-table { clear: both; }
+
+/* Abas de situação (Todos / Publicados / Pendentes) */
+body.ps-painel.ps-painel .subsubsub { display: flex; flex-wrap: wrap; gap: 6px; float: none; margin: 4px 0 14px; color: transparent; font-size: 14px; }
+body.ps-painel.ps-painel .subsubsub li { color: transparent; }
+body.ps-painel.ps-painel .subsubsub a { display: inline-flex; gap: 6px; padding: 6px 14px; border-radius: 999px; border: var(--ps-fio); background: #fff; font-weight: 600; text-decoration: none; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .subsubsub a .count { color: var(--ps-cinza); font-weight: 500; }
+body.ps-painel.ps-painel .subsubsub a.current { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .subsubsub a.current .count { color: rgba(255, 255, 255, .7); }
+
+/* Campos de filtro e busca: mesmos campos do site */
+body.ps-painel.ps-painel input[type="text"], body.ps-painel.ps-painel input[type="search"], body.ps-painel.ps-painel input[type="email"],
+body.ps-painel.ps-painel input[type="number"], body.ps-painel.ps-painel input[type="url"], body.ps-painel.ps-painel textarea, body.ps-painel.ps-painel select {
+  min-height: 38px; border-radius: 8px; border: 1px solid rgba(24, 22, 19, .3); background-color: #fff; color: var(--ps-tinta); font-family: var(--ps-sans); box-shadow: none; }
+body.ps-painel.ps-painel input:focus, body.ps-painel.ps-painel textarea:focus, body.ps-painel.ps-painel select:focus { border-color: var(--ps-tinta); box-shadow: 0 0 0 3px rgba(184, 62, 34, .22); outline: none; }
+body.ps-painel.ps-painel .search-box input[type="search"] { min-width: 240px; }
+body.ps-painel.ps-painel .tablenav { height: auto; margin: 10px 0 12px; }
+body.ps-painel.ps-painel .tablenav .displaying-num { color: var(--ps-cinza); }
+
+/* Tabela: cartão de papel, linhas separadas por fio, sem listras */
+/* Sem overflow:hidden (cortaria listas abertas dentro da tabela): os cantos arredondados ficam nas células das pontas */
+body.ps-painel.ps-painel .wp-list-table > :first-child > tr:first-child > :first-child { border-top-left-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :first-child > tr:first-child > :last-child { border-top-right-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :last-child > tr:last-child > :first-child { border-bottom-left-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :last-child > tr:last-child > :last-child { border-bottom-right-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); border-spacing: 0; }
+body.ps-painel.ps-painel .wp-list-table thead th, body.ps-painel.ps-painel .wp-list-table thead td,
+body.ps-painel.ps-painel .wp-list-table tfoot th, body.ps-painel.ps-painel .wp-list-table tfoot td { background: var(--ps-papel); border-color: rgba(24, 22, 19, .1); font-weight: 700; font-size: 13px; color: var(--ps-grafite); padding-top: 12px; padding-bottom: 12px; }
+body.ps-painel.ps-painel .wp-list-table thead a, body.ps-painel.ps-painel .wp-list-table tfoot a { color: var(--ps-grafite); }
+body.ps-painel.ps-painel .striped > tbody > :nth-child(odd), body.ps-painel.ps-painel .wp-list-table tbody tr { background: #fff; }
+body.ps-painel.ps-painel .wp-list-table tbody tr:hover { background: var(--ps-papel); }
+body.ps-painel.ps-painel .wp-list-table tbody td, body.ps-painel.ps-painel .wp-list-table tbody th { border-top: var(--ps-fio); padding-top: 14px; padding-bottom: 14px; color: var(--ps-grafite); font-size: 14px; }
+/* Respiro lateral igual em todas as tabelas: 1ª célula e coluna de seleção afastadas da borda arredondada */
+body.ps-painel.ps-painel .wp-list-table tr > :first-child { padding-left: 20px; }
+body.ps-painel.ps-painel .wp-list-table .check-column { width: 52px; padding-left: 20px; padding-right: 0; vertical-align: top; }
+body.ps-painel.ps-painel .wp-list-table thead .check-column, body.ps-painel.ps-painel .wp-list-table tfoot .check-column { vertical-align: middle; }
+body.ps-painel.ps-painel .wp-list-table .check-column input[type="checkbox"] { margin: 0; }
+body.ps-painel.ps-painel .wp-list-table tbody .check-column input[type="checkbox"] { margin-top: 4px; } /* alinha com a 1ª linha do título */
+body.ps-painel.ps-painel .wp-list-table .row-title { font: 600 18px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .wp-list-table .row-title:hover { color: var(--ps-urucum); }
+body.ps-painel.ps-painel .row-actions { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .row-actions .trash a, body.ps-painel.ps-painel .row-actions .delete a { color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .wp-list-table .column-date { color: var(--ps-cinza); font-size: 13px; }
+body.ps-painel.ps-painel .wp-list-table [class*="column-taxonomy"] a { display: inline-block; padding: 2px 10px; margin: 0 4px 4px 0; border-radius: 999px; background: var(--ps-papel-2); text-decoration: none; font-size: 13px; font-weight: 600; color: var(--ps-grafite); }
+/* Controles próprios: seleção, caixa de marcar e escolha única (sem a aparência padrão do navegador) */
+body.ps-painel.ps-painel select { appearance: none; -webkit-appearance: none; padding: 0 38px 0 12px; line-height: 36px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23181613' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; }
+body.ps-painel.ps-painel select:hover { border-color: var(--ps-tinta); }
+body.ps-painel.ps-painel select[multiple] { background-image: none; padding: 6px; }
+/* Checkbox e rádio: componente único do portal (assets/css/componentes.css), igual ao site */
+body.ps-painel.ps-painel .leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Rascunho que chegou pelo envio: faixa de urucum e selo "Pendente" */
+body.ps-painel.ps-painel .wp-list-table tr.status-pending { box-shadow: inset 3px 0 0 var(--ps-urucum); }
+body.ps-painel.ps-painel .post-state { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: var(--ps-urucum); color: #fff; font: 700 11px/1.7 var(--ps-sans); letter-spacing: .02em; vertical-align: 3px; }
+body.ps-painel.ps-painel .post-state::before { content: ""; }
+
+/* Quem pode ver: cada nível com a sua cor */
+body.ps-painel.ps-painel .ps-nivel { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-nivel::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.ps-painel.ps-painel .ps-nivel-publico { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-nivel-povo { background: #FBEDE7; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-nivel-professores { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+
+/* Avisos */
+body.ps-painel.ps-painel .notice { border-radius: 0 var(--ps-raio) var(--ps-raio) 0; box-shadow: none; border-top: var(--ps-fio); border-right: var(--ps-fio); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .notice-success { border-left-color: var(--ps-ok); }
+body.ps-painel.ps-painel .notice-error { border-left-color: var(--ps-urucum); }
+
+/* Áreas (taxonomia): formulário lateral como cartão */
+body.ps-painel.ps-painel #col-left .form-wrap { background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); padding: 18px 20px; }
+body.ps-painel.ps-painel .form-wrap label, body.ps-painel.ps-painel .form-field label { font-weight: 700; }
+
+/* ---- Editor de blocos (criar e editar) ---- */
+body.ps-painel.ps-painel .editor-header, body.ps-painel.ps-painel .interface-interface-skeleton__header { background: var(--ps-papel); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .editor-header .components-button.is-primary,
+body.ps-painel.ps-painel .editor-post-publish-panel .components-button.is-primary { background: var(--ps-tinta); color: #fff; border-radius: 999px; padding: 0 18px; font-family: var(--ps-sans); font-weight: 700; }
+body.ps-painel.ps-painel .editor-header .components-button.is-primary:hover:not(:disabled) { background: var(--ps-urucum); color: #fff; }
+body.ps-painel.ps-painel .editor-header .components-button.is-tertiary,
+body.ps-painel.ps-painel .editor-header .components-button.is-secondary { color: var(--ps-tinta); box-shadow: inset 0 0 0 1px rgba(24, 22, 19, .3); border-radius: 999px; }
+body.ps-painel.ps-painel .editor-document-bar { background: #fff; border-radius: 999px; }
+body.ps-painel.ps-painel .editor-sidebar, body.ps-painel.ps-painel .interface-complementary-area { background: #fff; font-family: var(--ps-sans); }
+body.ps-painel.ps-painel .editor-sidebar .components-panel__header, body.ps-painel.ps-painel .interface-complementary-area-header { background: var(--ps-papel); border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .components-panel__body { border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .components-panel__body-title .components-button { font: 700 14px/1.3 var(--ps-sans); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .components-tab-panel__tabs-item.is-active, body.ps-painel.ps-painel [role="tab"][aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--ps-urucum); color: var(--ps-tinta); }
+/* Caixas do plugin abaixo do conteúdo (Quem pode ver, Envio, Mídia) */
+body.ps-painel.ps-painel .edit-post-meta-boxes-area { background: var(--ps-papel); }
+body.ps-painel.ps-painel .edit-post-meta-boxes-area .postbox { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; margin: 12px 16px; }
+body.ps-painel.ps-painel .postbox .postbox-header { border-bottom: var(--ps-fio); }
+body.ps-painel.ps-painel .postbox .hndle, body.ps-painel.ps-painel .postbox-header h2 { font: 600 17px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .components-checkbox-control__input[type="checkbox"]:checked,
+body.ps-painel.ps-painel .components-form-toggle.is-checked .components-form-toggle__track { background: var(--ps-tinta); border-color: var(--ps-tinta); }
+
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel * { transition: none; } }
+
+/* Celular: cabeçalho, filtros e busca empilhados, ocupando a largura */
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .wrap h1, body.ps-painel.ps-painel .wrap .wp-heading-inline { font-size: 28px; }
+  body.ps-painel.ps-painel .ps-cabecalho-texto { flex-basis: 100%; }
+  body.ps-painel.ps-painel .ps-cabecalho-acoes, body.ps-painel.ps-painel .ps-cabecalho-acoes > * { width: 100%; }
+  body.ps-painel.ps-painel .wrap > .subsubsub { float: none; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; scrollbar-width: none; }
+  body.ps-painel.ps-painel .wrap > .subsubsub a { white-space: nowrap; }
+  body.ps-painel.ps-painel .wrap .search-box { float: none; width: 100%; }
+  body.ps-painel.ps-painel .wrap .search-box input[type="search"] { flex: 1; min-width: 0; width: auto; }
+}
+
+/* Ações de cada linha (Admin/ListaDoAcervo): botões próprios, sempre visíveis, sem as barras "|" do WordPress */
+body.ps-painel.ps-painel .row-actions { position: static; left: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 0; font-size: 0; color: transparent; }
+body.ps-painel.ps-painel .row-actions > span { display: contents; font-size: 0; }
+body.ps-painel.ps-painel .row-actions .ps-acao { display: inline-flex; align-items: center; white-space: nowrap; min-height: 28px; padding: 0 12px; border: 1px solid rgba(24, 22, 19, .18); border-radius: 999px;
+  background: #fff; font: 600 12.5px/1 var(--ps-sans); color: var(--ps-tinta); text-decoration: none; box-shadow: none; transition: background-color .15s, border-color .15s, color .15s; }
+body.ps-painel.ps-painel .row-actions .ps-acao:hover { border-color: var(--ps-tinta); background: var(--ps-papel-2); }
+body.ps-painel.ps-painel .row-actions .ps-acao:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+body.ps-painel.ps-painel .row-actions .ps-acao-perigo { color: #9A2F18; }
+body.ps-painel.ps-painel .row-actions .ps-acao-perigo:hover { border-color: #9A2F18; background: #FBEDE7; color: #9A2F18; }
+body.ps-painel.ps-painel .tablenav .actions { display: flex; align-items: center; gap: 8px; overflow: visible; }
+body.ps-painel.ps-painel .tablenav .lista-caixa.compacta { margin: 0; }
+
+/* Filtros da listagem antes do script da lista própria rodar: o <select> nativo já tem a mesma cara do
+   componente compacto (componentes.css), então a troca no carregamento não pisca. */
+body.ps-painel.ps-painel .tablenav select:not(.lista-nativa) {
+  box-sizing: border-box; width: 190px; min-width: 190px; height: 38px; min-height: 38px; margin: 0; padding: 0 38px 0 14px; line-height: 36px;
+  border: 1px solid rgba(24, 22, 19, .35); border-radius: 999px; background-color: #fff; background-position: right 14px center;
+  font: 600 14px/36px var(--ps-sans); color: var(--ps-tinta); vertical-align: middle; }
+body.ps-painel.ps-painel .tablenav .lista-caixa.compacta { width: 190px; min-width: 190px; height: 38px; }
+
+/* Paginação das listas (servidor): botões em pílula, página atual em destaque */
+body.ps-painel.ps-painel .tablenav-pages { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 6px; }
+body.ps-painel.ps-painel .tablenav-pages .button,
+body.ps-painel.ps-painel .tablenav-pages .tablenav-pages-navspan { display: inline-grid; place-items: center; min-width: 36px; height: 36px; min-height: 36px; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid rgba(24, 22, 19, .25); border-radius: 999px; background: #fff; color: var(--ps-tinta); font: 600 14px/1 var(--ps-sans); text-decoration: none; }
+body.ps-painel.ps-painel .tablenav-pages .button:hover { border-color: var(--ps-tinta); background: var(--ps-papel-2); }
+body.ps-painel.ps-painel .tablenav-pages .tablenav-pages-navspan { opacity: .4; }
+body.ps-painel.ps-painel .tablenav-pages .paging-input { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .tablenav-pages .current-page { width: 52px; height: 36px; min-height: 36px; padding: 0 6px; text-align: center; border-radius: 999px; }
+body.ps-painel.ps-painel .tablenav-pages.one-page .pagination-links { display: none; }
+
+/* Simetria dos controles de barra: botão, seletor compacto e busca com a mesma altura (38px), pílula e alinhados ao centro */
+body.ps-painel.ps-painel.wp-core-ui .button, body.ps-painel.ps-painel .page-title-action { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: var(--pc-altura-barra, 38px); min-height: var(--pc-altura-barra, 38px); vertical-align: middle; }
+body.ps-painel.ps-painel .search-box { display: flex; align-items: center; gap: 8px; }
+body.ps-painel.ps-painel .search-box input[type="search"] { box-sizing: border-box; height: var(--pc-altura-barra, 38px); min-height: var(--pc-altura-barra, 38px); margin: 0; padding: 0 16px;
+  border-radius: 999px; font-size: 14px; }
+body.ps-painel.ps-painel .tablenav .actions { display: inline-flex; align-items: center; gap: 8px; padding: 0; }
+body.ps-painel.ps-painel .tablenav .actions .button { margin: 0; }
+body.ps-painel.ps-painel .tablenav .tablenav-pages { min-height: var(--pc-altura-barra, 38px); }
+body.ps-painel.ps-painel .tablenav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+body.ps-painel.ps-painel .tablenav .tablenav-pages { margin-left: auto; float: none; }
+body.ps-painel.ps-painel .tablenav br.clear { display: none; }
+
+/* ---- Pedidos recebidos ---- */
+body.ps-painel.ps-painel .ps-pedidos-tabela td { vertical-align: top; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(1) { width: 26%; }
+body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(2) { width: 22%; }
+body.ps-painel.ps-painel .ps-pedidos-tabela .ps-col-situacao { width: 230px; }
+body.ps-painel.ps-painel .ps-pedido-data { margin-top: 4px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pedido-nome { display: block; font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-email { display: inline-block; margin-top: 2px; color: var(--ps-grafite); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(24, 22, 19, .3); }
+body.ps-painel.ps-painel .ps-pedido-instituicao { display: block; margin-top: 4px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pedido-finalidade { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--ps-papel-2); font-size: 13px; font-weight: 600; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-mensagem { margin: 8px 0 0; max-width: 60ch; line-height: 1.55; white-space: pre-line; }
+/* Mensagem longa: começo à vista, resto ao abrir */
+body.ps-painel.ps-painel .ps-pedido-mais { margin-top: 6px; }
+body.ps-painel.ps-painel .ps-pedido-mais summary { cursor: pointer; width: fit-content; font-weight: 600; font-size: 13px; color: var(--ps-urucum); text-decoration: underline; text-underline-offset: 3px; }
+body.ps-painel.ps-painel .ps-pedido-mais[open] summary { margin-bottom: 4px; }
+body.ps-painel.ps-painel .ps-pedido-mensagem:has(+ .ps-pedido-mais[open]) { display: none; }
+body.ps-painel.ps-painel .ps-pedido-extras { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font-size: 13px; }
+body.ps-painel.ps-painel .ps-pedido-extras dt { font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-extras dd { margin: 0; }
+body.ps-painel.ps-painel .ps-pedido-situacao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+body.ps-painel.ps-painel .ps-pedido-situacao .lista-caixa { flex: 1 1 130px; min-width: 0; margin: 0; }
+body.ps-painel.ps-painel.ps-painel .ps-pedido-situacao > select[data-lista] { flex: 1 1 130px; min-width: 0; } /* antes do script: mesma largura da lista pronta */
+/* Selo da situação: cor + texto (a cor nunca é a única pista) */
+body.ps-painel.ps-painel .ps-selo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.ps-painel.ps-painel .ps-selo-novo { background: #F9E4DD; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-selo-em-analise { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-selo-atendido { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-selo-recusado { background: var(--ps-papel-2); color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-selo-celular { display: none; }
+/* ---- Pessoas do povo (mesma tabela e selos dos pedidos; papel = cor + texto) ---- */
+body.ps-painel.ps-painel .ps-pessoas-tabela td { vertical-align: middle; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-papel { width: 300px; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-acoes { width: 150px; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-pedido-situacao { margin-top: 0; }
+body.ps-painel.ps-painel .ps-pessoa { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body.ps-painel.ps-painel .ps-pessoa-marca { display: grid; place-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ps-papel-2); color: var(--ps-grafite); font: 700 14px/1 var(--ps-sans); letter-spacing: .02em; }
+body.ps-painel.ps-painel .ps-pessoa-texto { display: grid; min-width: 0; }
+body.ps-painel.ps-painel .ps-pessoa-trava { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoa-tirar { color: var(--ps-urucum-escuro); font-weight: 600; }
+body.ps-painel.ps-painel .ps-pessoa-sem-acao { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoas-conta { margin: 0 0 12px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoas-busca .search-box { float: none; display: flex; gap: 8px; margin: 0 0 10px; }
+body.ps-painel.ps-painel .ps-pessoas-busca { margin: 0; }
+body.ps-painel.ps-painel .ps-pessoas-lista { min-width: 0; } /* busca, contagem e tabela juntas: o espaço da grade do editor fica só entre blocos */
+body.ps-painel.ps-painel .ps-pessoas-tabela { margin-top: 0; }
+/* E-mail longo não invade a coluna ao lado: corta com reticências e mostra inteiro ao passar o mouse */
+body.ps-painel.ps-painel .ps-pessoa-texto .ps-pedido-email { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-pessoas-busca input[type="search"] { flex: 1 1 auto; min-width: 0; }
+body.ps-painel.ps-painel .ps-selo-papel-membro { background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-selo-papel-professor { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-selo-papel-colaborador { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-selo-papel-curador { background: #F9E4DD; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-selo-papel-admin { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-selo-papel-outro { background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-papeis { display: grid; gap: 6px; margin: 0; }
+body.ps-painel.ps-painel .ps-papeis dt { margin-top: 8px; }
+body.ps-painel.ps-painel .ps-papeis dt:first-child { margin-top: 0; }
+body.ps-painel.ps-painel .ps-papeis dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-papel, body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-acoes { width: auto; }
+  body.ps-painel.ps-painel .ps-pessoas-tabela td.ps-col-papel > .ps-selo { display: none; }
+  body.ps-painel.ps-painel .ps-pessoas-tabela .ps-selo-celular { margin-left: 50px; }
+  /* A seta de abrir a linha fica no canto: o nome não passa por baixo dela */
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td.column-primary { padding-right: 52px; }
+}
+/* Lista vazia */
+body.ps-painel.ps-painel .ps-vazio { display: grid; gap: 4px; justify-items: center; padding: 40px 16px; text-align: center; }
+body.ps-painel.ps-painel .ps-vazio strong { font: 500 20px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-vazio span { color: var(--ps-cinza); }
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(n), body.ps-painel.ps-painel .ps-pedidos-tabela .ps-col-situacao { width: auto; }
+  body.ps-painel.ps-painel .ps-selo-celular { display: inline-flex; margin-top: 8px; }
+  body.ps-painel.ps-painel .ps-pedidos-tabela td.ps-col-situacao > .ps-selo { display: none; }
+  body.ps-painel.ps-painel .ps-pedido-situacao { margin-top: 0; }
+}
+@media (max-width: 782px) {
+  /* Sem coluna de seleção, a 2ª coluna ("Quem pediu") não entra no td:nth-child(n+3) do WordPress e espreme o título ao abrir */
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td.column-primary,
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary) { flex: 1 0 100%; width: 100%; box-sizing: border-box; }
+  /* 1ª coluna sem rótulo por cima (é o título do pedido); as demais mostram o nome da coluna acima do valor */
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) td.column-primary::before { content: none; }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary) { padding-left: 20px; padding-right: 20px; padding-top: 32px; }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary)::before { left: 20px; top: 10px; width: auto; font-weight: 700; font-size: 12px; color: var(--ps-cinza); }
+}
+
+/* Registro de alterações (rede) */
+body.ps-painel.ps-painel .ps-registro-campos { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-registro-tabela .ps-col-quando { width: 180px; }
+@media (max-width: 782px) {
+  /* Celular: sem botão de abrir a linha, então Onde, Quem e Quando aparecem sempre, embaixo do que foi feito, com o nome da coluna antes */
+  body.ps-painel.ps-painel .ps-registro-tabela th:not(.column-primary) { display: none; }
+  body.ps-painel.ps-painel .ps-registro-tabela .ps-col-quando { width: auto; }
+  body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary) { display: block; flex: 1 0 100%; box-sizing: border-box; padding: 0 20px 4px; border: 0; box-shadow: none; font-size: 13px; color: var(--ps-grafite); }
+  body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary):last-child { padding-bottom: 14px; }
+  body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary)::before { content: attr(data-colname) ": "; position: static; display: inline; width: auto; font-weight: 700; color: var(--ps-tinta); }
+}
+
+/* ---- Registro de alterações: filtros, resumo com filtros ligados e paginação numerada ---- */
+body.ps-painel.ps-painel .ps-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px 16px; align-items: end; margin: 0 0 20px; padding: 18px 20px;
+  background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .ps-alerta + .ps-filtros { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-filtro { display: grid; gap: 6px; min-width: 0; }
+body.ps-painel.ps-painel .ps-filtro label { font-size: 13px; font-weight: 700; color: var(--ps-tinta); }
+/* Lista compacta ocupa a coluna inteira, antes e depois do seletor.js (mesma largura: nada pula) */
+body.ps-painel.ps-painel.ps-painel .ps-filtro select[data-lista],
+body.ps-painel.ps-painel.ps-painel .ps-filtro .lista-caixa.compacta { display: block; width: 100%; min-width: 0; }
+body.ps-painel.ps-painel .ps-filtro .lista-caixa.compacta .lista-botao { width: 100%; }
+body.ps-painel.ps-painel .ps-filtros-acoes { display: flex; gap: 8px; }
+body.ps-painel.ps-painel .ps-filtros-acoes .button { padding: 0 20px; white-space: nowrap; }
+
+body.ps-painel.ps-painel .ps-registro-resumo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
+body.ps-painel.ps-painel .ps-registro-conta { margin: 0; font-size: 14px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-registro-conta strong { color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-filtros-ligados { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+body.ps-painel.ps-painel .ps-filtros-ligados li { margin: 0; }
+body.ps-painel.ps-painel .ps-filtro-ligado { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 14px; border: var(--ps-fio); border-radius: 999px;
+  background: var(--ps-papel-2); color: var(--ps-grafite); font-size: 13px; text-decoration: none; transition: border-color .15s, background-color .15s; }
+body.ps-painel.ps-painel .ps-filtro-ligado strong { color: var(--ps-tinta); font-weight: 700; }
+body.ps-painel.ps-painel .ps-filtro-ligado-x { display: grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(24, 22, 19, .08); color: var(--ps-tinta); font-size: 15px; line-height: 1; }
+body.ps-painel.ps-painel .ps-filtro-ligado:hover { border-color: var(--ps-tinta); background: #fff; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-filtro-ligado:hover .ps-filtro-ligado-x { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-filtro-ligado:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+body.ps-painel.ps-painel .ps-paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 16px 0 0; }
+body.ps-painel.ps-painel .ps-por-pagina { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel.ps-painel .ps-por-pagina :is(select[data-lista], .lista-caixa.compacta) { width: 96px; min-width: 96px; }
+body.ps-painel.ps-painel .ps-paginacao .tablenav-pages { float: none; margin: 0; height: auto; }
+body.ps-painel.ps-painel .ps-paginacao .pagination-links { flex-wrap: wrap; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-seta { gap: 6px; padding: 0 14px; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-atual { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; cursor: default; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-numero:focus-visible, body.ps-painel.ps-painel .ps-paginacao .ps-pagina-seta:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+body.ps-painel.ps-painel .ps-pagina-salto { display: inline-grid; place-items: center; min-width: 24px; color: var(--ps-cinza); }
+
+@media (max-width: 1100px) {
+  body.ps-painel.ps-painel .ps-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ps-painel.ps-painel .ps-filtros-acoes { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  body.ps-painel.ps-painel .ps-filtros { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  body.ps-painel.ps-painel .ps-filtros-acoes .button { flex: 1 1 0; }
+  body.ps-painel.ps-painel .ps-paginacao { justify-content: center; }
+  body.ps-painel.ps-painel .ps-paginacao .ps-pagina-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

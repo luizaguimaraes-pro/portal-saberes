@@ -1,0 +1,735 @@
+{
+ "arqueologia": {
+  "titulo": "Arqueologia",
+  "etiqueta": "Copa · Acervo público",
+  "resumo": "Cada capa preta abre um mini álbum com fotografias de acampamentos, casas tradicionais, pontas de flechas, arcos e artefatos arqueológicos do povo Laklãnõ.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/arqueologia",
+  "tags": [
+   "Acampamento",
+   "Casa tradicional",
+   "Arco e flechas",
+   "Pontas",
+   "Artefatos",
+   "Território Laklãnõ"
+  ],
+  "albuns": [
+   {
+    "titulo": "Acampamentos antigos no Vale do Itajaí · Autoria desconhecida",
+    "totalOriginal": 30,
+    "slides": [
+     "capa-arqueologia.jpg",
+     "https://static.wixstatic.com/media/380868_ae88f48a6d464c86a631744e0f09c652~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_ae88f48a6d464c86a631744e0f09c652~mv2.png",
+     "https://static.wixstatic.com/media/380868_be90296fc9ff413a8335c9fd503d5e29~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_be90296fc9ff413a8335c9fd503d5e29~mv2.png",
+     "https://static.wixstatic.com/media/380868_7af820beb60b4dfba11aa26973ede1aa~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_7af820beb60b4dfba11aa26973ede1aa~mv2.png",
+     "https://static.wixstatic.com/media/380868_72b68f28980f400c8213dc37faaa3775~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_72b68f28980f400c8213dc37faaa3775~mv2.png"
+    ]
+   },
+   {
+    "titulo": "Arco, flechas e pontas (Série I)",
+    "totalOriginal": 8,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_8b219afb11c94ee2b866b08e0555526b~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_8b219afb11c94ee2b866b08e0555526b~mv2.png",
+     "https://static.wixstatic.com/media/380868_c3fce56cd4a44174b8ec44f0c0cc997c~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_c3fce56cd4a44174b8ec44f0c0cc997c~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_f21aafc164234650ac51f76dfb65aa40~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_f21aafc164234650ac51f76dfb65aa40~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Arco, flechas e artefatos (Série II)",
+    "totalOriginal": 27,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_2069b71bff714ec18757b7551fcb3bfa~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_2069b71bff714ec18757b7551fcb3bfa~mv2.png",
+     "https://static.wixstatic.com/media/380868_3876ff71be2f41eb9d810079b19901bb~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_3876ff71be2f41eb9d810079b19901bb~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_9e3490e9e8c84423b32e99e589b9e046~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_9e3490e9e8c84423b32e99e589b9e046~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Artefatos arqueológicos Laklãnõ",
+    "totalOriginal": 4,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_6fed54acf1424a6fbdbf114cdd788f0d~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_6fed54acf1424a6fbdbf114cdd788f0d~mv2.png",
+     "https://static.wixstatic.com/media/380868_76719cf7af79416f80cefb4e3363a985~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_76719cf7af79416f80cefb4e3363a985~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_49d0a191b5e04beebb2f62f6a8b87b6f~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_49d0a191b5e04beebb2f62f6a8b87b6f~mv2.jpg"
+    ]
+   }
+  ]
+ },
+ "arte": {
+  "titulo": "Arte",
+  "etiqueta": "Copa · Artesanato, Desenhos e Danças",
+  "resumo": "Expressões artísticas do povo Laklãnõ Xokleng organizadas em mini álbuns: trançados em fibra de urtiga, cerâmica, colares, grafismos corporais, desenhos contemporâneos e danças.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/arte",
+  "tags": [
+   "Artesanato",
+   "Trama de urtiga",
+   "Cerâmica",
+   "Grafismo",
+   "Marcas familiares",
+   "Danças e cantos"
+  ],
+  "abas": [
+   {
+    "id": "artesanato",
+    "titulo": "Artesanato",
+    "descricao": "Colares, arcos e flechas, miçangas, mantas e cobertas tecidas em fibra de urtiga, cerâmica de argila e vestimentas tradicionais.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/artesanato",
+    "albuns": [
+     {
+      "titulo": "Artesanato exposto nos anos 2000 · Acervo Portal de Saberes Laklãnõ",
+      "totalOriginal": 6,
+      "slides": [
+       "capa-arte.png",
+       "https://static.wixstatic.com/media/380868_4daaab6428d14e1fb01fb9b9b5f3099e~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_4daaab6428d14e1fb01fb9b9b5f3099e~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_9f234d92dc3e4e52b7d365ef745ed51c~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_9f234d92dc3e4e52b7d365ef745ed51c~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Arcos, flechas e adornos",
+      "totalOriginal": 6,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_0a66415abadb490bb432ecd32668c4a6~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_0a66415abadb490bb432ecd32668c4a6~mv2.png",
+       "https://static.wixstatic.com/media/380868_096ef63d75034dad89c4ef45cbc2e9c8~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_096ef63d75034dad89c4ef45cbc2e9c8~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_67526833680841fbb1d5885ff279e825~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_67526833680841fbb1d5885ff279e825~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Trama de urtiga, mantas e cobertas",
+      "totalOriginal": 8,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_04d06635a9154995b9d8c7190b2fde13~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_04d06635a9154995b9d8c7190b2fde13~mv2.png",
+       "https://static.wixstatic.com/media/380868_6739f1a522ab4fcea45a2408e7fa016e~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_6739f1a522ab4fcea45a2408e7fa016e~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_64416bc832f44346ad12a3d71bec2c47~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_64416bc832f44346ad12a3d71bec2c47~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Tecidos antigos em fibra de urtiga",
+      "totalOriginal": 7,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_5f1b8e75f3ca49bbbfa9c6b18f8a394b~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_5f1b8e75f3ca49bbbfa9c6b18f8a394b~mv2.png",
+       "https://static.wixstatic.com/media/380868_634086514e98475da595f5cc03c3d879~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_634086514e98475da595f5cc03c3d879~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_efb9ea284d55435b9ed2e265e07dcdda~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_efb9ea284d55435b9ed2e265e07dcdda~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Cerâmica, argila e utensílios",
+      "totalOriginal": 7,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_3330f101a4544974b3fcb29dd1b89754~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_3330f101a4544974b3fcb29dd1b89754~mv2.png",
+       "https://static.wixstatic.com/media/380868_826a8c3dce0240b1a7230be422a55a50~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_826a8c3dce0240b1a7230be422a55a50~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_f102fca3126d4000b290f3dad2bb4427~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_f102fca3126d4000b290f3dad2bb4427~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Vestimentas tradicionais e tramas",
+      "totalOriginal": 11,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_48c1bf76c007466cbfcc5ffce8e8e14f~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_48c1bf76c007466cbfcc5ffce8e8e14f~mv2.png",
+       "https://static.wixstatic.com/media/380868_f32749be98a14f15a00acc2bd5032021~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_f32749be98a14f15a00acc2bd5032021~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_b0bbfd9b72f042809ecd07c6d3ed54fe~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_b0bbfd9b72f042809ecd07c6d3ed54fe~mv2.jpg"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "desenhos",
+    "titulo": "Desenhos",
+    "descricao": "Arte contemporânea, desenho digital, pinturas corporais e grafismos que representam as marcas das famílias Laklãnõ.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/desenhos",
+    "albuns": [
+     {
+      "titulo": "Desenhos contemporâneos e digitais",
+      "totalOriginal": 7,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_75c961a9c7c84a5f82b77a1be0669873~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_75c961a9c7c84a5f82b77a1be0669873~mv2.png",
+       "https://static.wixstatic.com/media/380868_470108f0ec08469381bf3dd265de243d~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_470108f0ec08469381bf3dd265de243d~mv2.png",
+       "https://static.wixstatic.com/media/380868_c5bd5c4d09774bd8b8f6aabf7d1babcc~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_c5bd5c4d09774bd8b8f6aabf7d1babcc~mv2.png"
+      ]
+     },
+     {
+      "titulo": "Pinturas corporais e grafismos (Série I)",
+      "totalOriginal": 7,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_f9ac3e8d88e64ba08509e21e754f4198~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_f9ac3e8d88e64ba08509e21e754f4198~mv2.png",
+       "https://static.wixstatic.com/media/380868_57a71a76b6584438b713188b69b13d95~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_57a71a76b6584438b713188b69b13d95~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_332afeee41c3453eb763e4b9a19dcdec~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_332afeee41c3453eb763e4b9a19dcdec~mv2.jpg"
+      ]
+     },
+     {
+      "titulo": "Marcas das famílias Laklãnõ (Série II)",
+      "totalOriginal": 6,
+      "slides": [
+       "https://static.wixstatic.com/media/380868_cb78e155c120439c966e2c8fec8f1491~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_cb78e155c120439c966e2c8fec8f1491~mv2.png",
+       "https://static.wixstatic.com/media/380868_02cbbe6e128446729a69503870c3d5b6~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_02cbbe6e128446729a69503870c3d5b6~mv2.jpg",
+       "https://static.wixstatic.com/media/380868_817a75f24c834003b930aedbba27172b~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_817a75f24c834003b930aedbba27172b~mv2.jpg"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dancas",
+    "titulo": "Danças",
+    "descricao": "Registros em vídeo dos cantos, passos e danças tradicionais do povo Laklãnõ.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/dan%C3%A7as",
+    "embedsYoutube": [
+     {
+      "id": "RhLv15yNKbE",
+      "titulo": "Cantos e danças Laklãnõ (Registro I)"
+     },
+     {
+      "id": "by4T8l3i66g",
+      "titulo": "Cantos e danças Laklãnõ (Registro II)"
+     }
+    ]
+   }
+  ]
+ },
+ "audiovisual": {
+  "titulo": "Audiovisual",
+  "etiqueta": "Copa · 15 Vídeos do Acervo",
+  "resumo": "Documentários históricos, cantigas infantis traduzidas, poesias, música contemporânea, mobilizações pelo território e paisagens das aldeias — todos reproduzíveis direto na página.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/v%C3%ADdeos",
+  "tags": [
+   "Documentários",
+   "Hino Nacional em Laklãnõ",
+   "Levante pela Terra",
+   "Poesia indígena",
+   "Ervas medicinais",
+   "Música Laklãnõ"
+  ],
+  "embedsYoutube": [
+   {
+    "id": "yu5BOK9THS4",
+    "titulo": "Documentário e registros antigos Laklãnõ (Gunther Plüschow)"
+   },
+   {
+    "id": "l_k-3BFHjzQ",
+    "titulo": "Hino Nacional traduzido para a língua Laklãnõ"
+   },
+   {
+    "id": "OvDRH1LVOMk",
+    "titulo": "Levante pela Terra e mobilização contra o Marco Temporal"
+   },
+   {
+    "id": "WEHiXT-RfXE",
+    "titulo": "História Xokleng Laklãnõ · Vale do Itajaí"
+   },
+   {
+    "id": "UBJXWvWlLLM",
+    "titulo": "Cantigas infantis traduzidas em Laklãnõ"
+   },
+   {
+    "id": "FypVTwpDImU",
+    "titulo": "Crianças indígenas · Cantigas em Laklãnõ"
+   },
+   {
+    "id": "WrukU0Ud4hk",
+    "titulo": "Memória e história indígena de Santa Catarina"
+   },
+   {
+    "id": "o-BQzKf5wKQ",
+    "titulo": "Poemas de João Adão Nunc Foônro de Almeida"
+   },
+   {
+    "id": "XzggCYLlPUk",
+    "titulo": "Dia da Árvore · Escola Indígena Vanhecu Patté"
+   },
+   {
+    "id": "4gK2TEbflyo",
+    "titulo": "Ervas medicinais e medicamentos tradicionais Laklãnõ"
+   },
+   {
+    "id": "iydamka-sNI",
+    "titulo": "Acampamento, arqueologia, arcos e flechas"
+   },
+   {
+    "id": "6OIfv9WOUI0",
+    "titulo": "Cantos Laklãnõ e defesa da Terra Indígena"
+   },
+   {
+    "id": "wAYTGYnk-jU",
+    "titulo": "Música indígena · Fernando Xokleng"
+   },
+   {
+    "id": "yh9Pt4s9nu8",
+    "titulo": "Mobilização em Brasília · Demarcação indígena"
+   },
+   {
+    "id": "V_8lqajx0_w",
+    "titulo": "Paisagens da Terra Indígena Laklãnõ e Sapopema"
+   }
+  ]
+ },
+ "biblioteca": {
+  "titulo": "Biblioteca",
+  "etiqueta": "Copa · Livros, Pesquisas e Escolas",
+  "resumo": "Acervo de publicações, dissertações, teses e trabalhos produzidos por pesquisadores indígenas, estudantes e escolas da Terra Indígena Laklãnõ.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/biblioteca",
+  "tags": [
+   "Livros",
+   "Trabalhos acadêmicos",
+   "Trabalhos escolares",
+   "História indígena",
+   "Etnohistória",
+   "Arqueologia"
+  ],
+  "abas": [
+   {
+    "id": "livros",
+    "titulo": "Livros",
+    "descricao": "Obras publicadas sobre a história, cosmologia, língua e literatura do povo Laklãnõ Xokleng.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/livros",
+    "itensLista": [
+     {
+      "titulo": "História e memória do povo Laklãnõ Xokleng",
+      "tipo": "Livro digital",
+      "descricao": "Coletâneas organizadas com relatos dos anciões e pesquisadores das aldeias."
+     },
+     {
+      "titulo": "Literatura e poesia indígena de Santa Catarina",
+      "tipo": "Publicação cultural",
+      "descricao": "Textos autorais, poemas e narrativas tradicionais para leitura e sala de aula."
+     },
+     {
+      "titulo": "Materiais bilíngues Laklãnõ e Português",
+      "tipo": "Livro didático",
+      "descricao": "Cadernos ilustrados voltados ao ensino intercultural nas escolas indígenas."
+     }
+    ]
+   },
+   {
+    "id": "academicos",
+    "titulo": "Trabalhos acadêmicos",
+    "descricao": "TCCs, dissertações de mestrado, teses e artigos científicos produzidos por autores indígenas e parceiros.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/trabalhos-acad%C3%AAmicos",
+    "itensLista": [
+     {
+      "titulo": "Descrição gramatical da língua Laklãnõ (Família Jê Meridional)",
+      "tipo": "Pesquisa linguística",
+      "descricao": "Estudos de classes de palavras, sintaxe, morfossintaxe, alinhamento e modalidade."
+     },
+     {
+      "titulo": "História Indígena, Etnohistória e Arqueologia (UFSC / USP)",
+      "tipo": "Mestrado e Doutorado",
+      "descricao": "Pesquisas de Walderes Coctá Priprá e demais pesquisadores indígenas sobre o território."
+     },
+     {
+      "titulo": "Escritas, suportes e pesquisadores indígenas Laklãnõ",
+      "tipo": "Artigo científico",
+      "descricao": "Análises sobre autoria indígena, arquivos comunitários e preservação da memória."
+     }
+    ]
+   },
+   {
+    "id": "escolares",
+    "titulo": "Trabalhos escolares",
+    "descricao": "Produções das escolas indígenas da Terra Indígena Laklãnõ, incluindo a E.I.E.B. Vanhecu Patté.",
+    "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/trabalhos-escolares",
+    "itensLista": [
+     {
+      "titulo": "Projetos sobre ervas medicinais e alimentação tradicional",
+      "tipo": "Trabalho escolar",
+      "descricao": "Pesquisas feitas por estudantes com os mais velhos das dez aldeias."
+     },
+     {
+      "titulo": "Cantigas, desenhos e história das marcas familiares",
+      "tipo": "Caderno pedagógico",
+      "descricao": "Atividades de fortalecimento da identidade e da língua Laklãnõ na infância."
+     }
+    ]
+   }
+  ]
+ },
+ "comida": {
+  "titulo": "Comida",
+  "etiqueta": "Copa · Alimentação Tradicional",
+  "resumo": "Mini álbuns sobre a colheita, preparo e memória dos alimentos tradicionais Laklãnõ, como kapug, pag, tutol e zág do.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/comida",
+  "tags": [
+   "Kapug",
+   "Pag",
+   "Tutol",
+   "Zág do",
+   "Alimentos tradicionais",
+   "Fotos antigas"
+  ],
+  "albuns": [
+   {
+    "titulo": "Comida Laklãnõ na atualidade · Acervo Portal de Saberes Laklãnõ",
+    "totalOriginal": 14,
+    "slides": [
+     "capa-comida.jpg",
+     "https://static.wixstatic.com/media/380868_f7219a86123a4ac3a7b7e24f4945626c~mv2.jpg/v1/fill/w_600,h_580,al_c,q_85/380868_f7219a86123a4ac3a7b7e24f4945626c~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_a7782b04c0534bee84178f990b948eb3~mv2.jpg/v1/fill/w_600,h_580,al_c,q_85/380868_a7782b04c0534bee84178f990b948eb3~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Alimentação tradicional e fotos antigas",
+    "totalOriginal": 6,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_98e68a25d7944884a807d374e403b15e~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_98e68a25d7944884a807d374e403b15e~mv2.png",
+     "https://static.wixstatic.com/media/380868_4cddc5469187455ba7a74104643ff691~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_4cddc5469187455ba7a74104643ff691~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_c55440d4ffb64fd98bba29dd2fd851b3~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_c55440d4ffb64fd98bba29dd2fd851b3~mv2.jpg"
+    ]
+   }
+  ]
+ },
+ "cura": {
+  "titulo": "Cura",
+  "etiqueta": "Copa · Ervas e Práticas de Cuidado",
+  "resumo": "Mini álbuns com conhecimentos sobre plantas medicinais, medicamentos tradicionais, bebidas rituais como mõg e kakej e práticas de cuidado.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/c%C3%B3pia-comida",
+  "tags": [
+   "Ervas medicinais",
+   "Medicamentos tradicionais",
+   "Mõg",
+   "Kakej",
+   "Ritual",
+   "Escola indígena"
+  ],
+  "albuns": [
+   {
+    "titulo": "Apresentação de medicamentos Laklãnõ · Walderes Coctá Priprá",
+    "totalOriginal": 7,
+    "slides": [
+     "capa-cura.jpg",
+     "https://static.wixstatic.com/media/380868_8095276e8c1e42e8a2e8d0ce56d9becf~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_8095276e8c1e42e8a2e8d0ce56d9becf~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_8264dd0266034168937e87fa4bbb34ed~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_8264dd0266034168937e87fa4bbb34ed~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Mõg, kakej e práticas de cura",
+    "totalOriginal": 7,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_558e22a5356b43908ded0e547780f779~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_558e22a5356b43908ded0e547780f779~mv2.png",
+     "https://static.wixstatic.com/media/380868_56fad34c92e24451a4a3cab4453f80aa~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_56fad34c92e24451a4a3cab4453f80aa~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_ae00201bd8444fb5add881f720f9cfa1~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_ae00201bd8444fb5add881f720f9cfa1~mv2.jpg"
+    ]
+   }
+  ]
+ },
+ "fotografias": {
+  "titulo": "Fotografias",
+  "etiqueta": "Copa · Acervo Fotográfico em Mini Álbuns",
+  "resumo": "Treze mini álbuns temáticos do acervo fotográfico comunitário. Navegue pelas setas em cada capa preta ou clique para abrir o álbum ampliado.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/fotografia",
+  "tags": [
+   "13 mini álbuns",
+   "Retratos",
+   "Memória familiar",
+   "Aldeias",
+   "Encontros culturais"
+  ],
+  "albuns": [
+   {
+    "titulo": "Imagens antigas Laklãnõ · Autoria desconhecida",
+    "totalOriginal": 7,
+    "slides": [
+     "capa-fotografias.png",
+     "https://static.wixstatic.com/media/380868_9f56635d8bbb4aa3a1a482f891f7d7e8~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_9f56635d8bbb4aa3a1a482f891f7d7e8~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_54e50b248b8f446590877b639e2f8efa~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_54e50b248b8f446590877b639e2f8efa~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 02",
+    "totalOriginal": 11,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_cf5a32a90af646399e10b9c8729fe4bb~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_cf5a32a90af646399e10b9c8729fe4bb~mv2.png",
+     "https://static.wixstatic.com/media/380868_709ae7c6e1754de2b74c2d2d7b6454c8~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_709ae7c6e1754de2b74c2d2d7b6454c8~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_47da22cbbf3441ad8a9f5fb029715485~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_47da22cbbf3441ad8a9f5fb029715485~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 03",
+    "totalOriginal": 8,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_a690d32768bc4d08b99f207498cee522~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_a690d32768bc4d08b99f207498cee522~mv2.png",
+     "https://static.wixstatic.com/media/380868_316f8b60b3a142758868c5334ac2f3a5~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_316f8b60b3a142758868c5334ac2f3a5~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_af0fd0496f1e4c3e8af873081a7eec2f~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_af0fd0496f1e4c3e8af873081a7eec2f~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 04",
+    "totalOriginal": 10,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_85751bce41ce4fd0ae5d65f04abcd3a0~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_85751bce41ce4fd0ae5d65f04abcd3a0~mv2.png",
+     "https://static.wixstatic.com/media/380868_304b88987438465b8e7db14f92ff51f0~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_304b88987438465b8e7db14f92ff51f0~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_451b8e2ffd4240e4999c50ef251d8e35~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_451b8e2ffd4240e4999c50ef251d8e35~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 05",
+    "totalOriginal": 11,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_dc92091fe9ca40beb601308781d53a73~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_dc92091fe9ca40beb601308781d53a73~mv2.png",
+     "https://static.wixstatic.com/media/380868_ecc2a96f77f043dbbfb6f8ca00f4631a~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_ecc2a96f77f043dbbfb6f8ca00f4631a~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_92cf38fcacd240558dec9277b0f10c49~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_92cf38fcacd240558dec9277b0f10c49~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 06",
+    "totalOriginal": 11,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_b20575ab4ac34a1d85e197e39ac17855~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_b20575ab4ac34a1d85e197e39ac17855~mv2.png",
+     "https://static.wixstatic.com/media/380868_44824af25b4a4443aa0364019eecab93~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_44824af25b4a4443aa0364019eecab93~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_e5760cc5f9b243738b069657b2b447a1~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_e5760cc5f9b243738b069657b2b447a1~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 07",
+    "totalOriginal": 5,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_8fc9c694fc134e40871e369c03b4b70b~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_8fc9c694fc134e40871e369c03b4b70b~mv2.png",
+     "https://static.wixstatic.com/media/380868_7d5263c6b1564dc98e7478d56598835d~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_7d5263c6b1564dc98e7478d56598835d~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_39e066847e8946dfa4ba3ea9c7538f76~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_39e066847e8946dfa4ba3ea9c7538f76~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 08",
+    "totalOriginal": 9,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_e8c9bebf7e934c2fab79eb402f4e3776~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_e8c9bebf7e934c2fab79eb402f4e3776~mv2.png",
+     "https://static.wixstatic.com/media/380868_95cf612c29d64bacb6cd035fc844db75~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_95cf612c29d64bacb6cd035fc844db75~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_06fc375b1a1d4bacb86035c5dc6146f0~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_06fc375b1a1d4bacb86035c5dc6146f0~mv2.png"
+    ]
+   },
+   {
+    "titulo": "Álbum 09",
+    "totalOriginal": 11,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_e2614c944c394a7d97be775b637074e5~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_e2614c944c394a7d97be775b637074e5~mv2.png",
+     "https://static.wixstatic.com/media/380868_eb74dec4f2014abc8424dabb960aeeac~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_eb74dec4f2014abc8424dabb960aeeac~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_91e35492258e423fa893c6bf1b453c86~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_91e35492258e423fa893c6bf1b453c86~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 10",
+    "totalOriginal": 5,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_24378826261d4525931b37c4cb449ccf~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_24378826261d4525931b37c4cb449ccf~mv2.png",
+     "https://static.wixstatic.com/media/380868_e003b5babd78453c94b44e706089fd28~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_e003b5babd78453c94b44e706089fd28~mv2.png",
+     "https://static.wixstatic.com/media/380868_f8f0fffda72845a6b02bd6f7e5546f49~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_f8f0fffda72845a6b02bd6f7e5546f49~mv2.png"
+    ]
+   },
+   {
+    "titulo": "Álbum 11",
+    "totalOriginal": 7,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_4da8855d2ad744729b712370c442e129~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_4da8855d2ad744729b712370c442e129~mv2.png",
+     "https://static.wixstatic.com/media/380868_84d727b948aa413dac79ad0066629723~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_84d727b948aa413dac79ad0066629723~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_be526d82cce345ce9f40c1e5cb38072d~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_be526d82cce345ce9f40c1e5cb38072d~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 12",
+    "totalOriginal": 8,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_ed7911c975b0456bad77e3f8773caab1~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_ed7911c975b0456bad77e3f8773caab1~mv2.png",
+     "https://static.wixstatic.com/media/380868_6c1541d15a4f4d90869d3e73a9191358~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_6c1541d15a4f4d90869d3e73a9191358~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_2463257f437f42ac8694e8b01f60e79c~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_2463257f437f42ac8694e8b01f60e79c~mv2.jpg"
+    ]
+   },
+   {
+    "titulo": "Álbum 13",
+    "totalOriginal": 20,
+    "slides": [
+     "https://static.wixstatic.com/media/380868_8bced08015d04e14ae21c03ed93371bb~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_8bced08015d04e14ae21c03ed93371bb~mv2.png",
+     "https://static.wixstatic.com/media/380868_0f35fd3cdc03491ca361a34d0307209e~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/380868_0f35fd3cdc03491ca361a34d0307209e~mv2.jpg",
+     "https://static.wixstatic.com/media/380868_fd0ffd234b7342a79d0433cb60e7be99~mv2.png/v1/fill/w_600,h_600,al_c,q_85/380868_fd0ffd234b7342a79d0433cb60e7be99~mv2.png"
+    ]
+   }
+  ]
+ },
+ "linguas": {
+  "titulo": "Línguas",
+  "etiqueta": "Copa · Língua Laklãnõ (Família Jê Meridional)",
+  "resumo": "Estudos gramaticais, traduções, escritas indígenas e registros audiovisuais dedicados à vitalidade e ao ensino da língua Laklãnõ.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/l%C3%ADnguas",
+  "tags": [
+   "Língua Laklãnõ",
+   "Família Jê Meridional",
+   "Gramática",
+   "Morfossintaxe",
+   "Tradução indígena",
+   "Escritas"
+  ],
+  "embedsYoutube": [
+   {
+    "id": "Zgxz7S5lpMM",
+    "titulo": "Hino Nacional e registros na língua Laklãnõ"
+   }
+  ],
+  "itensLista": [
+   {
+    "titulo": "Descrição gramatical da língua Laklãnõ",
+    "tipo": "Estudo linguístico",
+    "descricao": "Classes de palavras, sintaxe, morfossintaxe, alinhamento, aspecto e modalidade da família Jê Meridional."
+   },
+   {
+    "titulo": "Escritas, suportes e pesquisadores indígenas",
+    "tipo": "Pesquisa histórica",
+    "descricao": "Trajetória dos registros escritos da língua Laklãnõ e protagonismo de pesquisadoras e pesquisadores da Terra Indígena."
+   },
+   {
+    "titulo": "Saudação de boas vindas: Mẽ a ka mũ te u tẽ",
+    "tipo": "Vocabulário vivo",
+    "descricao": "Expressão de acolhimento utilizada na abertura do Portal de Saberes."
+   }
+  ]
+ },
+ "mapa": {
+  "titulo": "Mapa",
+  "etiqueta": "Copa · Terra Indígena Laklãnõ",
+  "resumo": "Localizada no Alto Vale do Itajaí (SC), entre José Boiteux, Vitor Meireles, Itaiópolis e Doutor Pedrinho, a Terra Indígena Laklãnõ reúne dez aldeias onde vivem os povos Laklãnõ, Guarani e Kaingang.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/mapa",
+  "tags": [
+   "Alto Vale do Itajaí",
+   "10 Aldeias",
+   "Laklãnõ",
+   "Guarani",
+   "Kaingang",
+   "Santa Catarina"
+  ],
+  "mapaImagem": "https://static.wixstatic.com/media/380868_2bca86f43fcd4594bc01ca6cb1cb080e~mv2.png/v1/fill/w_1200,h_872,al_c,q_90/AUSDHUAHSDHUAS3.png",
+  "aldeias": [
+   "Aldeia Takaty",
+   "Aldeia Bugio",
+   "Aldeia Sede",
+   "Aldeia Pavão",
+   "Aldeia Kóplág",
+   "Aldeia Toldo",
+   "Aldeia Coqueiro",
+   "Aldeia Figueira",
+   "Aldeia Palmeira",
+   "Aldeia Plipatól"
+  ]
+ },
+ "sons": {
+  "titulo": "Sons",
+  "etiqueta": "Copa · Cantos, Vozes e Paisagens Sonoras",
+  "resumo": "Cinco registros sonoros e audiovisuais originais do acervo de Sons do Portal de Saberes Laklãnõ, incorporados diretamente nesta página.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/sons",
+  "tags": [
+   "Cantos tradicionais",
+   "Narrativas orais",
+   "Anciões",
+   "Podcasts",
+   "Paisagem sonora"
+  ],
+  "embedsYoutube": [
+   {
+    "id": "KeQSEyAEfTg",
+    "titulo": "Acervo de Sons Laklãnõ · Faixa 01"
+   },
+   {
+    "id": "4bcIXfIylnw",
+    "titulo": "Acervo de Sons Laklãnõ · Faixa 02"
+   },
+   {
+    "id": "tLy6DyK4Urc",
+    "titulo": "Acervo de Sons Laklãnõ · Faixa 03"
+   },
+   {
+    "id": "wS2yKqgflZA",
+    "titulo": "Acervo de Sons Laklãnõ · Faixa 04"
+   },
+   {
+    "id": "Pabqclzh-q4",
+    "titulo": "Acervo de Sons Laklãnõ · Faixa 05"
+   }
+  ]
+ },
+ "quem-somos": {
+  "titulo": "Quem somos",
+  "etiqueta": "Mẽ a ka mũ te u tẽ · Boas vindas",
+  "resumo": "O Portal de Saberes compartilha registros e materiais sobre a história, identidade, cultura e produção científica do povo Laklãnõ Xokleng da Terra Indígena Laklãnõ.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/quem-somos",
+  "paragrafos": [
+   "A Terra Indígena Laklãnõ é composta por três povos indígenas: os Guarani, os Kaingang e os Laklãnõ, este último conhecido como Xokleng. Ela é dividida em dez aldeias: Aldeia Takaty, Aldeia Bugio, Aldeia Sede, Aldeia Pavão, Aldeia Kóplág, Aldeia Toldo, Aldeia Coqueiro, Aldeia Figueira, Aldeia Palmeira e Aldeia Plipatól. Cada aldeia possui um cacique eleito pelo povo e seu modo de organização interna, além do cacique presidente que representa a terra indígena nas questões externas.",
+   "No passado, o povo Laklãnõ não usava sobrenome e se autorreconhecia pelas quatro marcas familiares: Vãnh mẽ vin, Vãnh mẽ topagke, Vãnh mẽ kunhken e Vãnh mẽ kalem. Depois do contato, passaram a adotar sobrenomes como Kouvi, Kamlem e Ingaclã para emissão de documentos, sendo fundamental que as crianças conheçam a qual grupo familiar pertencem.",
+   "O portal apresenta patrimônio oral, artístico, cultural e produção científica do povo Laklãnõ Xokleng, com curadoria de Jucelino de Almeida Filho e Walderes Coctá Priprá e participação de todas as aldeias da TI Laklãnõ, no Alto Vale do Itajaí, Santa Catarina."
+  ],
+  "curadores": [
+   {
+    "nome": "Jucelino de Almeida Filho (Juce Filho)",
+    "bio": "Estudante indígena de Jornalismo na UFSC, proponente e curador do Portal de Saberes. Ativista das causas indígenas, comunicador, fotógrafo e realizador em documentários como U TÕ DÉN TXI KABEL e VÃNH GÕ TÕ LAKLÃNÕ."
+   },
+   {
+    "nome": "Walderes Coctá Priprá",
+    "bio": "Professora, licenciada em Letras e na Licenciatura Intercultural Indígena do Sul da Mata Atlântica (UFSC), Mestre em História (Prêmio de Excelência em Mestrado SAB 2021) e doutoranda em Arqueologia na USP. Primeira indígena no Sul do Brasil formada em Arqueologia."
+   }
+  ],
+  "fichaTecnica": [
+   [
+    "Curadoria",
+    "Jucelino de Almeida Filho e Walderes Coctá Priprá"
+   ],
+   [
+    "Pesquisa e curadoria adjunta",
+    "Barbara Pettres, Caroline Marins e Gabi Bresola"
+   ],
+   [
+    "Produção",
+    "Caroline Marins (Calêndula Filmes) e Gabi Bresola (Ombu Produção)"
+   ],
+   [
+    "Assistência de produção",
+    "Luana Marins Caramori"
+   ],
+   [
+    "Coleta de materiais",
+    "Barbara Pettres, Caroline Marins, Flávia Person, Gabi Bresola, Hans Denis, Jucelino de Almeida Filho e Walderes Coctá Priprá"
+   ],
+   [
+    "Preparação de arquivos",
+    "Gabi Bresola, Leila Pessoa e Luana Marins Caramori"
+   ],
+   [
+    "Arquivos de vídeo",
+    "Ismael Godoy"
+   ],
+   [
+    "Comunicação e revisão",
+    "Barbara Marins Pettres"
+   ],
+   [
+    "Realização",
+    "Prêmio Elisabete Anderle de Apoio à Cultura, Fundação Catarinense de Cultura e Governo do Estado de Santa Catarina"
+   ]
+  ]
+ },
+ "noticias": {
+  "titulo": "Notícias",
+  "etiqueta": "Portal de Notícias · Território Vivo",
+  "resumo": "Atualizações, notas públicas, cinema indígena e mobilizações em defesa da Terra Indígena Laklãnõ e dos direitos originários.",
+  "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/noticias",
+  "artigos": [
+   {
+    "titulo": "Fechamento da Barragem Norte coloca em risco mais de 3 mil vidas indígenas na T.I. Laklãnõ",
+    "data": "8 de out. de 2023 · 3 min de leitura",
+    "resumo": "Relato sobre os impactos diretos na Terra Indígena Laklãnõ, entre José Boiteux, Vitor Meireles, Itaiópolis e Doutor Pedrinho.",
+    "imagem": "https://static.wixstatic.com/media/380868_1478cf95907545c5a7020fccc4794baff000.jpg/v1/fill/w_640,h_420,fp_0.50_0.50,q_90/380868_1478cf95907545c5a7020fccc4794baff000.webp",
+    "url": "https://portaldesabereslak.wixsite.com/portaldesaberes/post/fechamento-da-barragem-norte-coloca-em-risco-mais-de-3-mil-vidas-ind%C3%ADgenas-na-t-i-lakl%C3%A3n%C3%B5"
+   },
+   {
+    "titulo": "O povo Laklãnõ Xokleng e o cinema como ferramenta de luta",
+    "data": "17 de jul. de 2023 · 5 min de leitura",
+    "resumo": "Na última década, cresceu o protagonismo dos povos indígenas brasileiros no audiovisual como instrumento de memória e resistência.",
+    "imagem": "https://static.wixstatic.com/media/380868_0b00cb4193664c0d97b2a1d97bcd68b1~mv2.jpg/v1/fill/w_640,h_420,fp_0.50_0.50,q_90/380868_0b00cb4193664c0d97b2a1d97bcd68b1~mv2.webp",
+    "url": "https://portaldesabereslak.wixsite.com/portaldesaberes/post/o-povo-lakl%C3%A3n%C3%B5-xokleng-e-o-cinema-como-ferramenta-de-luta"
+   },
+   {
+    "titulo": "PL 490 aprovado na Câmara. E agora?",
+    "data": "2 de jun. de 2023 · 2 min de leitura",
+    "resumo": "Análise sobre a votação do Projeto de Lei 490 na Câmara dos Deputados e os próximos passos da mobilização indígena.",
+    "imagem": "https://static.wixstatic.com/media/380868_8c2f3ac289b646c882b5e388dab5b6bb~mv2.jpg/v1/fill/w_640,h_420,fp_0.50_0.50,q_90/380868_8c2f3ac289b646c882b5e388dab5b6bb~mv2.webp",
+    "url": "https://portaldesabereslak.wixsite.com/portaldesaberes/post/pl-490-aprovado-na-c%C3%A2mara-e-agora"
+   },
+   {
+    "titulo": "MARCO TEMPORAL NÃO",
+    "data": "17 de mai. de 2023 · 3 min de leitura",
+    "resumo": "Entenda o julgamento da tese do Marco Temporal no Supremo Tribunal Federal e por que ela ameaça os direitos originários.",
+    "imagem": "https://static.wixstatic.com/media/380868_79031fdade2d4ed6b278bd1cf629b9e1~mv2.jpg/v1/fill/w_640,h_420,fp_0.50_0.50,q_90/380868_79031fdade2d4ed6b278bd1cf629b9e1~mv2.webp",
+    "url": "https://portaldesabereslak.wixsite.com/portaldesaberes/post/marco-temporal-n%C3%A3o"
+   }
+  ]
+ }
+}

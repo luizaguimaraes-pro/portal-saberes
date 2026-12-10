@@ -1,0 +1,208 @@
+/* Menu da conta no topo da capa. Usa as variáveis da capa (--papel, --tinta, --urucum...). */
+.menu-conta {
+  position: relative;
+}
+
+.menu-conta .btn-conta[aria-expanded="true"] {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.menu-conta-painel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(320px, calc(100vw - 32px));
+  padding: 20px 0 0;
+  border: 1.6px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--algodao);
+  box-shadow: 0 18px 40px rgba(24, 22, 19, 0.14);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  /* a capa usa caixa alta em tudo; o menu é leitura, volta ao normal */
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  transform-origin: top right;
+  animation: mc-abrir 220ms var(--forte);
+}
+
+.menu-conta-painel[hidden] {
+  display: none;
+}
+
+@keyframes mc-abrir {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+
+.menu-conta-painel > * {
+  padding: 0 20px;
+}
+
+.mc-quem {
+  padding-bottom: 16px;
+}
+
+.mc-nome {
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mc-papel {
+  margin-top: 4px;
+  color: var(--grafite);
+}
+
+/* Fora do povo: o aviso que faltava (antes só aparecia ao bater num conteúdo restrito) */
+.mc-fora {
+  margin-top: 10px;
+  padding: 8px 0 8px 12px;
+  border-left: 3px solid var(--urucum);
+  color: var(--lapis);
+}
+
+.mc-vazio {
+  padding-bottom: 16px;
+  color: var(--grafite);
+}
+
+.mc-rotulo {
+  margin-bottom: 6px;
+  color: var(--grafite);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Povos como pontos de um mapa: o preenchido é onde a pessoa está */
+.mc-povos {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-top: 1px solid rgba(24, 22, 19, 0.12);
+}
+
+.mc-povos ul,
+.mc-acoes {
+  list-style: none;
+}
+
+.mc-povo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-weight: 600;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.mc-povo small {
+  margin-left: auto;
+  color: var(--mata);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mc-ponto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.6px solid var(--tinta);
+  border-radius: 50%;
+}
+
+.mc-povo-atual .mc-ponto {
+  border-color: var(--mata);
+  background: var(--mata);
+  box-shadow: 0 0 0 3px rgba(47, 74, 44, 0.18);
+}
+
+a.mc-povo:hover {
+  color: var(--urucum);
+}
+
+a.mc-povo:hover .mc-ponto {
+  border-color: var(--urucum);
+}
+
+.mc-acoes {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top: 1px solid rgba(24, 22, 19, 0.12);
+}
+
+.mc-acoes a,
+.mc-acoes button {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mc-acoes a:hover,
+.mc-acoes button:hover {
+  color: var(--urucum);
+}
+
+.mc-sair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 0;
+  padding-top: 14px;
+  padding-bottom: 16px;
+  border-top: 1px solid rgba(24, 22, 19, 0.12);
+  border-radius: 0 0 20px 20px;
+  background: var(--papel-quente);
+}
+
+.mc-sair-aqui {
+  font-weight: 700;
+  color: var(--urucum);
+}
+
+.mc-sair-todos {
+  color: var(--grafite);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mc-sair a:hover {
+  color: var(--tinta);
+}
+
+/* A capa apaga o contorno de foco de tudo; no menu, quem usa teclado precisa ver onde está */
+.menu-conta :focus-visible {
+  outline: 2px solid var(--urucum) !important;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (max-width: 680px) {
+  .menu-conta-painel {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-conta-painel {
+    animation: none;
+  }
+}

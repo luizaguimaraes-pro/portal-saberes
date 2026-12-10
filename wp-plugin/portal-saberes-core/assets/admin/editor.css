@@ -1,0 +1,261 @@
+/* Editor do acervo: escrever no papel. Título grande em serifa direto no fundo, o texto numa folha
+   branca com a barra fixa, e à direita os cartões de situação, áreas e quadros. Depende de painel.css. */
+body.ps-painel.ps-painel .ps-editor { max-width: none; }
+/* Trilha: Painel › Saberes › página atual */
+body.ps-painel.ps-painel .ps-trilha { margin: 4px 0 18px; }
+body.ps-painel.ps-painel .ps-trilha-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 4px 0 18px; }
+body.ps-painel.ps-painel .ps-trilha-linha .ps-trilha { margin: 0; }
+body.ps-painel.ps-painel .ps-trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font: 600 13px/1.3 var(--ps-sans); }
+body.ps-painel.ps-painel .ps-trilha li { display: inline-flex; align-items: center; gap: 4px; margin: 0; min-width: 0; }
+body.ps-painel.ps-painel .ps-trilha li + li::before { content: ""; width: 6px; height: 6px; margin: 0 6px 0 2px; border: solid rgba(24, 22, 19, .35); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+body.ps-painel.ps-painel .ps-trilha a { display: inline-block; padding: 4px 8px; margin: 0 -2px; border-radius: 999px; color: var(--ps-cinza); text-decoration: none; transition: background-color .15s, color .15s; }
+body.ps-painel.ps-painel .ps-trilha a:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-trilha a:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 1px; box-shadow: none; }
+body.ps-painel.ps-painel .ps-trilha [aria-current="page"] { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid rgba(24, 22, 19, .12); color: var(--ps-tinta);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42ch; }
+body.ps-painel.ps-painel .ps-editor-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+body.ps-painel.ps-painel .ps-editor-principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+/* Coluna lateral acompanha a rolagem da página, sem rolagem própria.
+   Mais alta que a tela: coluna-fixa.js ajusta o "top" para ela grudar pelo pé. */
+body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; align-content: start; position: sticky; top: var(--ps-fixa-topo, 48px); }
+/* Aviso do topo da tela separado do conteúdo */
+body.ps-painel.ps-painel .ps-editor > .ps-alerta { margin: 0 0 24px; }
+
+/* Campos (mesma linguagem das telas de conta do site) */
+body.ps-painel.ps-painel .campo { display: grid; gap: 6px; }
+body.ps-painel.ps-painel .campo label, body.ps-painel.ps-painel .ps-rotulo { font-weight: 700; font-size: 15px; }
+body.ps-painel.ps-painel .campo-dica { margin: -2px 0 0; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .opcional { font-weight: 500; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .campo textarea:not(.ps-editor-titulo) { min-height: 72px; resize: vertical; field-sizing: content; max-height: 260px; }
+body.ps-painel.ps-painel .ps-campos { display: grid; gap: 20px; }
+body.ps-painel.ps-painel .campo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+/* Contador discreto, alinhado à direita; no título só aparece enquanto se escreve */
+body.ps-painel.ps-painel .campo-contador { justify-self: end; margin: 0; font-size: 12px; color: var(--ps-cinza); font-variant-numeric: tabular-nums; }
+body.ps-painel.ps-painel .campo-contador.passou { color: #9A2F18; font-weight: 700; }
+body.ps-painel.ps-painel .campo:has(> .ps-editor-titulo) .campo-contador { opacity: 0; transition: opacity .15s; }
+body.ps-painel.ps-painel .campo:has(> .ps-editor-titulo):focus-within .campo-contador { opacity: 1; }
+body.ps-painel.ps-painel .aviso-erro { padding: 12px 14px; border-left: 3px solid #9A2F18; background: #FBEDE7; color: #9A2F18; font-weight: 600; border-radius: 0 8px 8px 0; }
+
+/* Título: escrito direto no papel */
+body.ps-painel.ps-painel .ps-editor-titulo { width: 100%; min-height: 0; padding: 4px 0 10px; border: 0; border-bottom: 1px solid rgba(24, 22, 19, .18); border-radius: 0;
+  background: transparent; font: 500 clamp(32px, 4vw, 48px)/1.08 var(--ps-serifa); letter-spacing: -.02em; color: var(--ps-tinta); resize: none; overflow: hidden; field-sizing: content; }
+body.ps-painel.ps-painel .ps-editor-titulo::placeholder { color: rgba(24, 22, 19, .3); }
+body.ps-painel.ps-painel .ps-editor-titulo:focus { box-shadow: none; border-bottom-color: var(--ps-urucum); outline: none; }
+
+/* Folha do texto com a barra fixa */
+body.ps-painel.ps-painel .editor-texto { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); }
+body.ps-painel.ps-painel .editor-barra { position: sticky; top: 32px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px;
+  background: var(--ps-papel); border-bottom: var(--ps-fio); border-radius: var(--ps-raio) var(--ps-raio) 0 0; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta { width: 150px; min-width: 150px; margin-right: 6px; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-botao { height: 34px; min-height: 34px; line-height: 32px; }
+body.ps-painel.ps-painel .editor-barra .lista-caixa.compacta .lista-opcoes { min-width: 190px; }
+/* Grupos separados por um fio; botões só com ícone, dica com o atalho */
+body.ps-painel.ps-painel .editor-grupo { display: inline-flex; align-items: center; gap: 2px; padding: 0 8px; }
+body.ps-painel.ps-painel .editor-grupo + .editor-grupo { border-left: 1px solid rgba(24, 22, 19, .14); }
+body.ps-painel.ps-painel .editor-grupo-bloco { padding-left: 0; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd] { position: relative; display: inline-grid; place-items: center; width: 36px; min-width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ps-grafite); cursor: pointer; transition: background-color .12s, color .12s; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 1px; }
+body.ps-painel.ps-painel .editor-barra button[aria-pressed="true"],
+body.ps-painel.ps-painel .editor-barra button.ativo,
+body.ps-painel.ps-painel .editor-barra button[aria-expanded="true"] { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .editor-barra button[data-cmd]:disabled { color: rgba(24, 22, 19, .28); background: transparent; cursor: default; }
+body.ps-painel.ps-painel .editor-barra button[data-dica]::after { content: attr(data-dica); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 20; translate: -50% -2px;
+  padding: 6px 10px; border-radius: 6px; background: var(--ps-tinta); color: #fff; font: 600 12px/1.2 var(--ps-sans); white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .12s, translate .12s; }
+body.ps-painel.ps-painel .editor-barra button[data-atalho]::after { content: attr(data-dica) "   " attr(data-atalho); white-space: pre; }
+body.ps-painel.ps-painel .editor-barra button[data-dica]:is(:hover, :focus-visible):not(:disabled)::after { opacity: 1; translate: -50% 0; transition-delay: .25s; }
+body.ps-painel.ps-painel .editor-barra button[aria-expanded="true"]::after { display: none; }
+
+/* Painel do link, logo abaixo da barra */
+body.ps-painel.ps-painel .editor-link { flex-basis: 100%; display: grid; gap: 10px; margin: 8px -10px -8px; padding: 14px 16px 16px; background: #fff; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .editor-link[hidden] { display: none; }
+body.ps-painel.ps-painel .editor-link-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+body.ps-painel.ps-painel .editor-link .campo { display: grid; gap: 6px; margin: 0; }
+body.ps-painel.ps-painel .editor-link .campo[hidden] { display: none; }
+body.ps-painel.ps-painel .editor-link label { font-weight: 700; font-size: 13px; }
+body.ps-painel.ps-painel .editor-link .campo-erro:empty { display: none; }
+body.ps-painel.ps-painel .editor-link-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.ps-painel.ps-painel .editor-link-acoes .button-link { margin-left: 4px; color: var(--ps-grafite); }
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel .editor-barra button[data-dica]::after { transition: none; } }
+body.ps-painel.ps-painel .editor-contador { margin-left: auto; font-size: 13px; color: var(--ps-cinza); font-variant-numeric: tabular-nums; }
+body.ps-painel.ps-painel .editor-area { position: relative; min-height: 320px; padding: 28px clamp(20px, 4vw, 48px) 40px; font: 400 18px/1.75 var(--ps-sans); color: var(--ps-grafite); outline: none; }
+body.ps-painel.ps-painel .editor-area:focus-visible { box-shadow: inset 0 0 0 2px rgba(184, 62, 34, .25); border-radius: 0 0 var(--ps-raio) var(--ps-raio); }
+body.ps-painel.ps-painel .editor-area > * { max-width: 68ch; margin: 0 0 1em; }
+body.ps-painel.ps-painel .editor-area.vazia::before { content: attr(data-placeholder); position: absolute; color: rgba(24, 22, 19, .38); pointer-events: none; }
+body.ps-painel.ps-painel .editor-area h2, body.ps-painel.ps-painel .editor-area h3 { font-family: var(--ps-serifa); font-weight: 500; color: var(--ps-tinta); line-height: 1.2; margin-top: 1.4em; }
+body.ps-painel.ps-painel .editor-area h2 { font-size: 30px; }
+body.ps-painel.ps-painel .editor-area h3 { font-size: 23px; }
+body.ps-painel.ps-painel .editor-area blockquote { padding-left: 18px; border-left: 3px solid var(--ps-urucum); font: italic 400 21px/1.55 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .editor-area a { color: var(--ps-urucum); text-underline-offset: 4px; }
+body.ps-painel.ps-painel .editor-area ul, body.ps-painel.ps-painel .editor-area ol { padding-left: 1.4em; }
+body.ps-painel.ps-painel .editor-area ul { list-style: disc; }
+body.ps-painel.ps-painel .editor-area ol { list-style: decimal; }
+body.ps-painel.ps-painel .editor-area img { max-width: 100%; height: auto; border-radius: 6px; }
+
+/* Cartões */
+body.ps-painel.ps-painel .ps-cartao { background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); padding: 18px 20px; }
+body.ps-painel.ps-painel .ps-cartao h2 { margin: 0 0 12px; font: 500 20px/1.2 var(--ps-serifa); color: var(--ps-tinta); }
+/* Abas em pílula (Formulários, Portal Saberes da rede); a segunda linha de abas fica menor */
+/* Centralizadas na largura da tela; no celular, quebram em linhas para todas ficarem à vista */
+body.ps-painel.ps-painel .ps-abas { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; gap: 4px; margin: 0 auto 18px; padding: 4px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
+body.ps-painel.ps-painel .ps-abas a { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ps-grafite); text-decoration: none; }
+body.ps-painel.ps-painel .ps-abas a:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-abas a[aria-current="page"] { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-abas a:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+body.ps-painel.ps-painel .ps-abas + .ps-abas { margin-top: -6px; }
+body.ps-painel.ps-painel .ps-abas + .ps-abas a { height: 30px; padding: 0 14px; font-size: 13px; }
+@media (max-width: 600px) {
+  body.ps-painel.ps-painel .ps-abas { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+}
+
+/* Caixa de marcar com título e explicação */
+body.ps-painel.ps-painel .ps-marcar { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+body.ps-painel.ps-painel .ps-marcar span { display: grid; gap: 2px; }
+body.ps-painel.ps-painel .ps-marcar small { color: var(--ps-cinza); font-size: 13px; }
+
+/* Formulário em cartões (Áreas, Povo deste site): espaço entre campos, campos curtos com largura de leitura, botão de salvar na largura do cartão */
+body.ps-painel.ps-painel .ps-form-cartoes .campo { grid-template-columns: minmax(0, 1fr); } /* texto longo numa lista não alarga a tela */
+body.ps-painel.ps-painel .ps-form-cartoes .campo + .campo { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-form-cartoes h2 { margin: 0 0 16px; }
+body.ps-painel.ps-painel .ps-form-cartoes textarea { min-height: 110px; resize: vertical; }
+body.ps-painel.ps-painel .ps-alerta + :is(.ps-form-cartoes, .ps-editor-grade, .ps-alerta) { margin-top: 20px; } /* aviso nunca encosta no que vem depois */
+body.ps-painel.ps-painel .ps-form-cartoes .campo + .ps-acoes { margin-top: 24px; } /* botão de enviar separado da ajuda do último campo */
+body.ps-painel.ps-painel .ps-cartao-apoio { margin: -6px 0 18px; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+@media (min-width: 1100px) {
+  body.ps-painel.ps-painel .ps-form-cartoes .ps-medio > :is(input, .lista-caixa, .ps-endereco, .senha-caixa) { max-width: 560px; }
+}
+body.ps-painel.ps-painel .ps-form-cartoes .ps-situacao .ps-acoes .button-primary { width: 100%; justify-content: center; }
+body.ps-painel.ps-painel .ps-form-cartoes .ps-curto > :is(input, .ps-unidade) { max-width: 220px; }
+/* Número com unidade: um campo só, a unidade dentro da mesma borda, à direita */
+body.ps-painel.ps-painel .ps-unidade { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; border: 1px solid rgba(24, 22, 19, .22); border-radius: 10px;
+  background: #fff; cursor: text; transition: border-color .15s, box-shadow .15s; }
+body.ps-painel.ps-painel .ps-unidade:hover { border-color: rgba(24, 22, 19, .4); }
+body.ps-painel.ps-painel .ps-unidade:focus-within { border-color: var(--ps-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); }
+body.ps-painel.ps-painel .ps-unidade > span { flex: none; padding: 0 14px 0 0; font: 500 15px/1.45 var(--ps-sans); color: var(--ps-cinza); white-space: nowrap; user-select: none; }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .ps-unidade > input { flex: 1; min-width: 0; min-height: 44px; padding: 11px 8px 11px 14px;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; outline: none; font-variant-numeric: tabular-nums; }
+body.ps-painel.ps-painel .campo.com-erro .ps-unidade { border-color: var(--pc-erro); background: var(--pc-erro-fundo); }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.com-erro .ps-unidade > input { border: 0; background: transparent; box-shadow: none; }
+/* Tipo de arquivo: a caixa de ligar e o tamanho juntos, separados do próximo por um fio */
+body.ps-painel.ps-painel .ps-tipo-arquivo + .ps-tipo-arquivo { margin-top: 20px; padding-top: 20px; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-tipo-arquivo > .campo + .campo { margin-top: 14px; }
+body.ps-painel.ps-painel .ps-botao-largo { width: 100%; justify-content: center; }
+/* Situação da senha do e-mail (só diz se existe; nunca mostra) */
+body.ps-painel.ps-painel .ps-situacao-senha { display: flex; gap: 8px; align-items: flex-start; margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-situacao-senha::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--pc-ok); }
+body.ps-painel.ps-painel .ps-situacao-senha.falta::before { background: var(--ps-urucum); }
+/* "Voltar ao padrão": ação secundária, abaixo do botão de salvar */
+body.ps-painel.ps-painel .ps-padrao { margin: 14px 0 0; padding-top: 14px; border-top: var(--ps-fio); text-align: center; }
+body.ps-painel.ps-painel .ps-link-botao { padding: 4px 6px; border: 0; background: none; font: 600 14px/1.4 var(--ps-sans); color: var(--ps-grafite);
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+body.ps-painel.ps-painel .ps-link-botao:hover { color: var(--ps-urucum); }
+body.ps-painel.ps-painel .ps-link-botao:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; border-radius: 4px; }
+body.ps-painel.ps-painel .ps-cartao fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+body.ps-painel.ps-painel .ps-cartao legend { padding: 0; }
+body.ps-painel.ps-painel .ps-situacao-atual { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-weight: 700; }
+body.ps-painel.ps-painel .ps-situacao-atual::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-situacao-publish::before { background: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-situacao-pending::before { background: var(--ps-urucum); }
+body.ps-painel.ps-painel .ps-acoes { display: grid; gap: 8px; }
+body.ps-painel.ps-painel .ps-acoes .button { width: 100%; justify-content: center; text-align: center; min-height: 44px; line-height: 42px; }
+body.ps-painel.ps-painel .ps-lixeira { margin: 14px 0 0; padding-top: 12px; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-lixeira a { color: #9A2F18; font-weight: 600; }
+
+/* Áreas como chips de marcar */
+body.ps-painel.ps-painel .ps-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body.ps-painel.ps-painel .ps-chip { position: relative; cursor: pointer; }
+body.ps-painel.ps-painel .ps-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; min-width: 0; }
+body.ps-painel.ps-painel .ps-chip span { display: inline-block; padding: 6px 14px; border: 1px solid rgba(24, 22, 19, .25); border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ps-grafite); background: #fff; transition: background-color .15s, border-color .15s, color .15s; }
+body.ps-painel.ps-painel .ps-chip:hover span { border-color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-chip input:checked + span { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-chip input:focus-visible + span { outline: 2px solid var(--ps-urucum); outline-offset: 2px; }
+
+/* Anexos e envio de arquivos (mesmas fichas do site) */
+body.ps-painel.ps-painel .ps-anexos { list-style: none; margin: 0 0 16px; padding: 0; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-anexo { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: var(--ps-fio); margin: 0; }
+body.ps-painel.ps-painel .ps-anexo img, body.ps-painel.ps-painel .ps-anexo-tipo { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+body.ps-painel.ps-painel .ps-anexo-tipo { display: grid; place-items: center; background: var(--ps-papel-2); font-weight: 800; font-size: 12px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-anexo-nome { display: grid; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+body.ps-painel.ps-painel .ps-anexo-nome small { font-weight: 500; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-anexo-capa, body.ps-painel.ps-painel .ps-anexo-tirar { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer; }
+/* Marcado para sair: só o arquivo fica apagado; a caixa continua viva para desfazer */
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) > :is(img, .ps-anexo-tipo) { opacity: .4; filter: grayscale(1); }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-nome { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-titulo { text-decoration: line-through; }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-capa { opacity: .4; }
+body.ps-painel.ps-painel .ps-anexo-sai { display: none; color: #9A2F18; font-weight: 700; text-decoration: none; }
+body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-sai { display: block; }
+body.ps-painel.ps-painel .ps-anexo-tirar .tirar-sim, body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-nao { display: none; }
+body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-sim { display: inline; color: #9A2F18; }
+
+/* Biblioteca: grade de cartões; cada prévia abre o visor do portal (assets/js/visor.js) */
+body.ps-painel.ps-painel .ps-biblioteca { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; padding-top: 16px; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 8px; padding: 0 0 10px; border: var(--ps-fio); border-radius: 12px; overflow: hidden; background: #fff; }
+body.ps-painel.ps-painel .ps-anexo-abrir { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--ps-papel-2); cursor: zoom-in; overflow: hidden; }
+body.ps-painel.ps-painel .ps-anexo-video .ps-anexo-abrir, body.ps-painel.ps-painel .ps-anexo-audio .ps-anexo-abrir { cursor: pointer; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: transform .25s ease; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir:hover :is(img, video) { transform: scale(1.03); }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir .ps-anexo-tipo { width: 100%; height: 100%; border-radius: 0; font-size: 18px; letter-spacing: .04em; }
+body.ps-painel.ps-painel .ps-anexo-abrir:focus-visible { outline: 3px solid var(--ps-grafite); outline-offset: -3px; }
+body.ps-painel.ps-painel .ps-anexo-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: rgba(24, 22, 19, .62); }
+body.ps-painel.ps-painel .ps-anexo-play::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-nome { padding: 0 12px; min-width: 0; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ps-painel.ps-painel .ps-anexo-acoes { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 12px; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-abrir :is(img, video, .ps-anexo-tipo) { opacity: .4; filter: grayscale(1); }
+
+body.ps-painel.ps-painel .seletor { position: absolute; width: 1px; height: 1px; opacity: 0; }
+body.ps-painel.ps-painel .soltar { display: grid; justify-items: center; gap: 6px; padding: 22px 16px; text-align: center; cursor: pointer; border: 1.5px dashed rgba(24, 22, 19, .35); border-radius: var(--ps-raio); background: var(--ps-papel); }
+body.ps-painel.ps-painel .soltar:hover, body.ps-painel.ps-painel .soltar.sobre { border-color: var(--ps-urucum); background: #fff; }
+body.ps-painel.ps-painel .soltar-texto strong { text-decoration: underline; text-underline-offset: 4px; }
+body.ps-painel.ps-painel .soltar-limites { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: 12px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .fichas { list-style: none; margin: 8px 0 0; padding: 0; }
+body.ps-painel.ps-painel .ficha { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0 12px; border-bottom: var(--ps-fio); margin: 0; }
+body.ps-painel.ps-painel .ficha-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ps-painel.ps-painel .ficha-estado { grid-column: 1; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ficha-tirar { grid-column: 2; grid-row: 1 / 3; align-self: center; border: 0; background: none; font-weight: 700; color: var(--ps-grafite); cursor: pointer; }
+body.ps-painel.ps-painel .ficha-linha { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ps-urucum); transform-origin: left; transform: scaleX(var(--andamento, 0)); transition: transform .3s; }
+body.ps-painel.ps-painel .ficha.pronta .ficha-estado { color: var(--ps-ok); font-weight: 600; }
+body.ps-painel.ps-painel .ficha.pronta .ficha-linha { background: var(--ps-ok); }
+body.ps-painel.ps-painel .ficha.recusada .ficha-estado { color: #9A2F18; font-weight: 600; }
+
+/* Quadros vindos de outros módulos (Quem pode ver, Mídia, Envio…) */
+body.ps-painel.ps-painel .ps-quadro-corpo { font-size: 14px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-quadro-corpo label { display: inline-flex; gap: 8px; align-items: flex-start; }
+body.ps-painel.ps-painel .ps-quadro-corpo input[type="text"], body.ps-painel.ps-painel .ps-quadro-corpo input[type="url"] { width: 100%; }
+
+/* Lixeira */
+body.ps-painel.ps-painel .ps-excluir-cartao { max-width: 560px; margin: 40px auto; padding: 32px; box-shadow: 0 30px 60px -36px rgba(24, 22, 19, .35); }
+body.ps-painel.ps-painel .ps-excluir-icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #FBEDE7; color: #9A2F18; font: 800 22px/1 var(--ps-sans); margin-bottom: 14px; }
+body.ps-painel.ps-painel .ps-excluir h1 { font-size: 28px; margin-bottom: 16px; }
+body.ps-painel.ps-painel .ps-excluir-lista { margin: 0 0 22px; padding: 0; list-style: none; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-excluir-lista li { padding: 10px 0 10px 20px; border-bottom: var(--ps-fio); position: relative; margin: 0; }
+body.ps-painel.ps-painel .ps-excluir-lista li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ps-urucum); }
+body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo { background: #9A2F18; border-color: #9A2F18; color: #fff; }
+body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo:hover { background: #7A2412; border-color: #7A2412; color: #fff; }
+
+@media (max-width: 1100px) {
+  body.ps-painel.ps-painel .ps-editor-grade { grid-template-columns: minmax(0, 1fr); } /* minmax: texto longo numa lista não alarga a tela */
+  body.ps-painel.ps-painel .ps-editor-lado { position: static; }
+}
+
+/* Dados só de leitura num cartão (ex.: local e endereço do armazenamento) */
+body.ps-painel.ps-painel .ps-dados { display: grid; gap: 10px; margin: 16px 0 0; }
+body.ps-painel.ps-painel .ps-dados > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+body.ps-painel.ps-painel .ps-dados dt { font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-dados dd { margin: 0; overflow-wrap: anywhere; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-rotulo-fixo { margin: 0; font-weight: 700; color: var(--ps-tinta); }
+
+/* Arquivos na fila do anexo: ícone girando até ficarem prontos (assets/admin/anexos-fila.js) */
+body.ps-painel.ps-painel .ps-processando { margin: 0 0 16px; }
+body.ps-painel.ps-painel .ps-processando .ps-anexos { margin-bottom: 8px; }
+body.ps-painel.ps-painel .ps-anexo-fila { grid-template-columns: 56px minmax(0, 1fr); }
+body.ps-painel.ps-painel .ps-girando { width: 20px; height: 20px; border: 2px solid rgba(24, 22, 19, .15); border-top-color: var(--ps-urucum); border-radius: 50%; animation: ps-girar .9s linear infinite; }
+body.ps-painel.ps-painel .ps-anexo-fila.pronto .ps-girando { animation: none; border-color: var(--ps-ok); background: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-anexo-fila.pronto [data-anexo-estado] { color: var(--ps-ok); font-weight: 700; }
+body.ps-painel.ps-painel [data-anexos-aviso] { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@keyframes ps-girar { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel .ps-girando { animation-duration: 3s; } }

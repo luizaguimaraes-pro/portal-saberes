@@ -1,0 +1,95 @@
+/* Editor de formulários: mesma linguagem das outras telas do portal (cartões, componentes, prévia fiel ao site).
+   Prefixo body.ps-painel.ps-painel: mesmo peso de painel.css / editor.css. */
+
+body.ps-painel.ps-painel .ps-form-origem { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 0 0 20px; }
+body.ps-painel.ps-painel .ps-form-origem form { margin: 0; }
+body.ps-painel.ps-painel .ps-form-selo { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-form-selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-form-selo-povo, body.ps-painel.ps-painel .ps-form-selo-rede { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-form-selo-povo::before, body.ps-painel.ps-painel .ps-form-selo-rede::before { background: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-form-descartar { font-weight: 600; color: var(--ps-urucum-escuro); text-underline-offset: 4px; }
+body.ps-painel.ps-painel .ps-form-erros { margin: 4px 0 0 18px; list-style: disc; }
+body.ps-painel.ps-painel .ps-formularios > .ps-alerta { margin: 0 0 18px; }
+
+/* Duas colunas: editor | prévia fixa (como o editor de conteúdo) */
+body.ps-painel.ps-painel .ps-fe { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: start; padding-bottom: 110px; }
+body.ps-painel.ps-painel .ps-fe-etapas { display: grid; gap: 16px; margin-bottom: 16px; }
+body.ps-painel.ps-painel .ps-fe-etapa { padding: 18px 20px; background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .ps-fe-etapa-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+body.ps-painel.ps-painel .ps-fe-num { flex: none; font: 500 19px/1.2 var(--ps-serifa); color: var(--ps-tinta); white-space: nowrap; }
+body.ps-painel.ps-painel .ps-fe-etapa-titulo { flex: 1; min-width: 0; }
+body.ps-painel.ps-painel .ps-fe-etapa-titulo input { font-weight: 600; }
+
+/* Botões de ícone com dica */
+body.ps-painel.ps-painel .ps-fe-acoes { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+body.ps-painel.ps-painel .ps-fe-acoes { gap: 6px; }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 34px; height: 34px; min-height: 34px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; border: 1px solid rgba(24, 22, 19, .18); border-radius: 999px; background: #fff; color: var(--ps-tinta); box-shadow: none; cursor: pointer;
+  transition: background-color .12s, border-color .12s, color .12s; }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone:hover:not(:disabled) { border-color: var(--ps-tinta); background: var(--ps-papel-2); }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone.ps-fe-perigo { color: #9A2F18; }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone.ps-fe-perigo:hover:not(:disabled) { border-color: #9A2F18; background: #FBEDE7; }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone:disabled { border-color: rgba(24, 22, 19, .08); background: transparent; color: rgba(24, 22, 19, .22); cursor: not-allowed; }
+body.ps-painel.ps-painel.ps-painel .ps-fe-icone:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; }
+body.ps-painel.ps-painel .ps-fe-icone-vazio { display: inline-block; width: 34px; height: 34px; }
+body.ps-painel.ps-painel .ps-fe-icone[data-dica]::after { content: attr(data-dica); position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; padding: 6px 10px; border-radius: 6px;
+  background: var(--ps-tinta); color: #fff; font: 600 12px/1.2 var(--ps-sans); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; }
+body.ps-painel.ps-painel .ps-fe-icone[data-dica]:is(:hover, :focus-visible)::after { opacity: 1; transition-delay: .25s; }
+
+/* Campos da etapa (lista que abre) */
+body.ps-painel.ps-painel .ps-fe-campos { list-style: none; margin: 0 0 14px; padding: 0; }
+body.ps-painel.ps-painel .ps-fe-campo { margin: 0; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-fe-campo-linha { display: flex; align-items: center; gap: 12px; }
+body.ps-painel.ps-painel .ps-fe-abrir { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 52px; padding: 10px 8px 10px 0; text-align: left;
+  background: none; border: 0; cursor: pointer; font: 600 15px/1.35 var(--ps-sans); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-fe-abrir::before { content: ""; width: 7px; height: 7px; margin: 0 4px 0 2px; border: solid var(--ps-cinza); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .15s; }
+body.ps-painel.ps-painel .ps-fe-campo.aberto .ps-fe-abrir::before { rotate: 45deg; }
+body.ps-painel.ps-painel .ps-fe-abrir:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; border-radius: 6px; }
+body.ps-painel.ps-painel .ps-fe-tipo { font-weight: 500; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-fe-selo { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-fe-selo-obrig { background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-fe-painel { display: grid; gap: 18px; margin: 0 0 18px; padding: 18px; border-radius: var(--ps-raio); background: var(--ps-papel); }
+body.ps-painel.ps-painel .ps-fe-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; align-items: start; }
+body.ps-painel.ps-painel .ps-fe-marcar { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+body.ps-painel.ps-painel .ps-fe-fonte, body.ps-painel.ps-painel .ps-fe-chave { margin: 0; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-fe-chave code { padding: 2px 6px; border-radius: 4px; background: #fff; font-size: 12px; }
+body.ps-painel.ps-painel .ps-fe-opcoes { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+body.ps-painel.ps-painel .ps-fe-opcoes legend { margin-bottom: 8px; padding: 0; font-weight: 700; font-size: 15px; }
+body.ps-painel.ps-painel .ps-fe-opcoes ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: op; }
+body.ps-painel.ps-painel .ps-fe-opcoes li { display: flex; gap: 4px; align-items: center; margin: 0; counter-increment: op; }
+body.ps-painel.ps-painel .ps-fe-opcoes li::before { content: counter(op); width: 22px; flex: none; font-size: 13px; font-weight: 700; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-fe-opcoes li > .campo { flex: 1; min-width: 0; }
+body.ps-painel.ps-painel .ps-fe-opcoes > .button { justify-self: start; }
+body.ps-painel.ps-painel .ps-fe-adicionar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body.ps-painel.ps-painel .ps-fe-adicionar .lista-caixa.compacta { width: 200px; }
+body.ps-painel.ps-painel .ps-fe-nova-etapa { width: 100%; justify-content: center; min-height: 48px; border-style: dashed; }
+
+/* Barra de salvar: sempre à mão */
+body.ps-painel.ps-painel .ps-fe-barra { position: fixed; z-index: 10; left: 160px; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 16px;
+  padding: 12px 28px; background: rgba(255, 255, 255, .96); border-top: var(--ps-fio); box-shadow: 0 -12px 28px -20px rgba(24, 22, 19, .35); backdrop-filter: blur(6px); }
+body.ps-painel.ps-painel.folded .ps-fe-barra { left: 36px; }
+body.ps-painel.ps-painel .ps-fe-contador { margin-right: auto; font-size: 13px; color: var(--ps-cinza); font-variant-numeric: tabular-nums; }
+body.ps-painel.ps-painel .ps-fe-aviso { font-weight: 700; color: #9A2F18; }
+body.ps-painel.ps-painel .ps-fe-aviso:empty { display: none; }
+body.ps-painel.ps-painel .ps-fe-pendente { display: none; align-items: center; gap: 8px; font-weight: 600; color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-fe-pendente::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+body.ps-painel.ps-painel .ps-fe-barra.alterado .ps-fe-pendente { display: inline-flex; }
+@media (max-width: 960px) { body.ps-painel.ps-painel .ps-fe-barra { left: 0; } }
+
+/* Prévia: cartão como no site */
+body.ps-painel.ps-painel .ps-fe-previa { position: sticky; top: var(--ps-fixa-topo, 48px); padding: 22px 24px;
+  background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); }
+/* Uma coluna: depois da regra base, para valer */
+@media (max-width: 1180px) { body.ps-painel.ps-painel .ps-fe { grid-template-columns: 1fr; } body.ps-painel.ps-painel .ps-fe-previa { position: static; } }
+body.ps-painel.ps-painel .ps-fe-previa h2 { margin: 0; }
+body.ps-painel.ps-painel .ps-fe-previa-dica { margin: 4px 0 0; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-fp-etapa { display: grid; gap: 18px; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
+body.ps-painel.ps-painel .ps-fp-etapa + .ps-fp-etapa { padding-top: 22px; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-fp-etapa legend { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; padding: 0; font: 500 19px/1.2 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-fp-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--ps-urucum); border-radius: 50%; color: var(--ps-urucum); font: 700 12px/1 var(--ps-sans); }
+body.ps-painel.ps-painel .ps-fp-rotulo { font-weight: 700; font-size: 15px; }
+body.ps-painel.ps-painel .ps-fe-previa :is(input, textarea, .lista-botao, .nao-informar, .soltar, label) { pointer-events: none; }
+body.ps-painel.ps-painel .ps-fp-opcoes { display: grid; gap: 8px; }
+body.ps-painel.ps-painel .ps-fp-opcoes label, body.ps-painel.ps-painel .ps-fp-aceite label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+body.ps-painel.ps-painel .ps-fp-aceite small { display: block; margin-top: 2px; font-weight: 400; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-fe-previa .lista-botao { display: flex; align-items: center; }
