@@ -7,7 +7,7 @@ use PortalSaberes\Infrastructure\Segredos\CofreSegredos;
 use PortalSaberes\Registrable;
 
 /**
- * Envio de e-mail da rede (Rede → Portal Saberes → E-mail): remetente e servidor de envio.
+ * Envio de e-mail da rede (Rede → Vozes do Tempo → E-mail): remetente e servidor de envio.
  * Sem servidor configurado, fica o envio padrão do WordPress. A senha vem do cofre (cifrada pela tela, ou
  * PS_SMTP_SENHA no ambiente); usuário e senha só viajam com conexão protegida (regra em Domain\ConfiguracaoRede).
  */
@@ -55,7 +55,7 @@ final class ServidorEmail implements Registrable
             $falha = $e->get_error_message();
         };
         add_action('wp_mail_failed', $ouvir);
-        $ok = wp_mail($para, 'Teste de e-mail do Portal Saberes', "Este é um e-mail de teste enviado pela tela Rede → Portal Saberes → E-mail.\n\nSe ele chegou, o envio está funcionando.");
+        $ok = wp_mail($para, 'Teste de e-mail do portal Vozes do Tempo', "Este é um e-mail de teste enviado pela tela Rede → Vozes do Tempo → E-mail.\n\nSe ele chegou, o envio está funcionando.");
         remove_action('wp_mail_failed', $ouvir);
         if ($ok) {
             return '';

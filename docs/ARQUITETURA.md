@@ -1,4 +1,4 @@
-# Arquitetura — Portal de Saberes
+# Arquitetura — Vozes do Tempo
 
 Documento de consulta da equipe. Reúne os requisitos levantados, o que o sistema já faz, o que falta e as decisões ainda em aberto.
 

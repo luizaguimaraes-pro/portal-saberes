@@ -6,7 +6,7 @@ namespace PortalSaberes\Infrastructure;
 use PortalSaberes\Registrable;
 
 /**
- * Aplica a política de sessão da rede (Rede → Portal Saberes → Acesso e segurança):
+ * Aplica a política de sessão da rede (Rede → Vozes do Tempo → Acesso e segurança):
  * quanto tempo a sessão dura, com e sem "Manter conectado", e a validade do link de recuperação de senha.
  */
 final class SessaoSegura implements Registrable

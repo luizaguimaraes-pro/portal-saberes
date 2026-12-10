@@ -15,7 +15,7 @@ foreach (ConfiguracaoRede::SEGURANCAS as $valor => $rotulo) {
   <p class="ps-cartao-apoio">Quem aparece como remetente nos e-mails de nova senha e nos avisos à curadoria.</p>
   <?php
   $campos->campo('nome', 'Nome do remetente', sprintf('<input type="text"%s value="%s" maxlength="80" autocomplete="off" placeholder="Informe o nome">', $campos->attrs('nome'), esc_attr($campos->val('nome'))),
-      'Com “Não informar”, os e-mails saem com o nome do site.', 'Portal Saberes', true, 'ps-medio');
+      'Com “Não informar”, os e-mails saem com o nome do site.', 'Vozes do Tempo', true, 'ps-medio');
   $campos->campo('remetente', 'E-mail do remetente', sprintf('<input type="email"%s value="%s" maxlength="190" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Informe o e-mail">', $campos->attrs('remetente'), esc_attr($campos->val('remetente'))),
       'Use um endereço do mesmo domínio do servidor de envio, para os e-mails não caírem no spam. Com “Não informar”, vale o endereço padrão do WordPress.', 'nao-responda@vozesdotempo.com.br', true, 'ps-medio');
   ?>

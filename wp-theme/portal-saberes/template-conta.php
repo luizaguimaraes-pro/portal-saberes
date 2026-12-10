@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 if (!ps_tema_plugin_ativo()) {
-    wp_die(esc_html__('Ative o plugin Portal Saberes Core.', 'portal-saberes'));
+    wp_die(esc_html__('Ative o plugin Vozes do Tempo — Core.', 'portal-saberes'));
 }
 
 $c = PortalSaberes\Portal::conta();

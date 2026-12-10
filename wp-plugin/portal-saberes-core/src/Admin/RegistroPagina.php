@@ -12,7 +12,7 @@ use PortalSaberes\Portal;
 use PortalSaberes\Registrable;
 
 /**
- * Rede → Portal Saberes → Registro de alterações (controlador): só leitura, para o administrador da rede.
+ * Rede → Vozes do Tempo → Registro de alterações (controlador): só leitura, para o administrador da rede.
  * Filtros por lugar, ação, pessoa e período, paginados no servidor; tudo vai na URL (dá para guardar e mandar o link).
  */
 final class RegistroPagina implements Registrable

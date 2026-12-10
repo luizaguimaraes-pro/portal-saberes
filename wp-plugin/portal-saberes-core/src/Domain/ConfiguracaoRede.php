@@ -8,7 +8,7 @@ use PortalSaberes\Domain\Arquivo\TipoArquivo;
 use PortalSaberes\Domain\Formulario\Regra;
 
 /**
- * Configuração da rede (Rede → Portal Saberes), sem WordPress: regras de cada seção e os dados a gravar.
+ * Configuração da rede (Rede → Vozes do Tempo), sem WordPress: regras de cada seção e os dados a gravar.
  * As mesmas regras vão ao navegador (Regra::paraNavegador). Seções:
  *   povo   → padrões que os sites de um povo herdam (nome, língua, resumo, links);
  *   links  → tipos de link que os povos podem ter;

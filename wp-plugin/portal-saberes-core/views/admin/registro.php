@@ -1,6 +1,6 @@
 <?php
 /**
- * View: Rede → Portal Saberes → Registro de alterações.
+ * View: Rede → Vozes do Tempo → Registro de alterações.
  * Variáveis: $itens, $paginacao (Domain\Paginacao), $total, $dias, $filtro (Domain\Registro\FiltroRegistro),
  * $sites (id => nome), $acoes (chave => nome), $pessoas (id => nome), $por, $base (query que todo link mantém).
  * Mostra quem mudou o quê e quando; nunca valores de senha (o registro só guarda nomes de campos).

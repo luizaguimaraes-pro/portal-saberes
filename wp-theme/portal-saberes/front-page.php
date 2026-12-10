@@ -3,7 +3,7 @@ if (!defined("ABSPATH")) exit;
 $ps_theme = trailingslashit(get_template_directory_uri());
 $ps_home = trailingslashit(home_url("/"));
 if (!ps_tema_plugin_ativo()) {
-  wp_die('Ative o plugin Portal Saberes — Core para exibir o portal.', 'Portal em manutenção', ['response' => 503]);
+  wp_die('Ative o plugin Vozes do Tempo — Core para exibir o portal.', 'Portal em manutenção', ['response' => 503]);
 }
 $ps = new PortalSaberesTema\HomeViewModel();
 if (!$ps->povo()) {            // site principal da rede = portal comum com os povos
@@ -14,7 +14,7 @@ $ps_areas = $ps->areas();
 $ps_paineis = $ps->paineis();
 $ps_povo = $ps->povo();
 $ps_titulo_pagina = $ps->texto('marca') . ' · ' . $ps->texto('hero_titulo');
-$ps_descricao = 'Portal de saberes do povo ' . $ps_povo['nome'] . ': ' . implode(', ', array_map(static fn($a) => mb_strtolower($a['titulo']), $ps_areas)) . '.';
+$ps_descricao = 'Vozes do Tempo — saberes do povo ' . $ps_povo['nome'] . ': ' . implode(', ', array_map(static fn($a) => mb_strtolower($a['titulo']), $ps_areas)) . '.';
 $ps_t = static fn(string $k): string => esc_html($ps->texto($k));
 $ps_sessao = $ps->sessao();
 $ps_link = static function (array $i): string {

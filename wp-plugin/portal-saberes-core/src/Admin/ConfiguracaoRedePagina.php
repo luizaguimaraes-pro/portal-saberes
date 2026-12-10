@@ -23,7 +23,7 @@ use PortalSaberes\Portal;
 use PortalSaberes\Registrable;
 
 /**
- * Rede → Portal Saberes (controlador), só para o administrador da rede.
+ * Rede → Vozes do Tempo (controlador), só para o administrador da rede.
  * Cada aba grava só a sua parte por cima de config/portal.php (RedeRepository) e pode voltar ao padrão do arquivo.
  * Senhas (e-mail e armazenamento) vão cifradas para o cofre (CofreSegredos) e nunca voltam para a tela.
  * Regras em Domain\ConfiguracaoRede e Domain\AlteracaoSegredo; HTML em views/admin/rede/.
@@ -47,8 +47,8 @@ final class ConfiguracaoRedePagina implements Registrable
     public function register(): void
     {
         add_action('network_admin_menu', function (): void {
-            $gancho = add_menu_page('Portal Saberes', 'Portal Saberes', self::CAP, self::PAGINA, [$this, 'tela'], 'dashicons-admin-site-alt3', 3);
-            add_submenu_page(self::PAGINA, 'Portal Saberes', 'Configurações', self::CAP, self::PAGINA, [$this, 'tela']);
+            $gancho = add_menu_page('Vozes do Tempo', 'Vozes do Tempo', self::CAP, self::PAGINA, [$this, 'tela'], 'dashicons-admin-site-alt3', 3);
+            add_submenu_page(self::PAGINA, 'Vozes do Tempo', 'Configurações', self::CAP, self::PAGINA, [$this, 'tela']);
             add_action('load-' . $gancho, [$this, 'carregar']);
         });
         add_action('admin_post_ps_rede_salvar', [$this, 'gravar']);

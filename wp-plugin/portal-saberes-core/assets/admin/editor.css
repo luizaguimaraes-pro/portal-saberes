@@ -97,7 +97,7 @@ body.ps-painel.ps-painel .editor-area img { max-width: 100%; height: auto; borde
 /* Cartões */
 body.ps-painel.ps-painel .ps-cartao { background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); padding: 18px 20px; }
 body.ps-painel.ps-painel .ps-cartao h2 { margin: 0 0 12px; font: 500 20px/1.2 var(--ps-serifa); color: var(--ps-tinta); }
-/* Abas em pílula (Formulários, Portal Saberes da rede); a segunda linha de abas fica menor */
+/* Abas em pílula (Formulários, Vozes do Tempo da rede); a segunda linha de abas fica menor */
 /* Centralizadas na largura da tela; no celular, quebram em linhas para todas ficarem à vista */
 body.ps-painel.ps-painel .ps-abas { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; gap: 4px; margin: 0 auto 18px; padding: 4px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
 body.ps-painel.ps-painel .ps-abas a { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ps-grafite); text-decoration: none; }

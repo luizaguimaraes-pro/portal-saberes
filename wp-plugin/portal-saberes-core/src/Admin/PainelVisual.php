@@ -27,7 +27,7 @@ final class PainelVisual implements Registrable
             add_action('admin_enqueue_scripts', [$this, 'estilos'], 100);
             // Fontes do próprio site, no começo do <head>, antes de qualquer CSS
             add_action('admin_head', static function (): void { echo \PortalSaberes\Portal::fontes(); }, 0);
-            add_filter('admin_footer_text', static fn(): string => 'Portal Saberes', PHP_INT_MAX);
+            add_filter('admin_footer_text', static fn(): string => 'Vozes do Tempo', PHP_INT_MAX);
             add_filter('update_footer', static fn(): string => '', PHP_INT_MAX);
         });
         add_filter('block_editor_settings_all', [$this, 'canvas'], PHP_INT_MAX, 2);
