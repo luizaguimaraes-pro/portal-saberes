@@ -1,10 +1,10 @@
-# Prompt de retomada: Portal Saberes (Vozes do Tempo)
+# Prompt de retomada: Vozes do Tempo
 
 Cole este texto no início de uma conversa nova.
 
 ---
 
-Projeto: Portal Saberes / Vozes do Tempo, em `/home/soaresdev/Desktop/portal-saberes`. É uma rede WordPress Multisite por subdiretório com um site por povo: Xokleng, Kaingang e Guarani. O código fica no plugin `wp-plugin/portal-saberes-core` (regras, painel, HTTP, mídia) e no tema `wp-theme/portal-saberes` (apresentação). A arquitetura está descrita no `README.md` e em `docs/ARQUITETURA.md`.
+Projeto: Vozes do Tempo, em `/home/soaresdev/Desktop/portal-saberes`. É uma rede WordPress Multisite por subdiretório com um site por povo: Xokleng, Kaingang e Guarani. O código fica no plugin `wp-plugin/portal-saberes-core` (regras, painel, HTTP, mídia) e no tema `wp-theme/portal-saberes` (apresentação). A arquitetura está descrita no `README.md` e em `docs/ARQUITETURA.md`.
 
 ## Como trabalhar
 - **Código:** padrão de dev PHP sênior, com SOLID, arquitetura limpa e MVC. Tudo desacoplado, dinâmico e editável pelo painel do WordPress, sem texto editorial fixo no código.
@@ -46,7 +46,7 @@ Projeto: Portal Saberes / Vozes do Tempo, em `/home/soaresdev/Desktop/portal-sab
 - **Telas de confirmação:** usam um recibo de uso único (`ControladorConta::urlConfirmacao` e `confirmacaoPedida`).
 - **Página inicial:** CSS e JS em `assets/capa.css`, `capa-base.js` e `capa-pintura.js`; os dados do servidor vão num bloco JSON (`HomeViewModel::dadosDaCena`); a versão dos arquivos sai de `Recurso::url`.
 - **Cache:** fontes e CSS ou JS com versão no endereço ficam 1 ano no navegador; imagens, 7 dias (`docker/htaccess-multisite`). Esse arquivo é montado no contêiner: editar sem trocar o arquivo (nada de `sed -i`) ou reiniciar o `wordpress`.
-- **Configuração em dois níveis:** cada site ajusta o seu em Configurações → Povo deste site (`Admin/TenantSettings`, regras em `Domain/ConfiguracaoPovo`). O administrador da rede ajusta tudo em Rede → Portal Saberes (`Admin/ConfiguracaoRedePagina`, regras em `Domain/ConfiguracaoRede`), com as abas Povos, Tipos de link, Acesso e segurança (inclui sessão e senha), Envio de arquivos, Pedidos e privacidade e E-mail. `config/portal.php` é o padrão; o que a rede grava fica na opção `ps_rede` (`Infrastructure/RedeRepository`) e cada aba pode voltar ao padrão.
+- **Configuração em dois níveis:** cada site ajusta o seu em Configurações → Povo deste site (`Admin/TenantSettings`, regras em `Domain/ConfiguracaoPovo`). O administrador da rede ajusta tudo em Rede → Vozes do Tempo (`Admin/ConfiguracaoRedePagina`, regras em `Domain/ConfiguracaoRede`), com as abas Povos, Tipos de link, Acesso e segurança (inclui sessão e senha), Envio de arquivos, Pedidos e privacidade e E-mail. `config/portal.php` é o padrão; o que a rede grava fica na opção `ps_rede` (`Infrastructure/RedeRepository`) e cada aba pode voltar ao padrão.
 - **Sessão e senha:** `Domain/PoliticaSessao` (tempo de sessão, "Manter conectado", senha mínima nunca abaixo de 10, validade do link de nova senha), aplicada por `Infrastructure/SessaoSegura`.
 - **Pedidos e privacidade:** `Domain/PoliticaPedidos` (limite por hora e prazo de guarda). `Infrastructure/LimpezaPedidos` roda uma vez por dia, agendada só no site principal, e apaga apenas pedidos atendidos ou recusados mais antigos que o prazo.
 - **E-mail:** `Infrastructure/ServidorEmail` usa o servidor da aba E-mail. Usuário exige conexão protegida, servidor e senha. O botão de teste tem intervalo de 30 segundos e o erro detalhado vai só para o log.
@@ -55,7 +55,7 @@ Projeto: Portal Saberes / Vozes do Tempo, em `/home/soaresdev/Desktop/portal-sab
 - **Site de cada povo:** saberes por página, e-mail de contato da curadoria (aparece no rodapé, protegido contra robôs, em `parts/rodape-contato.php`) e avisos por e-mail ligáveis, com até 5 e-mails extras.
 - **Ambiente do site:** o serviço `wordpress` do `docker-compose.yml` recebe só as variáveis que o código lê (sem `env_file`). Senhas root do banco e do MinIO, senha inicial do admin e senha de teste não chegam ao site. Variável nova lida pelo código precisa entrar nessa lista. O `setup` continua com o `.env` inteiro.
 - **Saúde do portal:** `Infrastructure/SaudePortal` em Ferramentas → Saúde do site: chave de cifra, senhas ilegíveis, e-mail, limpeza agendada, senhas de serviço fracas (`Domain/SenhaFraca`) ou administrativas chegando ao site.
-- **Registro de alterações:** Rede → Portal Saberes → Registro de alterações. As telas avisam `RegistroAlteracoes::avisar(area, acao, campos)`; a tabela `ps_registro` (esquema v3) guarda quem, quando, onde e os nomes dos campos (senha só como "trocada/apagada"), por 365 dias, limpa junto da limpeza diária. Salvar sem mudança não registra.
+- **Registro de alterações:** Rede → Vozes do Tempo → Registro de alterações. As telas avisam `RegistroAlteracoes::avisar(area, acao, campos)`; a tabela `ps_registro` (esquema v3) guarda quem, quando, onde e os nomes dos campos (senha só como "trocada/apagada"), por 365 dias, limpa junto da limpeza diária. Salvar sem mudança não registra.
 - **CSP:** `Domain/PoliticaConteudo` + `Seguranca/PoliticaDeConteudo`, só nas páginas públicas. Modo na aba Acesso: "Só relatar" (padrão) ou "Bloquear". Scripts só do site, nonce por requisição para os scripts embutidos do WordPress, YouTube sem rastreio, mídia do armazenamento. Relatórios em `/wp-json/portal-saberes/v1/csp` (8 KB, 20 por hora por conexão) vão para o log. Testado em "Bloquear" sem quebrar nada. Sem script embutido no tema (`assets/js-ativo.js`). Gravatar desligado (`Seguranca/SemGravatar`).
 - **Textos do tema:** páginas do acervo e página não encontrada editáveis no Personalizar (`ConteudoPadrao::CHAVES_ACERVO` e `CHAVES_404`, variação por povo em `POR_POVO`). Ficaram fixos de propósito: links de pular para o conteúdo, mensagens da conta, dica do álbum e aviso de povo não configurado.
 - **Fuso horário:** UTC-3 (`America/Sao_Paulo`) em todos os sites. O `docker/setup.sh` aplica `PS_FUSO` (padrão horário de Brasília) e sites novos herdam o fuso do site principal (`Infrastructure/FusoDaRede`). O banco grava em UTC; a tela converte.

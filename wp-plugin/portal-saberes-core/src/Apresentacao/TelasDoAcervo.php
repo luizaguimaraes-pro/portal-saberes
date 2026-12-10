@@ -5,7 +5,7 @@ namespace PortalSaberes\Apresentacao;
 
 /**
  * Quais telas do painel são "do acervo" (ganham o visual do portal e a blindagem):
- * listagem, criação e edição dos nossos conteúdos, suas áreas, e as páginas Formulários, Pedidos, Povo deste site e, na rede, Portal Saberes.
+ * listagem, criação e edição dos nossos conteúdos, suas áreas, e as páginas Formulários, Pedidos, Povo deste site e, na rede, Vozes do Tempo.
  */
 final class TelasDoAcervo
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace PortalSaberes\Infrastructure\Segredos;
 
 /**
- * Senhas da rede guardadas pela tela (Rede → Portal Saberes), sempre cifradas (Cifra), na opção da rede "ps_segredos".
+ * Senhas da rede guardadas pela tela (Rede → Vozes do Tempo), sempre cifradas (Cifra), na opção da rede "ps_segredos".
  * O valor da tela vale primeiro; sem ele, vale a variável do ambiente (.env). Os valores nunca voltam para a tela:
  * ela só sabe de onde vem cada senha (origem).
  */

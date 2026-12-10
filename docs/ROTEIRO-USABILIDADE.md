@@ -13,7 +13,7 @@ O objetivo é descobrir onde a plataforma confunde quem a usa. Quem está sendo 
    ```
    A lista completa está em [CONTAS-TESTE.md](CONTAS-TESTE.md). A senha é a de `PS_SENHA_TESTE`.
 3. **Conteúdo.** Confira se o povo da sessão tem pelo menos um saber publicado em cada área e um material só para professores.
-4. **Vídeos.** Se for testar a ajuda, escolha os vídeos em Rede → Portal Saberes → Ajuda.
+4. **Vídeos.** Se for testar a ajuda, escolha os vídeos em Rede → Vozes do Tempo → Ajuda.
 5. **Aparelho.** Use o aparelho que a pessoa usa no dia a dia. Se for celular, teste no celular.
 6. **Arquivos.** Deixe no aparelho uma foto e um documento DOCX ou PDF para as tarefas de envio.
 

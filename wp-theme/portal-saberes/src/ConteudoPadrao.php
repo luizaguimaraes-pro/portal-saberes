@@ -14,7 +14,7 @@ final class ConteudoPadrao
         'hero_subtitulo'   => 'Saberes {povo}',
         'secoes_etiqueta'  => 'Seções da copa',
         'secoes_titulo'    => 'Por onde você quer começar?',
-        'secoes_apoio'     => 'Áreas de conhecimento com áudio, vídeo, textos, mapas e fotografias compartilhados pelo Portal de Saberes.',
+        'secoes_apoio'     => 'Áreas de conhecimento com áudio, vídeo, textos, mapas e fotografias compartilhados pelo portal Vozes do Tempo.',
         'revelacao_titulo' => 'Saberes do passado, palavras do presente.',
         'revelacao_lingua' => '',
         'revelacao_apoio'  => 'Memória viva do povo {povo}',

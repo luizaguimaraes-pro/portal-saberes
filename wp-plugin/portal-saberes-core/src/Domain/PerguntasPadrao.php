@@ -25,7 +25,7 @@ final class PerguntasPadrao
         ['Como envio fotos, áudios ou documentos da minha família?',
             'Basta enviar pelo [envio|formulário colaborativo do portal]. O material passa pela curadoria antes da publicação.'],
         ['O portal original continua disponível?',
-            'Sim, todas as seções, notícias e acervos seguem ativos no [portal_antigo|Portal de Saberes {povo}].'],
+            'Sim, todas as seções, notícias e acervos seguem ativos no [portal_antigo|Vozes do Tempo {povo}].'],
     ];
 
     /** @return array<string,string> pergunta => resposta */

@@ -10,7 +10,7 @@ use PortalSaberes\Domain\PoliticaSessao;
 /**
  * Configuração do portal, lida uma vez por requisição:
  *   1. config/portal.php: valores padrão, versionados com o código;
- *   2. por cima, o que o administrador da rede gravou em Rede → Portal Saberes (RedeRepository);
+ *   2. por cima, o que o administrador da rede gravou em Rede → Vozes do Tempo (RedeRepository);
  *   3. por fim, o filtro "portal_saberes/config", para extensões.
  */
 final class Config

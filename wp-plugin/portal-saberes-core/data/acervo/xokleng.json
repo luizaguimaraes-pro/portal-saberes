@@ -74,7 +74,7 @@
     "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/artesanato",
     "albuns": [
      {
-      "titulo": "Artesanato exposto nos anos 2000 · Acervo Portal de Saberes Laklãnõ",
+      "titulo": "Artesanato exposto nos anos 2000 · Acervo Vozes do Tempo Laklãnõ",
       "totalOriginal": 6,
       "slides": [
        "capa-arte.png",
@@ -353,7 +353,7 @@
   ],
   "albuns": [
    {
-    "titulo": "Comida Laklãnõ na atualidade · Acervo Portal de Saberes Laklãnõ",
+    "titulo": "Comida Laklãnõ na atualidade · Acervo Vozes do Tempo Laklãnõ",
     "totalOriginal": 14,
     "slides": [
      "capa-comida.jpg",
@@ -571,7 +571,7 @@
    {
     "titulo": "Saudação de boas vindas: Mẽ a ka mũ te u tẽ",
     "tipo": "Vocabulário vivo",
-    "descricao": "Expressão de acolhimento utilizada na abertura do Portal de Saberes."
+    "descricao": "Expressão de acolhimento utilizada na abertura do portal Vozes do Tempo."
    }
   ]
  },
@@ -605,7 +605,7 @@
  "sons": {
   "titulo": "Sons",
   "etiqueta": "Copa · Cantos, Vozes e Paisagens Sonoras",
-  "resumo": "Cinco registros sonoros e audiovisuais originais do acervo de Sons do Portal de Saberes Laklãnõ, incorporados diretamente nesta página.",
+  "resumo": "Cinco registros sonoros e audiovisuais originais do acervo de Sons do portal Vozes do Tempo Laklãnõ, incorporados diretamente nesta página.",
   "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/sons",
   "tags": [
    "Cantos tradicionais",
@@ -640,7 +640,7 @@
  "quem-somos": {
   "titulo": "Quem somos",
   "etiqueta": "Mẽ a ka mũ te u tẽ · Boas vindas",
-  "resumo": "O Portal de Saberes compartilha registros e materiais sobre a história, identidade, cultura e produção científica do povo Laklãnõ Xokleng da Terra Indígena Laklãnõ.",
+  "resumo": "O portal Vozes do Tempo compartilha registros e materiais sobre a história, identidade, cultura e produção científica do povo Laklãnõ Xokleng da Terra Indígena Laklãnõ.",
   "fonteUrl": "https://portaldesabereslak.wixsite.com/portaldesaberes/quem-somos",
   "paragrafos": [
    "A Terra Indígena Laklãnõ é composta por três povos indígenas: os Guarani, os Kaingang e os Laklãnõ, este último conhecido como Xokleng. Ela é dividida em dez aldeias: Aldeia Takaty, Aldeia Bugio, Aldeia Sede, Aldeia Pavão, Aldeia Kóplág, Aldeia Toldo, Aldeia Coqueiro, Aldeia Figueira, Aldeia Palmeira e Aldeia Plipatól. Cada aldeia possui um cacique eleito pelo povo e seu modo de organização interna, além do cacique presidente que representa a terra indígena nas questões externas.",
@@ -650,7 +650,7 @@
   "curadores": [
    {
     "nome": "Jucelino de Almeida Filho (Juce Filho)",
-    "bio": "Estudante indígena de Jornalismo na UFSC, proponente e curador do Portal de Saberes. Ativista das causas indígenas, comunicador, fotógrafo e realizador em documentários como U TÕ DÉN TXI KABEL e VÃNH GÕ TÕ LAKLÃNÕ."
+    "bio": "Estudante indígena de Jornalismo na UFSC, proponente e curador do portal Vozes do Tempo. Ativista das causas indígenas, comunicador, fotógrafo e realizador em documentários como U TÕ DÉN TXI KABEL e VÃNH GÕ TÕ LAKLÃNÕ."
    },
    {
     "nome": "Walderes Coctá Priprá",

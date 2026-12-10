@@ -1,7 +1,7 @@
 <?php
 /**
  * Tema Vozes do Tempo — só apresentação.
- * Dados e regras vêm do plugin "Portal Saberes — Core" pela fachada PortalSaberes\Portal.
+ * Dados e regras vêm do plugin "Vozes do Tempo — Core" pela fachada PortalSaberes\Portal.
  *
  *   src/HomeViewModel   junta dados do plugin + textos/menus do tema para os templates
  *   src/HomeCustomizer  textos editoriais da capa (Aparência → Personalizar)
@@ -55,6 +55,6 @@ add_filter('show_admin_bar', static fn(bool $mostrar): bool => $mostrar && curre
 
 add_action('admin_notices', static function (): void {
     if (!ps_tema_plugin_ativo() && current_user_can('activate_plugins')) {
-        echo '<div class="notice notice-error"><p>O tema Vozes do Tempo precisa do plugin <strong>Portal Saberes — Core</strong> ativo.</p></div>';
+        echo '<div class="notice notice-error"><p>O tema Vozes do Tempo precisa do plugin <strong>Vozes do Tempo — Core</strong> ativo.</p></div>';
     }
 });

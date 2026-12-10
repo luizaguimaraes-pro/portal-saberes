@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Portal Saberes — Core
+ * Plugin Name: Vozes do Tempo — Core
  * Description: Domínio do portal Vozes do Tempo: povos (tenants), áreas de saberes, acervo, perguntas, painéis da pintura e curadoria. A apresentação fica no tema.
  * Version: 1.0.0
  * Requires PHP: 8.1

@@ -36,5 +36,5 @@ msgstr ""
 
 #: template-conta.php:11
 #: template-saber.php:11
-msgid "Ative o plugin Portal Saberes Core."
+msgid "Ative o plugin Vozes do Tempo — Core."
 msgstr ""

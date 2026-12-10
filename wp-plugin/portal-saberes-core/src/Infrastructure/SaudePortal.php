@@ -44,7 +44,7 @@ final class SaudePortal implements Registrable
         $ilegiveis = array_filter(array_keys(CofreSegredos::NOMES), fn(string $n): bool => $this->cofre->origem($n) === CofreSegredos::ILEGIVEL);
         return $ilegiveis
             ? $this->resultado('senhas', 'critical', 'Há senhas guardadas que não abrem',
-                'Elas foram cifradas com outra chave. Informe de novo em Rede → Portal Saberes, nas abas E-mail e Armazenamento.', $this->linkRede())
+                'Elas foram cifradas com outra chave. Informe de novo em Rede → Vozes do Tempo, nas abas E-mail e Armazenamento.', $this->linkRede())
             : $this->resultado('senhas', 'good', 'As senhas guardadas pela tela abrem normalmente', 'Nenhuma senha ficou presa a uma chave antiga.');
     }
 
@@ -131,7 +131,7 @@ final class SaudePortal implements Registrable
     /** $descricao é HTML fixo deste arquivo (sem dados de fora). */
     private function resultado(string $id, string $status, string $rotulo, string $descricao, string $acoes = ''): array
     {
-        return ['label' => $rotulo, 'status' => $status, 'badge' => ['label' => 'Portal Saberes', 'color' => $status === 'good' ? 'green' : ($status === 'critical' ? 'red' : 'orange')],
+        return ['label' => $rotulo, 'status' => $status, 'badge' => ['label' => 'Vozes do Tempo', 'color' => $status === 'good' ? 'green' : ($status === 'critical' ? 'red' : 'orange')],
             'description' => str_starts_with($descricao, '<') ? $descricao : "<p>$descricao</p>", 'actions' => $acoes, 'test' => "ps_$id"];
     }
 

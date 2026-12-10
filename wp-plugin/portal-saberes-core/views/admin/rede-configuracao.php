@@ -1,6 +1,6 @@
 <?php
 /**
- * View: Rede → Portal Saberes. Variáveis: $aba, $povo, $abas, $povos, $padrao (config/portal.php), $campos (CampoPainel),
+ * View: Rede → Vozes do Tempo. Variáveis: $aba, $povo, $abas, $povos, $padrao (config/portal.php), $campos (CampoPainel),
  * $regras (validação no navegador), $personalizado (a aba tem valores gravados pela rede), $feito, $nonce,
  * $flash (aviso de uma vez só: teste de e-mail), $cofre (senhas cifradas), $armazenamento (situação, só na aba Armazenamento),
  * $siteDoPovo (site que usa o povo aberto e o que ele trocou, só na aba Povos; null = o povo ainda não tem site).
@@ -17,7 +17,7 @@ $nomeDaParte = $aba === 'povo' ? 'os padrões de ' . ($povos[$povo]['nome'] ?? $
 $avisos = ['salvo' => 'Alterações salvas. Os sites da rede já usam os valores novos.', 'padrao' => 'Os valores padrão do portal voltaram a valer.'];
 ?>
 <div class="wrap">
-  <?php echo Cabecalho::html('Portal Saberes', 'Configurações que valem para todos os sites da rede. Cada povo ajusta o próprio site em Configurações, na tela Povo deste site.'); ?>
+  <?php echo Cabecalho::html('Vozes do Tempo', 'Configurações que valem para todos os sites da rede. Cada povo ajusta o próprio site em Configurações, na tela Povo deste site.'); ?>
 
   <nav class="ps-abas" aria-label="Seções da configuração">
     <?php foreach ($abas as $chave => $rotulo) : ?>
