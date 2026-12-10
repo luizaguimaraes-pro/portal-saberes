@@ -3,7 +3,7 @@ title: "Deploy do DEV vai por rsync atrás do Apache do servidor, e a regra de c
 author: Prodevrafaelsoares
 date: 2026-12-10
 branch: ci/deploy-dev
-cost: { minutes: 8, tokens: 91549 }
+cost: { minutes: 9, tokens: 98033 }
 id: l-6cccfc5a
 scope: repo
 status: active
@@ -40,3 +40,6 @@ In the code:
 - deploy/dev/ (provisionar.sh, criar-env.sh, aplicar.sh, rsync-ignorar, vhost do Apache)
 - .github/workflows/ci.yml, .github/workflows/deploy-dev.yml
 - scripts/ci/checar-camadas.sh
+- Neste servidor os vhosts precisam ser declarados com o IP (<VirtualHost 84.247.172.245:80 *:80>): o Apache escolhe primeiro os sites com IP e o 000-default responde 421 a domínio desconhecido. Com só *:80 o site nunca é escolhido e o certbot falha com 421.
+
+- deploy/dev/apache-dev.vozesdotempo.com.br.conf
