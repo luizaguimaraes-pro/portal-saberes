@@ -45,7 +45,7 @@ final class EnviarController extends ControladorConta
         if (!is_user_logged_in()) {
             $this->irPara(wp_login_url(self::url()));
         }
-        if (!empty($_GET['feito'])) {
+        if ($this->confirmacaoPedida()) {
             $this->tela(EstadoConta::ENVIADO_MATERIAL);
             return;
         }
@@ -86,7 +86,7 @@ final class EnviarController extends ControladorConta
             $this->falha(422, $res['erros']['geral'] ?? 'Confira os arquivos anexados.');
             return;
         }
-        $this->irPara(self::url(['feito' => '1']));
+        $this->irPara($this->urlConfirmacao());
     }
 
     /** Formulário deste povo (editável no painel), com as áreas do povo e os níveis de acesso como opções. */

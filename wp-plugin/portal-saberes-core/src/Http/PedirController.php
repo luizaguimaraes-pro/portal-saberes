@@ -45,7 +45,7 @@ final class PedirController extends ControladorConta
 
     protected function atender(): void
     {
-        if (!empty($_GET['feito'])) {
+        if ($this->confirmacaoPedida()) {
             $this->tela(EstadoConta::PEDIDO_OK);
             return;
         }
@@ -96,7 +96,7 @@ final class PedirController extends ControladorConta
             return;
         }
         do_action('portal_saberes/pedido_recebido', $id, $pedido);
-        $this->irPara(self::url(['feito' => '1']));
+        $this->irPara($this->urlConfirmacao());
     }
 
     /** Só um saber publicado e que esta pessoa pode ver (o título de material restrito não vaza). */

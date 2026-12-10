@@ -31,9 +31,7 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FAF8F3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
+<?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 <link rel="stylesheet" href="<?php echo esc_url($versao('assets/pagina-saber.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(PortalSaberes\Portal::componente('componentes.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url($versao('assets/conta.css')); ?>">

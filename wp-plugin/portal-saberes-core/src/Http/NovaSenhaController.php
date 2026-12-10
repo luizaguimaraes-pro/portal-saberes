@@ -21,7 +21,7 @@ final class NovaSenhaController extends ControladorConta
 
     protected function atender(): void
     {
-        if (!empty($_GET['feito'])) {
+        if ($this->confirmacaoPedida()) {
             $this->tela(EstadoConta::NOVA_OK);
             return;
         }
@@ -55,7 +55,7 @@ final class NovaSenhaController extends ControladorConta
         }
         reset_password($usuario, $nova->senha); // também invalida a chave usada
         $this->apagarChave();
-        $this->irPara(self::url(['feito' => '1']));
+        $this->irPara($this->urlConfirmacao());
     }
 
     private function guardarChave(string $login, string $chave): void

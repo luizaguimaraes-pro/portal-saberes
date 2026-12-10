@@ -16,6 +16,9 @@ abstract class ControladorConta implements Registrable
     public const NONCE_CAMPO = '_ps_nonce';
     /** Campo invisível: pessoa não preenche, robô costuma preencher. */
     public const ARMADILHA = 'site_pessoal';
+    /** Recibo de uso único na tela de confirmação (só quem acabou de enviar vê "Pedido enviado"). */
+    public const RECIBO = 'recibo';
+    private const RECIBO_VALIDADE = 15 * MINUTE_IN_SECONDS;
 
     public function __construct(protected EstadoConta $estado) {}
 
@@ -110,6 +113,37 @@ abstract class ControladorConta implements Registrable
     {
         wp_safe_redirect($url);
         exit;
+    }
+
+    /** Endereço da confirmação depois de concluir, com recibo novo guardado no servidor (só o resumo dele). */
+    protected function urlConfirmacao(): string
+    {
+        $recibo = bin2hex(random_bytes(16));
+        set_transient(self::chaveRecibo($recibo), static::rota(), self::RECIBO_VALIDADE);
+        return static::url([self::RECIBO => $recibo]);
+    }
+
+    /**
+     * Pediu a tela de confirmação? Recibo válido abre uma vez e é gasto (recarregar volta ao formulário).
+     * Recibo inventado, vencido ou já usado, ou o antigo ?feito=1: volta ao formulário limpo.
+     */
+    protected function confirmacaoPedida(): bool
+    {
+        if (!isset($_GET[self::RECIBO]) && !isset($_GET['feito'])) {
+            return false;
+        }
+        $recibo = preg_replace('/[^a-f0-9]/', '', (string) wp_unslash($_GET[self::RECIBO] ?? ''));
+        $chave = self::chaveRecibo((string) $recibo);
+        if (strlen((string) $recibo) === 32 && get_transient($chave) === static::rota()) {
+            delete_transient($chave);
+            return true;
+        }
+        $this->irPara(static::url());
+    }
+
+    private static function chaveRecibo(string $recibo): string
+    {
+        return 'ps_recibo_' . substr(hash('sha256', $recibo), 0, 40);
     }
 
     /** Só volta para endereços deste domínio; o resto vai para a capa. */

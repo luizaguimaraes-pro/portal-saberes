@@ -31,9 +31,7 @@ $pontos = [1, 2, 3];
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FAF8F3">
 <script type="application/ld+json"><?php echo wp_json_encode($seo['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG); ?></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
+<?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 <style>
   :root{
     --papel:#FAF8F3;--papel-2:#F1EBDF;--tinta:#181613;--grafite:#4A443C;--cinza:#6B645A;--urucum:#B83E22;

@@ -52,9 +52,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
 <?php endif; ?>
 <meta name="theme-color" content="#FAF8F3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A2C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22V7M12 15c-3 0-6-1.5-7-6M12 15c3 0 6-1.5 7-6M12 11c-2 0-3.5-1-4-4M12 11c2 0 3.5-1 4-4M3 9h4M17 9h4M6 7h4M14 7h4M10 5h4'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
+<?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 <link rel="stylesheet" href="<?php echo esc_url($tema . 'assets/pagina-saber.css?v=' . filemtime(get_theme_file_path('assets/pagina-saber.css'))); ?>">
 <script>document.documentElement.classList.add('js')</script>
 <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>

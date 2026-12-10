@@ -36,7 +36,7 @@ final class EditorConteudo implements Registrable
         add_action('load-post-new.php', [$this, 'desviar']);
         add_action('load-post.php', [$this, 'desviar']);
         add_filter('get_edit_post_link', [$this, 'linkEditar'], 10, 2);
-        add_action('admin_menu', fn() => add_submenu_page('', 'Editor do acervo', '', 'edit_posts', self::PAGINA, [$this, 'tela']));
+        PaginaOculta::registrar(self::PAGINA, static fn(): string => empty($_GET['id']) ? 'Novo conteúdo' : 'Editar conteúdo', 'edit_posts', [$this, 'tela']);
         add_filter('parent_file', [$this, 'menuAtivo']);
         add_filter('submenu_file', [$this, 'submenuAtivo']);
         add_action('admin_enqueue_scripts', [$this, 'recursos']);

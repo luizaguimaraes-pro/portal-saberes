@@ -118,7 +118,11 @@ if [ -n "$PS_WP" ]; then
   r=$(nv 'uma senha longa' 'outra senha longa'); ok "confirmação diferente" "${r%%|*}" 422; tem "msg diferente" "$(cat $D/corpo)" "não estão iguais"
   r=$(nv 'PS_Membro' 'PS_Membro'); ok "igual ao usuário" "${r%%|*}" 422
   NOVA='rio claro na aldeia'
-  ok "salvar senha nova" "$(nv "$NOVA" "$NOVA")" "302|$B/nova-senha/?feito=1"
+  r=$(nv "$NOVA" "$NOVA"); tem "salvar senha nova" "$r" "^302|$B/nova-senha/?recibo=[a-f0-9]\{32\}$"
+  tem "confirmação abre com o recibo" "$(curl -s "${r#*|}")" "Senha nova salva"
+  ok "recibo gasto volta ao formulário" "$(curl -s -o /dev/null -w '%{http_code}|%{redirect_url}' "${r#*|}")" "302|$B/nova-senha/"
+  ok "confirmação inventada não abre" "$(curl -s -o /dev/null -w '%{http_code}|%{redirect_url}' "$B/pedir-material/?feito=1")" "302|$B/pedir-material/"
+  ok "recibo falso não abre" "$(curl -s -o /dev/null -w '%{http_code}|%{redirect_url}' "$B/pedir-material/?recibo=$(printf 'a%.0s' {1..32})")" "302|$B/pedir-material/"
   r=$(post "$D/x" --data-urlencode 'identificador=ps_membro' --data-urlencode "senha=$NOVA" --data-urlencode "redirect_to=$B/"); ok "entra com a senha nova" "${r%%|*}" 302
   r=$(curl -s -c "$D/n2" -o /dev/null "$B/nova-senha/?key=$K&login=ps_membro"; curl -s -b "$D/n2" -o /dev/null -w '%{http_code}' "$B/nova-senha/")
   ok "link usado não vale de novo" "$r" 410

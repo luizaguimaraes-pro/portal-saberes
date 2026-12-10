@@ -13,10 +13,11 @@ body.ps-painel.ps-painel .ps-trilha [aria-current="page"] { padding: 4px 10px; b
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42ch; }
 body.ps-painel.ps-painel .ps-editor-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
 body.ps-painel.ps-painel .ps-editor-principal { display: grid; gap: 28px; min-width: 0; }
-/* Coluna lateral acompanha a rolagem (abaixo da barra do topo do WP, 32px). Mais alta que a tela: rola por dentro. */
-body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; align-content: start; position: sticky; top: 48px;
-  max-height: calc(100vh - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(24, 22, 19, .25) transparent;
-  margin: -4px; padding: 4px; } /* folga para o anel de foco não ser cortado pela rolagem */
+/* Coluna lateral acompanha a rolagem da página, sem rolagem própria.
+   Mais alta que a tela: coluna-fixa.js ajusta o "top" para ela grudar pelo pé. */
+body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; align-content: start; position: sticky; top: var(--ps-fixa-topo, 48px); }
+/* Aviso do topo da tela separado do conteúdo */
+body.ps-painel.ps-painel .ps-editor > .ps-alerta { margin: 0 0 24px; }
 
 /* Campos (mesma linguagem das telas de conta do site) */
 body.ps-painel.ps-painel .campo { display: grid; gap: 6px; }
@@ -163,6 +164,5 @@ body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo:hover { background: #7A2412
 
 @media (max-width: 1100px) {
   body.ps-painel.ps-painel .ps-editor-grade { grid-template-columns: 1fr; }
-  body.ps-painel.ps-painel .ps-editor-lado { position: static; max-height: none; overflow: visible; }
   body.ps-painel.ps-painel .ps-editor-lado { position: static; }
 }

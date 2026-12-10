@@ -86,10 +86,9 @@ final class FormulariosPagina implements Registrable
             'fontes' => ['areas' => 'As áreas do saber deste povo', 'niveis' => 'Os níveis de acesso do acervo'],
         ];
 
-        echo '<div class="wrap ps-editor ps-formularios"><h1>Formulários</h1>';
-        echo '<p class="ps-form-intro">' . esc_html($rede
-            ? 'Este é o modelo da rede: todo povo que não personalizou usa este desenho.'
-            : 'Formulários deste povo. Ao salvar, o povo passa a usar a sua própria versão; o modelo da rede continua igual para os outros povos.') . '</p>';
+        echo '<div class="wrap ps-editor ps-formularios">' . Cabecalho::html('Formulários', $rede
+            ? 'Modelo usado por todos os povos que ainda não fizeram a própria versão. Veja na prévia como fica no site.'
+            : 'Escolha o formulário, ajuste as perguntas e veja na prévia como fica no site. A mudança vale só para este povo.');
         echo '<nav class="ps-abas" aria-label="Formulários">';
         foreach ($todos as $k => $e) {
             printf('<a href="%s"%s>%s</a>', esc_url(add_query_arg(['page' => self::PAGINA, 'formulario' => $k], admin_url('admin.php'))),

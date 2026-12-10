@@ -34,7 +34,7 @@ final class AreasDoAcervo implements Registrable
 
     public function register(): void
     {
-        add_action('admin_menu', fn() => add_submenu_page('', 'Área do acervo', '', 'manage_categories', self::PAGINA, [$this, 'tela']));
+        PaginaOculta::registrar(self::PAGINA, static fn(): string => ($_GET['acao'] ?? '') === 'nova' ? 'Nova área' : 'Editar área', 'manage_categories', [$this, 'tela']);
         add_action('load-admin_page_' . self::PAGINA, static function (): void {
             if (($_GET['acao'] ?? '') !== 'nova' && !get_term((int) ($_GET['id'] ?? 0), self::TAX) instanceof \WP_Term) {
                 wp_die('Área não encontrada.', 'Área não encontrada', ['response' => 404, 'back_link' => true]);
@@ -107,9 +107,7 @@ final class AreasDoAcervo implements Registrable
         if ($feito !== '') {
             echo '<div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">' . $feito . '</strong></div></div>';
         }
-        if (current_user_can(get_taxonomy(self::TAX)->cap->edit_terms)) {
-            printf('<p class="ps-area-topo"><a class="button button-primary" href="%s">Adicionar área</a></p>', esc_url(self::url(['acao' => 'nova'])));
-        }
+        // O botão "Adicionar área" fica no cabeçalho da tela (Cabecalho::acao)
     }
 
     public function tela(): void

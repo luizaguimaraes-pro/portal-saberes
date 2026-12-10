@@ -1,6 +1,5 @@
 /* Editor de formulários: mesma linguagem das outras telas do portal (cartões, componentes, prévia fiel ao site).
    Prefixo body.ps-painel.ps-painel: mesmo peso de painel.css / editor.css. */
-body.ps-painel.ps-painel .ps-formularios .ps-form-intro { max-width: 70ch; margin: 4px 0 20px; font-size: 15px; color: var(--ps-grafite); }
 
 /* Abas em pílula */
 body.ps-painel.ps-painel .ps-abas { display: inline-flex; gap: 4px; margin: 0 0 18px; padding: 4px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
@@ -82,12 +81,13 @@ body.ps-painel.ps-painel .ps-fe-aviso:empty { display: none; }
 body.ps-painel.ps-painel .ps-fe-pendente { display: none; align-items: center; gap: 8px; font-weight: 600; color: var(--ps-ocre); }
 body.ps-painel.ps-painel .ps-fe-pendente::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 body.ps-painel.ps-painel .ps-fe-barra.alterado .ps-fe-pendente { display: inline-flex; }
-@media (max-width: 1180px) { body.ps-painel.ps-painel .ps-fe { grid-template-columns: 1fr; } body.ps-painel.ps-painel .ps-fe-previa { position: static; max-height: none; } }
 @media (max-width: 960px) { body.ps-painel.ps-painel .ps-fe-barra { left: 0; } }
 
 /* Prévia: cartão como no site */
-body.ps-painel.ps-painel .ps-fe-previa { position: sticky; top: 48px; max-height: calc(100vh - 150px); overflow: auto; overscroll-behavior: contain; padding: 22px 24px;
+body.ps-painel.ps-painel .ps-fe-previa { position: sticky; top: var(--ps-fixa-topo, 48px); padding: 22px 24px;
   background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); }
+/* Uma coluna: depois da regra base, para valer */
+@media (max-width: 1180px) { body.ps-painel.ps-painel .ps-fe { grid-template-columns: 1fr; } body.ps-painel.ps-painel .ps-fe-previa { position: static; } }
 body.ps-painel.ps-painel .ps-fe-previa h2 { margin: 0; }
 body.ps-painel.ps-painel .ps-fe-previa-dica { margin: 4px 0 0; font-size: 13px; color: var(--ps-cinza); }
 body.ps-painel.ps-painel .ps-fp-etapa { display: grid; gap: 18px; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }

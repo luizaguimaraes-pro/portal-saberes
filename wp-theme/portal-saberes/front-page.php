@@ -48,9 +48,7 @@ $ps_link = static function (array $i): string {
   <link rel="preload" as="image" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-animal-1.webp">
   <link rel="preload" as="image" href="<?php echo esc_url($ps_theme . 'assets/'); ?>sprite-porco-1.webp">
 <?php endif; ?>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap">
+  <?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 
   <?php if ($ps_sessao['logado']) : ?>
   <link rel="stylesheet" href="<?php echo esc_url($ps_theme . 'assets/menu-conta.css?v=' . filemtime(get_theme_file_path('assets/menu-conta.css'))); ?>">

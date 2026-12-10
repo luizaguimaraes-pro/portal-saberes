@@ -1,7 +1,6 @@
 /* Painel do acervo com a identidade do portal (Newsreader + Manrope, papel, tinta, urucum).
    Tudo preso a body.ps-painel (classe dobrada: vence o núcleo e plugins sem !important).
    Carregado por último; estilos de plugins de fora já foram tirados destas telas (Apresentacao\Blindagem). */
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap");
 
 body.ps-painel {
   --ps-papel: #FAF8F3; --ps-papel-2: #F1ECE2; --ps-tinta: #181613; --ps-grafite: #3D3833; --ps-cinza: #6F675E;
@@ -30,6 +29,28 @@ body.ps-painel.ps-painel.wp-core-ui .button-primary, body.ps-painel.ps-painel .p
 body.ps-painel.ps-painel.wp-core-ui .button-primary:hover, body.ps-painel.ps-painel .page-title-action:hover { background: var(--ps-urucum); border-color: var(--ps-urucum); color: #fff; }
 body.ps-painel.ps-painel .page-title-action { top: -6px; margin-left: 4px; }
 
+/* Cabeçalho padrão (Cabecalho.php / cabecalho.js): título e frase à esquerda, ação principal à direita */
+body.ps-painel.ps-painel .ps-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin: 8px 0 20px; }
+body.ps-painel.ps-painel .ps-cabecalho-texto { flex: 1 1 420px; min-width: 0; }
+body.ps-painel.ps-painel .ps-cabecalho h1 { margin: 0; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-descricao { max-width: 68ch; margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-cabecalho .subtitle { display: block; margin: 6px 0 0; padding: 0; font-size: 14px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-cabecalho-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+body.ps-painel.ps-painel .ps-cabecalho-acoes .page-title-action, body.ps-painel.ps-painel .ps-cabecalho-acoes .button { position: static; top: auto; margin: 0; }
+body.ps-painel.ps-painel .ps-cabecalho + .wp-header-end { margin: 0; }
+/* Sem JS a frase e o botão ficam acima do título; com JS, título e botão só aparecem já montados (sem pular) */
+body.ps-painel.ps-painel #wpbody-content > .ps-cab-dados { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 0; }
+body.ps-painel.ps-painel #wpbody-content > .ps-cab-dados .ps-descricao { margin: 0; }
+.ps-cab-montando body.ps-painel #wpbody-content > .ps-cab-dados,
+.ps-cab-montando body.ps-painel #wpbody-content > .wrap > h1,
+.ps-cab-montando body.ps-painel #wpbody-content > .wrap > .page-title-action { visibility: hidden; }
+
+/* Linha de ferramentas: filtros (abas) à esquerda, busca à direita, na mesma altura em todas as telas */
+body.ps-painel.ps-painel .wrap > .subsubsub { float: left; margin: 0 0 16px; }
+body.ps-painel.ps-painel .wrap .search-box { float: right; display: flex; gap: 8px; margin: 0 0 16px; height: auto; position: static; }
+body.ps-painel.ps-painel .wrap .search-box input[type="search"] { margin: 0; }
+body.ps-painel.ps-painel .wrap .tablenav, body.ps-painel.ps-painel .wrap > .wp-list-table, body.ps-painel.ps-painel .wrap form > .wp-list-table { clear: both; }
+
 /* Abas de situação (Todos / Publicados / Pendentes) */
 body.ps-painel.ps-painel .subsubsub { display: flex; flex-wrap: wrap; gap: 6px; float: none; margin: 4px 0 14px; color: transparent; font-size: 14px; }
 body.ps-painel.ps-painel .subsubsub li { color: transparent; }
@@ -48,13 +69,24 @@ body.ps-painel.ps-painel .tablenav { height: auto; margin: 10px 0 12px; }
 body.ps-painel.ps-painel .tablenav .displaying-num { color: var(--ps-cinza); }
 
 /* Tabela: cartão de papel, linhas separadas por fio, sem listras */
-body.ps-painel.ps-painel .wp-list-table { border: var(--ps-fio); border-radius: var(--ps-raio); overflow: hidden; background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); border-spacing: 0; }
+/* Sem overflow:hidden (cortaria listas abertas dentro da tabela): os cantos arredondados ficam nas células das pontas */
+body.ps-painel.ps-painel .wp-list-table > :first-child > tr:first-child > :first-child { border-top-left-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :first-child > tr:first-child > :last-child { border-top-right-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :last-child > tr:last-child > :first-child { border-bottom-left-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table > :last-child > tr:last-child > :last-child { border-bottom-right-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .wp-list-table { border: var(--ps-fio); border-radius: var(--ps-raio); background: #fff; box-shadow: 0 24px 48px -36px rgba(24, 22, 19, .35); border-spacing: 0; }
 body.ps-painel.ps-painel .wp-list-table thead th, body.ps-painel.ps-painel .wp-list-table thead td,
 body.ps-painel.ps-painel .wp-list-table tfoot th, body.ps-painel.ps-painel .wp-list-table tfoot td { background: var(--ps-papel); border-color: rgba(24, 22, 19, .1); font-weight: 700; font-size: 13px; color: var(--ps-grafite); padding-top: 12px; padding-bottom: 12px; }
 body.ps-painel.ps-painel .wp-list-table thead a, body.ps-painel.ps-painel .wp-list-table tfoot a { color: var(--ps-grafite); }
 body.ps-painel.ps-painel .striped > tbody > :nth-child(odd), body.ps-painel.ps-painel .wp-list-table tbody tr { background: #fff; }
 body.ps-painel.ps-painel .wp-list-table tbody tr:hover { background: var(--ps-papel); }
 body.ps-painel.ps-painel .wp-list-table tbody td, body.ps-painel.ps-painel .wp-list-table tbody th { border-top: var(--ps-fio); padding-top: 14px; padding-bottom: 14px; color: var(--ps-grafite); font-size: 14px; }
+/* Respiro lateral igual em todas as tabelas: 1ª célula e coluna de seleção afastadas da borda arredondada */
+body.ps-painel.ps-painel .wp-list-table tr > :first-child { padding-left: 20px; }
+body.ps-painel.ps-painel .wp-list-table .check-column { width: 52px; padding-left: 20px; padding-right: 0; vertical-align: top; }
+body.ps-painel.ps-painel .wp-list-table thead .check-column, body.ps-painel.ps-painel .wp-list-table tfoot .check-column { vertical-align: middle; }
+body.ps-painel.ps-painel .wp-list-table .check-column input[type="checkbox"] { margin: 0; }
+body.ps-painel.ps-painel .wp-list-table tbody .check-column input[type="checkbox"] { margin-top: 4px; } /* alinha com a 1ª linha do título */
 body.ps-painel.ps-painel .wp-list-table .row-title { font: 600 18px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
 body.ps-painel.ps-painel .wp-list-table .row-title:hover { color: var(--ps-urucum); }
 body.ps-painel.ps-painel .row-actions { color: var(--ps-cinza); }
@@ -113,6 +145,17 @@ body.ps-painel.ps-painel .components-form-toggle.is-checked .components-form-tog
 
 @media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel * { transition: none; } }
 
+/* Celular: cabeçalho, filtros e busca empilhados, ocupando a largura */
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .wrap h1, body.ps-painel.ps-painel .wrap .wp-heading-inline { font-size: 28px; }
+  body.ps-painel.ps-painel .ps-cabecalho-texto { flex-basis: 100%; }
+  body.ps-painel.ps-painel .ps-cabecalho-acoes, body.ps-painel.ps-painel .ps-cabecalho-acoes > * { width: 100%; }
+  body.ps-painel.ps-painel .wrap > .subsubsub { float: none; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; scrollbar-width: none; }
+  body.ps-painel.ps-painel .wrap > .subsubsub a { white-space: nowrap; }
+  body.ps-painel.ps-painel .wrap .search-box { float: none; width: 100%; }
+  body.ps-painel.ps-painel .wrap .search-box input[type="search"] { flex: 1; min-width: 0; width: auto; }
+}
+
 /* Ações de cada linha (Admin/ListaDoAcervo): botões próprios, sempre visíveis, sem as barras "|" do WordPress */
 body.ps-painel.ps-painel .row-actions { position: static; left: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 0; font-size: 0; color: transparent; }
 body.ps-painel.ps-painel .row-actions > span { display: contents; font-size: 0; }
@@ -157,3 +200,52 @@ body.ps-painel.ps-painel .tablenav .tablenav-pages { min-height: var(--pc-altura
 body.ps-painel.ps-painel .tablenav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 body.ps-painel.ps-painel .tablenav .tablenav-pages { margin-left: auto; float: none; }
 body.ps-painel.ps-painel .tablenav br.clear { display: none; }
+
+/* ---- Pedidos recebidos ---- */
+body.ps-painel.ps-painel .ps-pedidos-tabela td { vertical-align: top; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(1) { width: 26%; }
+body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(2) { width: 22%; }
+body.ps-painel.ps-painel .ps-pedidos-tabela .ps-col-situacao { width: 230px; }
+body.ps-painel.ps-painel .ps-pedido-data { margin-top: 4px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pedido-nome { display: block; font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-email { display: inline-block; margin-top: 2px; color: var(--ps-grafite); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(24, 22, 19, .3); }
+body.ps-painel.ps-painel .ps-pedido-instituicao { display: block; margin-top: 4px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pedido-finalidade { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--ps-papel-2); font-size: 13px; font-weight: 600; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-mensagem { margin: 8px 0 0; max-width: 60ch; line-height: 1.55; white-space: pre-line; }
+/* Mensagem longa: começo à vista, resto ao abrir */
+body.ps-painel.ps-painel .ps-pedido-mais { margin-top: 6px; }
+body.ps-painel.ps-painel .ps-pedido-mais summary { cursor: pointer; width: fit-content; font-weight: 600; font-size: 13px; color: var(--ps-urucum); text-decoration: underline; text-underline-offset: 3px; }
+body.ps-painel.ps-painel .ps-pedido-mais[open] summary { margin-bottom: 4px; }
+body.ps-painel.ps-painel .ps-pedido-mensagem:has(+ .ps-pedido-mais[open]) { display: none; }
+body.ps-painel.ps-painel .ps-pedido-extras { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font-size: 13px; }
+body.ps-painel.ps-painel .ps-pedido-extras dt { font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-pedido-extras dd { margin: 0; }
+body.ps-painel.ps-painel .ps-pedido-situacao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+body.ps-painel.ps-painel .ps-pedido-situacao .lista-caixa { flex: 1 1 130px; min-width: 0; margin: 0; }
+/* Selo da situação: cor + texto (a cor nunca é a única pista) */
+body.ps-painel.ps-painel .ps-selo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.ps-painel.ps-painel .ps-selo-novo { background: #F9E4DD; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-selo-em-analise { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-selo-atendido { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-selo-recusado { background: var(--ps-papel-2); color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-selo-celular { display: none; }
+/* Lista vazia */
+body.ps-painel.ps-painel .ps-vazio { display: grid; gap: 4px; justify-items: center; padding: 40px 16px; text-align: center; }
+body.ps-painel.ps-painel .ps-vazio strong { font: 500 20px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-vazio span { color: var(--ps-cinza); }
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .ps-pedidos-tabela th:nth-child(n), body.ps-painel.ps-painel .ps-pedidos-tabela .ps-col-situacao { width: auto; }
+  body.ps-painel.ps-painel .ps-selo-celular { display: inline-flex; margin-top: 8px; }
+  body.ps-painel.ps-painel .ps-pedidos-tabela td.ps-col-situacao > .ps-selo { display: none; }
+  body.ps-painel.ps-painel .ps-pedido-situacao { margin-top: 0; }
+}
+@media (max-width: 782px) {
+  /* Sem coluna de seleção, a 2ª coluna ("Quem pediu") não entra no td:nth-child(n+3) do WordPress e espreme o título ao abrir */
+  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td.column-primary,
+  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary) { flex: 1 0 100%; width: 100%; box-sizing: border-box; }
+  /* 1ª coluna sem rótulo por cima (é o título do pedido); as demais mostram o nome da coluna acima do valor */
+  body.ps-painel.ps-painel .ps-pedidos-tabela td.column-primary::before { content: none; }
+  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary) { padding-left: 20px; padding-right: 20px; padding-top: 32px; }
+  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary)::before { left: 20px; top: 10px; width: auto; font-weight: 700; font-size: 12px; color: var(--ps-cinza); }
+}

@@ -40,7 +40,7 @@ final class PedidoRepository
     }
 
     /** @return list<array<string,mixed>> */
-    public function doSite(int $blogId, string $estado = '', int $limite = 200): array
+    public function doSite(int $blogId, string $estado = '', int $limite = 200, string $busca = ''): array
     {
         global $wpdb;
         $sql = 'SELECT * FROM ' . Esquema::pedidos() . ' WHERE blog_id = %d';
@@ -49,11 +49,30 @@ final class PedidoRepository
             $sql .= ' AND estado = %s';
             $args[] = $estado;
         }
+        if ($busca !== '') {
+            $termo = '%' . $wpdb->esc_like($busca) . '%';
+            $sql .= ' AND (nome LIKE %s OR email LIKE %s OR material LIKE %s OR instituicao LIKE %s)';
+            array_push($args, $termo, $termo, $termo, $termo);
+        }
         $args[] = $limite;
         return $wpdb->get_results($wpdb->prepare($sql . ' ORDER BY criado DESC LIMIT %d', ...$args), ARRAY_A) ?: [];
     }
 
-    public function mudarEstado(int $id, int $blogId, string $estado): bool
+    /** Quantos pedidos em cada situação neste site, para os filtros. @return array<string,int> */
+    public function contagem(int $blogId): array
+    {
+        global $wpdb;
+        $linhas = $wpdb->get_results($wpdb->prepare('SELECT estado, COUNT(*) AS n FROM ' . Esquema::pedidos() . ' WHERE blog_id = %d GROUP BY estado', $blogId), ARRAY_A) ?: [];
+        $por = array_fill_keys(array_keys(self::ESTADOS), 0);
+        foreach ($linhas as $l) {
+            if (isset($por[$l['estado']])) {
+                $por[$l['estado']] = (int) $l['n'];
+            }
+        }
+        return $por;
+    }
+
+        public function mudarEstado(int $id, int $blogId, string $estado): bool
     {
         global $wpdb;
         if (!isset(self::ESTADOS[$estado])) {

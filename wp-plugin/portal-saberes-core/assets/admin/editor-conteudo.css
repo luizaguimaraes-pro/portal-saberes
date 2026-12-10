@@ -1,5 +1,4 @@
 /* Conteúdo dentro do editor de blocos (iframe): como o texto aparece no site. */
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap");
 body { background: #FAF8F3; color: #181613; font: 400 18px/1.7 "Manrope", system-ui, sans-serif; }
 .editor-styles-wrapper { background: #FAF8F3; color: #181613; font-family: "Manrope", system-ui, sans-serif; }
 .editor-styles-wrapper .editor-post-title, .editor-styles-wrapper .wp-block-post-title {

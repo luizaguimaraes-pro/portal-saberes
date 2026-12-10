@@ -5,7 +5,7 @@ namespace PortalSaberes\Infrastructure;
 
 use PortalSaberes\Registrable;
 
-/** Copa (CPT saber + taxonomia), Raiz (CPT memoria_raiz) e status Arquivo morto. */
+/** Acervo (CPT saber + taxonomia), memórias da comunidade (CPT memoria_raiz) e status Arquivo morto. */
 final class ContentTypes implements Registrable
 {
     public const TAX_AREA = 'area_saber';
@@ -19,23 +19,23 @@ final class ContentTypes implements Registrable
     {
         register_post_type('saber', [
             'labels' => [
-                'name' => 'Saberes (Copa)', 'singular_name' => 'Saber', 'add_new' => 'Novo saber', 'search_items' => 'Buscar saberes', 'not_found' => 'Nenhum saber encontrado.', 'not_found_in_trash' => 'A lixeira está vazia.',
+                'name' => 'Acervo', 'menu_name' => 'Acervo', 'singular_name' => 'Saber', 'add_new' => 'Novo saber', 'search_items' => 'Buscar saberes', 'not_found' => 'Nenhum saber encontrado.', 'not_found_in_trash' => 'A lixeira está vazia.',
                 'add_new_item' => 'Adicionar novo saber', 'edit_item' => 'Editar saber', 'all_items' => 'Todos os saberes',
             ],
             'public' => true,
             'has_archive' => false,
             'show_in_rest' => true,
-            'menu_icon' => 'dashicons-palmtree',
+            'menu_icon' => 'dashicons-book-alt',
             'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'author'],
             'rewrite' => ['slug' => 'acervo', 'with_front' => false],
         ]);
 
         register_taxonomy('area_saber', ['saber'], [
             'labels' => [
-                'name' => 'Áreas de Saberes', 'singular_name' => 'Área de Saber', 'all_items' => 'Todas as áreas',
+                'name' => 'Áreas do acervo', 'singular_name' => 'Área', 'all_items' => 'Todas as áreas',
                 'edit_item' => 'Editar área', 'add_new_item' => 'Adicionar nova área', 'search_items' => 'Buscar áreas',
                 'not_found' => 'Nenhuma área encontrada.', 'no_terms' => 'Nenhuma área', 'parent_item' => 'Área-mãe', 'parent_item_colon' => 'Área-mãe:',
-                'view_item' => 'Ver área', 'update_item' => 'Salvar área', 'new_item_name' => 'Nome da nova área', 'menu_name' => 'Áreas de Saberes',
+                'view_item' => 'Ver área', 'update_item' => 'Salvar área', 'new_item_name' => 'Nome da nova área', 'menu_name' => 'Áreas do acervo',
                 'back_to_items' => 'Voltar para as áreas', 'items_list' => 'Lista de áreas', 'items_list_navigation' => 'Navegação da lista de áreas',
                 'item_updated' => 'Área salva.', 'item_deleted' => 'Área excluída.', 'item_added' => 'Área criada.',
             ],
@@ -48,8 +48,8 @@ final class ContentTypes implements Registrable
 
         register_post_type('memoria_raiz', [
             'labels' => [
-                'name' => 'Raiz (Privado)', 'singular_name' => 'Memória da Raiz', 'add_new' => 'Nova memória', 'search_items' => 'Buscar memórias', 'not_found' => 'Nenhuma memória encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
-                'add_new_item' => 'Adicionar memória (Raiz)', 'all_items' => 'Todas as memórias',
+                'name' => 'Memórias da comunidade', 'menu_name' => 'Memórias da comunidade', 'singular_name' => 'Memória da comunidade', 'add_new' => 'Nova memória', 'search_items' => 'Buscar memórias', 'not_found' => 'Nenhuma memória encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
+                'add_new_item' => 'Nova memória da comunidade', 'edit_item' => 'Editar memória', 'all_items' => 'Todas as memórias',
             ],
             'public' => false,
             'publicly_queryable' => true,
@@ -63,7 +63,7 @@ final class ContentTypes implements Registrable
         // Perguntas frequentes da página inicial (ordem pelo campo "Ordem")
         register_post_type('pergunta', [
             'labels' => [
-                'name' => 'Perguntas (FAQ)', 'singular_name' => 'Pergunta', 'add_new' => 'Nova pergunta', 'search_items' => 'Buscar perguntas', 'not_found' => 'Nenhuma pergunta encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
+                'name' => 'Perguntas frequentes', 'menu_name' => 'Perguntas frequentes', 'singular_name' => 'Pergunta', 'add_new' => 'Nova pergunta', 'search_items' => 'Buscar perguntas', 'not_found' => 'Nenhuma pergunta encontrada.', 'not_found_in_trash' => 'A lixeira está vazia.',
                 'add_new_item' => 'Adicionar pergunta', 'all_items' => 'Todas as perguntas',
             ],
             'public' => false,
@@ -76,8 +76,8 @@ final class ContentTypes implements Registrable
         // Painéis que abrem ao clicar nos desenhos da pintura (um por ponto; não se criam novos)
         register_post_type('painel_cena', [
             'labels' => [
-                'name' => 'Painéis da pintura', 'singular_name' => 'Painel da pintura', 'search_items' => 'Buscar painéis',
-                'edit_item' => 'Editar painel da pintura', 'all_items' => 'Painéis da pintura',
+                'name' => 'Pintura da capa', 'menu_name' => 'Pintura da capa', 'singular_name' => 'Ponto da pintura', 'search_items' => 'Buscar painéis',
+                'edit_item' => 'Editar ponto da pintura', 'all_items' => 'Pontos da pintura',
             ],
             'public' => false,
             'show_ui' => true,

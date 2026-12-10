@@ -24,3 +24,10 @@ RewriteRule ^ - [L]
 RewriteRule ^([_0-9a-zA-Z-]+/)?(wp-(content|admin|includes).*) $2 [L]
 RewriteRule ^([_0-9a-zA-Z-]+/)?(.*\.php)$ $2 [L]
 RewriteRule . index.php [L]
+
+# Fontes do portal guardadas no navegador por 1 ano: ao recarregar, o texto já nasce com a fonte certa.
+# Ao trocar um arquivo de fonte, troque também o nome dele (o CSS que aponta para ele tem versão).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

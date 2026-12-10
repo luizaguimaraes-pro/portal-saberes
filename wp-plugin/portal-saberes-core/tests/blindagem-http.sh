@@ -36,7 +36,7 @@ add_filter('get_user_option_admin_color', fn() => 'midnight');
 PHP
 wp plugin activate ps-intruso-teste --network >/dev/null && passa "intruso ativo na rede" || { erra "não ativou"; exit 1; }
 
-CK="$(docker compose run --rm -T --entrypoint wp setup --url="${URL#http://}/xokleng" eval '$u=get_user_by("login","teste_xokleng_admin"); $e=time()+900; echo AUTH_COOKIE."=".wp_generate_auth_cookie($u->ID,$e,"auth")."; ".LOGGED_IN_COOKIE."=".wp_generate_auth_cookie($u->ID,$e,"logged_in");' 2>/dev/null)"
+CK="$(docker compose run --rm -T --entrypoint wp setup --url="${URL#http://}/xokleng" eval '$u=get_user_by("login","teste_xokleng_admin"); if(!$u){$u=get_user_by("login",get_super_admins()[0]);} $e=time()+900; echo AUTH_COOKIE."=".wp_generate_auth_cookie($u->ID,$e,"auth")."; ".LOGGED_IN_COOKIE."=".wp_generate_auth_cookie($u->ID,$e,"logged_in");' 2>/dev/null)"
 baixa() { curl -s -b "$CK" -o "$TMP/$1" "$2"; }
 
 echo "== Site (tema portal-saberes)"
@@ -45,7 +45,7 @@ for pagina in capa:"$URL/xokleng/" pedir:"$URL/xokleng/pedir-material/" area:"$U
   tem "$TMP/$n.html" 'INTRUSO' && erra "$n: intruso apareceu" || passa "$n: nada do intruso (CSS, JS, <head>, rodapé)"
   tem "$TMP/$n.html" "global-styles-inline-css\|wp-block-library\|wp-emoji" && erra "$n: CSS de design do núcleo apareceu" || passa "$n: sem CSS de design do núcleo"
 done
-tem "$TMP/capa.html" 'fonts.googleapis.com/css2?family=Manrope' && passa "capa: fontes do tema continuam" || erra "capa: perdeu as fontes do tema"
+tem "$TMP/capa.html" 'assets/css/fontes.css' && passa "capa: fontes do tema continuam" || erra "capa: perdeu as fontes do tema"
 baixa enviar.html "$URL/xokleng/enviar/"
 tem "$TMP/enviar.html" 'assets/js/envio.js' && tem "$TMP/enviar.html" 'assets/js/formulario.js' && passa "enviar: scripts do portal continuam" || erra "enviar: perdeu scripts do portal"
 tem "$TMP/enviar.html" 'INTRUSO' && erra "enviar (logado): intruso apareceu" || passa "enviar (logado, com barra do WP): nada do intruso"

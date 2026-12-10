@@ -25,6 +25,8 @@ final class PainelVisual implements Registrable
             add_filter('admin_body_class', static fn(string $c): string => $c . ' ps-painel');
             add_filter('get_user_option_admin_color', static fn(): string => 'fresh', PHP_INT_MAX);
             add_action('admin_enqueue_scripts', [$this, 'estilos'], 100);
+            // Fontes do próprio site, no começo do <head>, antes de qualquer CSS
+            add_action('admin_head', static function (): void { echo \PortalSaberes\Portal::fontes(); }, 0);
             add_filter('admin_footer_text', static fn(): string => 'Portal Saberes', PHP_INT_MAX);
             add_filter('update_footer', static fn(): string => '', PHP_INT_MAX);
         });
@@ -37,6 +39,8 @@ final class PainelVisual implements Registrable
         // Componentes do portal (lista, "Não informar", alerta, campo desabilitado), depois do painel
         wp_enqueue_style('ps-componentes', \PortalSaberes\Portal::componente('componentes.css'), ['ps-painel'], null);
         wp_enqueue_script('ps-dialogo', \PortalSaberes\Portal::componente('dialogo'), [], null, true);
+        // Colunas laterais que acompanham a rolagem sem barra própria
+        wp_enqueue_script('ps-coluna-fixa', $this->url('coluna-fixa.js'), [], $this->versao('coluna-fixa.js'), true);
     }
 
     /** CSS do conteúdo dentro do editor (o canvas é um iframe: o CSS do painel não chega lá). */
@@ -45,7 +49,7 @@ final class PainelVisual implements Registrable
         if (!$contexto->post || !in_array($contexto->post->post_type, TelasDoAcervo::TIPOS, true)) {
             return $config;
         }
-        $css = (string) file_get_contents($this->caminho('editor-conteudo.css'));
+        $css = \PortalSaberes\Portal::fontesCss() . (string) file_get_contents($this->caminho('editor-conteudo.css'));
         $config['styles'][] = ['css' => $css, '__unstableType' => 'theme', 'isGlobalStyles' => false];
         return $config;
     }

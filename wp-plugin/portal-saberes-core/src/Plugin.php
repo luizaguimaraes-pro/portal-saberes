@@ -75,6 +75,8 @@ final class Plugin
             new Admin\FormulariosPagina($definicoes),
             new Envio\Notificacoes(),
             new Admin\PedidosPagina($pedidos),
+            new Admin\MenuDoPortal(),
+            new Admin\Cabecalho(),
             new Admin\EnvioMetaBox(),
             // Segurança da instalação: freio em toda autenticação, portas sem uso fechadas, sem expor logins e versão
             new Http\PainelDoPovo(),

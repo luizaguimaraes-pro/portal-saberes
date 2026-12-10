@@ -7,7 +7,7 @@
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 <style>
   :root{--papel:#F4EFE6;--tinta:#1F1A14;--grafite:#4A443C;--urucum:#B8371F;--branco:#FFFFFF;--sans:"Manrope",system-ui,sans-serif}
   *{box-sizing:border-box;margin:0;padding:0}

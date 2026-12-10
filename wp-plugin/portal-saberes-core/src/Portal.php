@@ -49,6 +49,28 @@ final class Portal
         return plugins_url($caminho, dirname(__DIR__) . '/portal-saberes-core.php') . '?v=' . (is_file($arquivo) ? filemtime($arquivo) : '0');
     }
 
+    /**
+     * Fontes do portal servidas pelo próprio site: pré-carrega as duas mais usadas (texto e títulos) e liga o CSS.
+     * Vai no <head> antes de qualquer outro CSS, para o texto já nascer com a fonte certa.
+     */
+    public static function fontes(): string
+    {
+        $raiz = dirname(__DIR__) . '/portal-saberes-core.php';
+        $html = '';
+        foreach (['manrope-normal-latin', 'newsreader-normal-latin'] as $nome) {
+            $html .= sprintf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(plugins_url("assets/fonts/$nome.woff2", $raiz)));
+        }
+        $css = dirname(__DIR__) . '/assets/css/fontes.css';
+        return $html . sprintf('<link rel="stylesheet" href="%s">' . "\n", esc_url(plugins_url('assets/css/fontes.css', $raiz) . '?v=' . (is_file($css) ? filemtime($css) : '0')));
+    }
+
+    /** @font-face com endereços completos, para CSS embutido (ex.: canvas do editor de blocos). */
+    public static function fontesCss(): string
+    {
+        $css = (string) @file_get_contents(dirname(__DIR__) . '/assets/css/fontes.css');
+        return str_replace('../fonts/', plugins_url('assets/fonts/', dirname(__DIR__) . '/portal-saberes-core.php'), $css);
+    }
+
     public static function povo(): ?array
     {
         return (new TenantRepository())->atual()?->paraArray();
