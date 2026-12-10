@@ -4,7 +4,7 @@
 # nada disso chega ao tema nem às telas do acervo, mas continua valendo no resto do painel.
 # Uso: PS_URL=http://192.168.3.202 bash tests/blindagem-http.sh   (remove o plugin no fim)
 set -uo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 URL="${PS_URL:-http://192.168.3.202}"
 TMP="$(mktemp -d)"
 ok=0; falha=0

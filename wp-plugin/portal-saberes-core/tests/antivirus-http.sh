@@ -5,7 +5,7 @@
 # inspeção → clamd → recusa, apaga da quarentena e marca como suspeito no banco.
 # Nada aqui é malware: o marcador é texto comum. Uso: PS_URL=http://192.168.3.202 bash tests/antivirus-http.sh
 set -uo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 URL="${PS_URL:-http://192.168.3.202}"
 POVO="${PS_POVO:-xokleng}"
 API="$URL/$POVO/wp-json/portal/v1/envios"

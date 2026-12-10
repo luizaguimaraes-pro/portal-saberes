@@ -1,0 +1,57 @@
+# Deploy do ambiente DEV (dev.vozesdotempo.com.br). Sai a cada push na main, só com o CI verde.
+name: Deploy DEV
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy em dev.vozesdotempo.com.br
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: dev
+      url: https://dev.vozesdotempo.com.br
+    # Um deploy por vez; o próximo espera o atual terminar (nunca corta um deploy no meio)
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+    env:
+      DESTINO: deploy-vozesdotempo@${{ vars.DEV_SSH_HOST }}
+      PASTA: /opt/vozesdotempo/app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Acesso SSH (chave de deploy e host conferido)
+        env:
+          CHAVE: ${{ secrets.DEV_SSH_KEY }}
+          HOSTS: ${{ vars.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
+
+      - name: Enviar código
+        run: |
+          rsync -az --delete --exclude-from=deploy/dev/rsync-ignorar \
+            --chmod=Du=rwx,Dg=rwxs,Do=rx,Fu=rw,Fg=rw,Fo=r \
+            ./ "$DESTINO:$PASTA/"
+
+      - name: Subir e conferir a saúde
+        run: |
+          # shellcheck disable=SC2029 # PASTA é fixa e deve ser expandida aqui, no runner
+          ssh "$DESTINO" bash "$PASTA/deploy/dev/aplicar.sh"
+
+      - name: Limpar chave
+        if: always()
+        run: rm -f ~/.ssh/deploy

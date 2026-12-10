@@ -1,0 +1,98 @@
+# Validação de cada camada do projeto. Roda em todo PR e em todo push; o deploy só sai com tudo verde.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # na main o CI roda dentro do Deploy DEV, antes de subir
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arquitetura:
+    name: Arquitetura (dependências entre camadas)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/ci/checar-camadas.sh
+
+  php:
+    name: PHP (sintaxe e testes de unidade)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Mesma imagem do site em produção: mesma versão do PHP e as mesmas extensões (gd, zip, imagick)
+    container: wordpress:php8.3-apache
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe (PHP 8.3)
+        run: |
+          find wp-plugin wp-theme -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l -d display_errors=1 | { grep -v '^No syntax errors' || true; } > erros.txt
+          if [ -s erros.txt ]; then cat erros.txt; exit 1; fi
+      - name: Testes de unidade (sem WordPress)
+        working-directory: wp-plugin/portal-saberes-core
+        run: |
+          for t in dominio arquivos formularios apresentacao segredos; do
+            echo "::group::$t"; php "tests/$t.php"; echo "::endgroup::"
+          done
+
+  javascript:
+    name: JavaScript (sintaxe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          falhou=0
+          while IFS= read -r -d '' f; do node --check "$f" || falhou=1; done \
+            < <(find wp-plugin wp-theme -name '*.js' ! -name '*.min.js' -print0)
+          exit $falhou
+
+  shell:
+    name: Shell (shellcheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
+
+  infraestrutura:
+    name: Infraestrutura (compose e imagem de mídia)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker-compose.yml válido
+        run: cp .env.example .env && docker compose config --quiet
+      - name: Imagem do processador de mídia
+        run: |
+          docker build -t vozesdotempo-midia:ci docker/midia
+          docker run --rm --entrypoint sh vozesdotempo-midia:ci -c 'ffmpeg -version | head -1 && ffprobe -version | head -1 && exiftool -ver && prlimit --version'
+
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
+
+  segredos:
+    name: Segredos (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          docker run --rm -v "$PWD:/repo" --entrypoint sh zricethezav/gitleaks:latest -c \
+            'git config --global --add safe.directory /repo && gitleaks git /repo --redact --no-banner'
