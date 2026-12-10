@@ -2,7 +2,8 @@
 /**
  * View: Rede → Portal Saberes. Variáveis: $aba, $povo, $abas, $povos, $padrao (config/portal.php), $campos (CampoPainel),
  * $regras (validação no navegador), $personalizado (a aba tem valores gravados pela rede), $feito, $nonce,
- * $flash (aviso de uma vez só: teste de e-mail), $cofre (senhas cifradas), $armazenamento (situação, só na aba Armazenamento).
+ * $flash (aviso de uma vez só: teste de e-mail), $cofre (senhas cifradas), $armazenamento (situação, só na aba Armazenamento),
+ * $siteDoPovo (site que usa o povo aberto e o que ele trocou, só na aba Povos; null = o povo ainda não tem site).
  * Cada aba tem a sua parte em views/admin/rede/<aba>.php.
  */
 if (!defined('ABSPATH')) {
@@ -83,6 +84,26 @@ $avisos = ['salvo' => 'Alterações salvas. Os sites da rede já usam os valores
             <input type="hidden" name="action" value="ps_rede_email_teste">
             <div class="ps-acoes"><button type="submit" class="button ps-botao-largo">Enviar e-mail de teste</button></div>
           </form>
+        </section>
+      <?php endif; ?>
+      <?php if ($aba === 'povo') :
+          $tiposLink = \PortalSaberes\Infrastructure\Config::todosTiposLink();
+          $proprios = array_map(static fn(string $c): string => match (true) {
+              $c === 'nome' => 'nome exibido',
+              $c === 'resumo' => 'resumo',
+              default => 'link ' . mb_strtolower((string) ($tiposLink[substr($c, 5)][0] ?? substr($c, 5))),
+          }, $siteDoPovo['proprios'] ?? []); ?>
+        <section class="ps-cartao">
+          <h2>Site deste povo</h2>
+          <?php if ($siteDoPovo === null) : ?>
+            <p class="ps-cartao-apoio">Nenhum site da rede é deste povo ainda. Para ligar um site, abra Configurações → Povo deste site no painel dele e escolha o povo.</p>
+          <?php else : ?>
+            <p class="ps-cartao-apoio"><a href="<?php echo esc_url($siteDoPovo['url']); ?>"><?php echo esc_html(untrailingslashit(preg_replace('#^https?://#', '', $siteDoPovo['url']))); ?></a></p>
+            <p class="ps-cartao-apoio"><?php echo esc_html($proprios
+                ? 'O site usa valores próprios em: ' . implode(', ', $proprios) . '. Nesses pontos, o que você salvar aqui não aparece nele.'
+                : 'O site usa todos os padrões desta tela.'); ?></p>
+            <p class="ps-cartao-apoio"><a href="<?php echo esc_url($siteDoPovo['painel']); ?>">Abrir Povo deste site</a></p>
+          <?php endif; ?>
         </section>
       <?php endif; ?>
     </aside>

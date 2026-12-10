@@ -7,6 +7,17 @@ x-wp-env: &wp-env
   WORDPRESS_DB_NAME: ${PS_DB_NOME}
   WORDPRESS_DB_USER: ${PS_DB_USUARIO}
   WORDPRESS_DB_PASSWORD: ${PS_DB_SENHA}
+  # Chaves de sessão (scripts/regenerar-segredos.sh). Ficam aqui para o site, o trabalhador da fila e o WP-CLI
+  # assinarem cookies e nonces com as MESMAS chaves. Vazias, o WordPress usa as que guarda no banco
+  # (getenv_docker trata variável vazia como definida: o padrão do wp-config.php não entra).
+  WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
+  WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
+  WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
+  WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
+  WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
+  WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
+  WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
+  WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
   # Multisite e ambiente lidos das variáveis (nada fixo no wp-config.php)
   WORDPRESS_CONFIG_EXTRA: |
     define('WP_ENVIRONMENT_TYPE', getenv('PS_AMBIENTE') ?: 'production');
@@ -66,11 +77,12 @@ services:
     depends_on:
       db: { condition: service_healthy }
       minio-init: { condition: service_completed_successfully }
+      quarentena-init: { condition: service_completed_successfully }
       clamav: { condition: service_started }
     ports: ["${PS_PORTA}:80"]
     # Só as variáveis que o site usa (sem env_file): senhas root do banco e do MinIO, senha inicial do
     # administrador e senha de teste nunca chegam ao WordPress. Variável nova lida pelo código entra aqui.
-    environment:
+    environment: &portal-env
       <<: *wp-env
       WORDPRESS_DEBUG: ${PS_DEBUG:-0}
       PS_AMBIENTE: ${PS_AMBIENTE:-}
@@ -89,25 +101,50 @@ services:
       PS_S3_CHAVE: ${PS_S3_CHAVE:-}
       PS_S3_SEGREDO: ${PS_S3_SEGREDO:-}
       PS_S3_LINK_MINUTOS: ${PS_S3_LINK_MINUTOS:-}
-      # Chaves de sessão (scripts/regenerar-segredos.sh); vazias = as do wp-config.php
-      WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
-      WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
-      WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
-      WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
-      WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
-      WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
-      WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
-      WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
-      # Envio de material: antivírus e quarentena (fora da pasta pública; some ao reiniciar o contêiner)
+      # Envio de material: antivírus e quarentena (fora da pasta pública). A quarentena é um volume
+      # dividido com o trabalhador da fila, que examina e anexa os arquivos fora da requisição.
       PS_CLAMAV_HOST: clamav
       PS_CLAMAV_PORTA: "3310"
-      PS_QUARENTENA: /tmp/ps-quarentena
+      PS_QUARENTENA: /var/ps-quarentena
     volumes:
+      - quarentena:/var/ps-quarentena
       - wp:/var/www/html
       - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
       - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
       - ./docker/htaccess-multisite:/var/www/html/.htaccess:ro
       - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Trabalhador da fila: examina (antivírus, estrutura) e anexa os arquivos enviados fora das requisições
+  # do site, para o WordPress nunca ficar preso esperando. Mesma imagem e variáveis do site; sem porta.
+  # Sai sozinho a cada hora (ou se a memória crescer) e o Docker sobe de novo. Se ele parar, o WP-Cron assume.
+  # Logs: docker compose logs -f fila (uma linha JSON por tarefa).
+  fila:
+    image: wordpress:php8.3-apache
+    user: "33:33"
+    restart: unless-stopped
+    init: true # PID 1 pequeno: repassa o docker stop ao PHP e o serviço para na hora (sem esperar 30 s)
+    depends_on:
+      wordpress: { condition: service_started }
+      quarentena-init: { condition: service_completed_successfully }
+    environment:
+      <<: *portal-env
+      PS_WP_RAIZ: /var/www/html
+    entrypoint: ["php", "-d", "memory_limit=256M", "-d", "max_execution_time=0", "/var/www/html/wp-content/plugins/portal-saberes-core/bin/fila.php"]
+    stop_signal: SIGTERM # a imagem do Apache para com SIGWINCH, que o PHP ignora
+    stop_grace_period: 30s
+    volumes:
+      - quarentena:/var/ps-quarentena
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
+  # Pasta da quarentena só do www-data (33), sem acesso de mais ninguém. Roda uma vez a cada subida e sai.
+  quarentena-init:
+    image: wordpress:cli-php8.3
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown 33:33 /var/ps-quarentena && chmod 700 /var/ps-quarentena"]
+    volumes: [quarentena:/var/ps-quarentena]
 
   # Antivírus dos arquivos enviados ao acervo. Só a rede interna fala com ele (sem porta publicada).
   # Na primeira subida baixa as assinaturas (alguns minutos); até lá o envio é recusado, nunca aceito sem exame.
@@ -146,6 +183,7 @@ services:
     entrypoint: ["sh", "/setup.sh"]
 
 volumes:
+  quarentena:
   clamav:
   db:
   wp:

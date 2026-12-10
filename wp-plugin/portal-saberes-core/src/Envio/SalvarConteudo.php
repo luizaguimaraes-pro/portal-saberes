@@ -8,7 +8,8 @@ use PortalSaberes\Domain\Conteudo\EdicaoConteudo;
 /**
  * Caso de uso: gravar um conteúdo do acervo vindo do editor do portal.
  * Situação conforme a ação e a permissão (quem não pode publicar manda para revisão), texto limpo
- * com lista fechada de tags, arquivos novos só pela esteira segura (AnexoSeguro), tudo ou nada.
+ * com lista fechada de tags, arquivos novos só pela esteira segura (AnexoSeguro) e pela fila (AnexosNaFila):
+ * salvar responde na hora e o editor mostra os arquivos "processando" até virarem anexos.
  * Os quadros extras (Quem pode ver, Mídia…) salvam a si mesmos no save_post, como sempre.
  */
 final class SalvarConteudo
@@ -21,7 +22,7 @@ final class SalvarConteudo
         'figure' => [], 'figcaption' => [], 'img' => ['src' => true, 'alt' => true, 'width' => true, 'height' => true],
     ];
 
-    public function __construct(private AnexoSeguro $anexos) {}
+    public function __construct(private AnexoSeguro $anexos, private AnexosNaFila $fila) {}
 
     /** @return array{post?:int,erros?:array<string,string>} */
     public function salvar(EdicaoConteudo $e, int $postId, int $usuarioId): array
@@ -34,7 +35,7 @@ final class SalvarConteudo
         foreach ($e->codigos as $codigo) {
             $r = $this->anexos->conferir($codigo, $usuarioId);
             if ($r === null) {
-                return ['erros' => ['arquivos' => 'Um dos arquivos não está mais disponível. Remova e anexe de novo.']];
+                return ['erros' => ['arquivos' => $this->anexos->motivoIndisponivel($codigo, $usuarioId, 'Um dos arquivos não está mais disponível. Remova e anexe de novo.')]];
             }
             $registros[$codigo] = $r;
         }
@@ -72,21 +73,13 @@ final class SalvarConteudo
                 }
             }
         }
-        $primeiraImagem = 0;
-        foreach ($registros as $codigo => $r) {
-            $anexo = $this->anexos->anexar($codigo, $r, $postId);
-            if ($anexo === 0) {
-                return ['erros' => ['arquivos' => 'Um arquivo não pôde ser guardado. Os outros dados foram salvos; anexe de novo.']];
-            }
-            if (!$primeiraImagem && AnexoSeguro::ehImagem($r)) {
-                $primeiraImagem = $anexo;
-            }
-        }
         $capa = $e->capa && (int) wp_get_post_parent_id($e->capa) === $postId && wp_attachment_is_image($e->capa) ? $e->capa : 0;
         if ($capa) {
             set_post_thumbnail($postId, $capa);
-        } elseif (!has_post_thumbnail($postId) && $primeiraImagem) {
-            set_post_thumbnail($postId, $primeiraImagem);
+        }
+        // Arquivos novos: pela fila. A primeira imagem vira capa se o conteúdo ainda não tiver uma quando ela sair.
+        if ($registros && !$this->fila->reservar($registros, $postId, 'conteudo', !has_post_thumbnail($postId))) {
+            return ['erros' => ['arquivos' => 'Um dos arquivos não está mais disponível. Os outros dados foram salvos; anexe de novo.']];
         }
         return ['post' => $postId];
     }

@@ -25,6 +25,14 @@ final class Plugin
         });
     }
 
+    private static ?Fila\Trabalhador $trabalhador = null;
+
+    /** O trabalhador da fila, montado com as mesmas peças do site (usado por bin/fila.php). */
+    public static function trabalhador(): Fila\Trabalhador
+    {
+        return self::$trabalhador ?? throw new \LogicException('Plugin ainda não iniciou.');
+    }
+
     public static function boot(): void
     {
         $niveis = new Infrastructure\NivelRepository();
@@ -40,12 +48,17 @@ final class Plugin
         $arquivos = new Infrastructure\ArquivoRepository();
         $quarentena = Infrastructure\Quarentena::doAmbiente();
         $anexoSeguro = new Envio\AnexoSeguro($arquivos, $quarentena);
+        // Fila: inspeção e anexo dos arquivos fora da requisição (bin/fila.php; WP-Cron se ele parar)
+        $fila = new Infrastructure\FilaRepository();
         $recebimento = new Envio\RecebimentoArquivos(
             $arquivos, $quarentena,
             new Domain\Arquivo\InspetorArquivo(Infrastructure\ClamAv::doAmbiente(), Infrastructure\Config::envio()),
             new Infrastructure\ImagemSegura(),
             Infrastructure\Config::envio(),
+            $fila,
         );
+        $anexosNaFila = new Envio\AnexosNaFila($arquivos, $fila, $anexoSeguro, $quarentena);
+        self::$trabalhador = new Fila\Trabalhador($fila, $recebimento, $anexosNaFila);
         $definicoes = new Infrastructure\DefinicaoRepository();
         $pedidos = new Infrastructure\PedidoRepository();
         $servidorEmail = new Infrastructure\ServidorEmail($cofre);
@@ -55,11 +68,12 @@ final class Plugin
             self::setup(),
             new Http\Router(),
             new Admin\TenantSettings($povos),
-            new Admin\ConfiguracaoRedePagina(new Infrastructure\RedeRepository(), $servidorEmail, $cofre),
+            new Infrastructure\PovoPorSite($povos), // um site por povo, garantido no banco
+            new Admin\ConfiguracaoRedePagina(new Infrastructure\RedeRepository(), $servidorEmail, $cofre, $povos),
             $servidorEmail,
             new Infrastructure\SessaoSegura(),
             new Infrastructure\FusoDaRede(),
-            new Infrastructure\SaudePortal($cofre, Infrastructure\ClamAv::doAmbiente(5)),
+            new Infrastructure\SaudePortal($cofre, Infrastructure\ClamAv::doAmbiente(5), $fila),
             new Infrastructure\RegistroAlteracoes($registro),
             new Admin\RegistroPagina($registro),
             new Infrastructure\LimpezaPedidos($pedidos),
@@ -80,13 +94,15 @@ final class Plugin
             new Http\WpLoginRedirect(),
             // Envio de material ao acervo e pedido de material em alta resolução
             new Envio\Manutencao($recebimento),
+            new Fila\FilaDoPortal($fila, self::$trabalhador),
             new Http\EnvioArquivosRest($recebimento, $politica, self::visitantes(), $povos),
             new Http\EnviarController(self::estadoConta(), $politica, self::visitantes(), $povos, $arquivos,
-                new Envio\PublicacaoEnvio($anexoSeguro, $niveis), $definicoes),
+                new Envio\PublicacaoEnvio($anexoSeguro, $niveis, $anexosNaFila), $definicoes),
             new Http\PedirController(self::estadoConta(), $pedidos, $povos, $guarda, $definicoes),
             new Admin\FormulariosPagina($definicoes),
             new Envio\Notificacoes(),
             new Admin\PedidosPagina($pedidos),
+            new Admin\PessoasPagina(new Infrastructure\PessoasRepository()),
             new Admin\MenuDoPortal(),
             new Admin\Cabecalho(),
             new Admin\EnvioMetaBox(),
@@ -99,7 +115,7 @@ final class Plugin
             new Admin\ListaDoAcervo($telasAcervo),
             new Http\EnderecoDoSaber(), // saber aparece no cartão da página da área
             new Apresentacao\Identidade(), // cores e fontes vêm do tema (add_theme_support('portal-saberes'))
-            new Admin\EditorConteudo(new Envio\SalvarConteudo($anexoSeguro), $povos),
+            new Admin\EditorConteudo(new Envio\SalvarConteudo($anexoSeguro, $anexosNaFila), $povos),
             new Seguranca\FreioLogin($limiteLogin),
             new Seguranca\PortasFechadas(),
             new Seguranca\SemEnumeracaoUsuarios(),

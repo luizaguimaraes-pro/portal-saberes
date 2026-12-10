@@ -32,10 +32,14 @@ final class CampoPainel
         return ($this->recusado)($n);
     }
 
-    /** id, name e ligação com a ajuda e o erro, para o leitor de tela ler junto do campo. */
+    /**
+     * id, name e ligação com a ajuda e o erro, para o leitor de tela ler junto do campo.
+     * Com "Não informar" marcado o campo já sai desabilitado (como formulario.js deixaria): nada pisca ao carregar.
+     */
     public function attrs(string $n): string
     {
-        return sprintf(' id="%1$s" name="%1$s" aria-describedby="%2$s erro-%1$s"%3$s', esc_attr($n), esc_attr(Ajuda::id($n)), isset($this->erros[$n]) ? ' aria-invalid="true"' : '');
+        return sprintf(' id="%1$s" name="%1$s" aria-describedby="%2$s erro-%1$s"%3$s%4$s', esc_attr($n), esc_attr(Ajuda::id($n)),
+            isset($this->erros[$n]) ? ' aria-invalid="true"' : '', $this->recusado($n) ? ' disabled' : '');
     }
 
     /**
@@ -64,9 +68,20 @@ final class CampoPainel
     public function campo(string $n, string $rotulo, string $controle, string $ajuda, string $exemplo, bool $opcional, string $classe = ''): void
     {
         $erro = $this->erro($n);
-        printf('<div class="campo%s%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>%s%s<p class="campo-erro" id="erro-%s">%s</p></div>',
-            $classe !== '' ? ' ' . esc_attr($classe) : '', $erro !== '' ? ' com-erro' : '', esc_attr($n), esc_html($rotulo),
-            $opcional ? NaoInformar::html($n, $this->recusado($n)) : '', $controle, Ajuda::html($n, $ajuda, $exemplo), esc_attr($n), esc_html($erro));
+        printf('<div class="campo%s%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>%s%s%s<p class="campo-erro" id="erro-%s">%s</p></div>',
+            ($classe !== '' ? ' ' . esc_attr($classe) : '') . ($opcional && $this->recusado($n) ? ' recusado' : ''), $erro !== '' ? ' com-erro' : '', esc_attr($n), esc_html($rotulo),
+            $opcional ? NaoInformar::html($n, $this->recusado($n)) : '', $controle, Ajuda::html($n, $ajuda, $exemplo), $this->extras($n, $controle), esc_attr($n), esc_html($erro));
+    }
+
+    /**
+     * Contador de caracteres (texto longo com máximo) já desenhado aqui: formulario.js só o atualiza, então a página não pula quando o script carrega.
+     */
+    private function extras(string $n, string $controle): string
+    {
+        if (preg_match('/^<textarea\b(?![^>]*data-entradas)[^>]*\bmaxlength="(\d+)"/', $controle, $m)) {
+            return sprintf('<p class="campo-contador" aria-hidden="true">%d de %d</p>', mb_strlen($this->val($n)), (int) $m[1]);
+        }
+        return '';
     }
 
     /** Aviso geral do formulário (topo), vazio e escondido até haver erro. */

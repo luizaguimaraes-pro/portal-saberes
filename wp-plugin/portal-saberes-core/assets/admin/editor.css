@@ -3,6 +3,8 @@
 body.ps-painel.ps-painel .ps-editor { max-width: none; }
 /* Trilha: Painel › Saberes › página atual */
 body.ps-painel.ps-painel .ps-trilha { margin: 4px 0 18px; }
+body.ps-painel.ps-painel .ps-trilha-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 4px 0 18px; }
+body.ps-painel.ps-painel .ps-trilha-linha .ps-trilha { margin: 0; }
 body.ps-painel.ps-painel .ps-trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font: 600 13px/1.3 var(--ps-sans); }
 body.ps-painel.ps-painel .ps-trilha li { display: inline-flex; align-items: center; gap: 4px; margin: 0; min-width: 0; }
 body.ps-painel.ps-painel .ps-trilha li + li::before { content: ""; width: 6px; height: 6px; margin: 0 6px 0 2px; border: solid rgba(24, 22, 19, .35); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
@@ -119,7 +121,8 @@ body.ps-painel.ps-painel .ps-form-cartoes .campo { grid-template-columns: minmax
 body.ps-painel.ps-painel .ps-form-cartoes .campo + .campo { margin-top: 20px; }
 body.ps-painel.ps-painel .ps-form-cartoes h2 { margin: 0 0 16px; }
 body.ps-painel.ps-painel .ps-form-cartoes textarea { min-height: 110px; resize: vertical; }
-body.ps-painel.ps-painel .ps-alerta + .ps-form-cartoes { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-alerta + :is(.ps-form-cartoes, .ps-editor-grade, .ps-alerta) { margin-top: 20px; } /* aviso nunca encosta no que vem depois */
+body.ps-painel.ps-painel .ps-form-cartoes .campo + .ps-acoes { margin-top: 24px; } /* botão de enviar separado da ajuda do último campo */
 body.ps-painel.ps-painel .ps-cartao-apoio { margin: -6px 0 18px; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
 @media (min-width: 1100px) {
   body.ps-painel.ps-painel .ps-form-cartoes .ps-medio > :is(input, .lista-caixa, .ps-endereco, .senha-caixa) { max-width: 560px; }
@@ -228,3 +231,14 @@ body.ps-painel.ps-painel .ps-dados > div { display: grid; grid-template-columns:
 body.ps-painel.ps-painel .ps-dados dt { font-weight: 700; color: var(--ps-tinta); }
 body.ps-painel.ps-painel .ps-dados dd { margin: 0; overflow-wrap: anywhere; color: var(--ps-grafite); }
 body.ps-painel.ps-painel .ps-rotulo-fixo { margin: 0; font-weight: 700; color: var(--ps-tinta); }
+
+/* Arquivos na fila do anexo: ícone girando até ficarem prontos (assets/admin/anexos-fila.js) */
+body.ps-painel.ps-painel .ps-processando { margin: 0 0 16px; }
+body.ps-painel.ps-painel .ps-processando .ps-anexos { margin-bottom: 8px; }
+body.ps-painel.ps-painel .ps-anexo-fila { grid-template-columns: 56px minmax(0, 1fr); }
+body.ps-painel.ps-painel .ps-girando { width: 20px; height: 20px; border: 2px solid rgba(24, 22, 19, .15); border-top-color: var(--ps-urucum); border-radius: 50%; animation: ps-girar .9s linear infinite; }
+body.ps-painel.ps-painel .ps-anexo-fila.pronto .ps-girando { animation: none; border-color: var(--ps-ok); background: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-anexo-fila.pronto [data-anexo-estado] { color: var(--ps-ok); font-weight: 700; }
+body.ps-painel.ps-painel [data-anexos-aviso] { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@keyframes ps-girar { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { body.ps-painel.ps-painel .ps-girando { animation-duration: 3s; } }

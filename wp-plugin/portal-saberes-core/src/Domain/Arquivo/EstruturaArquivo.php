@@ -31,6 +31,7 @@ final class EstruturaArquivo
                 Formato::Webm => self::webm($f, $tamanho),
                 Formato::Mp3  => self::mp3($f, $tamanho),
                 Formato::Jpeg, Formato::Pdf => '', // JPEG: recodificado; PDF: InspecaoPdf
+                Formato::Docx, Formato::Odt, Formato::Doc => DocumentoOffice::verificar($caminho, $formato),
             };
         } finally {
             fclose($f);

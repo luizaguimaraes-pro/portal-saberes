@@ -5,14 +5,19 @@ namespace PortalSaberes\Envio;
 
 use PortalSaberes\Domain\Arquivo\InspetorArquivo;
 use PortalSaberes\Domain\Arquivo\PoliticaEnvio;
+use PortalSaberes\Domain\Fila\FalhaTemporaria;
+use PortalSaberes\Domain\Fila\Tarefa;
 use PortalSaberes\Infrastructure\ArquivoRepository;
+use PortalSaberes\Infrastructure\FilaRepository;
 use PortalSaberes\Infrastructure\ImagemSegura;
 use PortalSaberes\Infrastructure\Quarentena;
 
 /**
  * Caso de uso: receber um arquivo em partes e só aprová-lo depois da inspeção completa.
  *  iniciar()  → cota da pessoa conferida no banco, código aleatório, registro "recebendo"
- *  parte()    → cada parte na ordem, sem passar do tamanho anunciado; na última, inspeciona
+ *  parte()    → cada parte na ordem, sem passar do tamanho anunciado; a última põe a inspeção na fila
+ *  situacao() → o navegador acompanha a inspeção (examinando → aprovado | recusado)
+ *  inspecionar() → chamada pela fila (fora da requisição): estrutura, conteúdo, antivírus e imagem
  *  cancelar() → apaga da quarentena
  * Arquivo recusado é apagado na hora; só fica o registro (com o motivo) para a curadoria.
  */
@@ -27,6 +32,7 @@ final class RecebimentoArquivos
         private InspetorArquivo $inspetor,
         private ImagemSegura $imagens,
         private PoliticaEnvio $politica,
+        private FilaRepository $fila,
     ) {}
 
     /** @return array{codigo?:string,parte?:int,erro?:string,status:int} */
@@ -75,13 +81,33 @@ final class RecebimentoArquivos
         if ($recebido < $tamanho) {
             return ['recebido' => $recebido, 'estado' => 'recebendo', 'status' => 200];
         }
-        return $this->concluir($codigo, (string) $reg['nome_original'], $tamanho);
+        // Chegou tudo: a inspeção (que leva minutos num vídeo) vai para a fila; o navegador acompanha por situacao()
+        if (!$this->arquivos->examinar($codigo) || !$this->fila->enfileirar(Tarefa::inspecionar((int) $reg['blog_id'], $codigo))) {
+            return ['erro' => 'Não foi possível pôr o arquivo na fila de exame. Tente de novo.', 'status' => 503];
+        }
+        return ['estado' => 'examinando', 'recebido' => $recebido, 'status' => 202];
+    }
+
+    /** @return array{estado?:string,formato?:string,motivo?:string,erro?:string,status:int} */
+    public function situacao(int $usuarioId, string $codigo): array
+    {
+        $reg = $this->doDono($usuarioId, $codigo);
+        if (!$reg) {
+            return ['erro' => 'Envio não encontrado.', 'status' => 404];
+        }
+        return match ((string) $reg['estado']) {
+            'aprovado' => ['estado' => 'aprovado', 'formato' => (string) $reg['formato'], 'status' => 200],
+            'recusado' => ['estado' => 'recusado', 'motivo' => (string) $reg['motivo'], 'status' => 200],
+            'examinando' => ['estado' => 'examinando', 'status' => 200],
+            'recebendo' => ['estado' => 'recebendo', 'recebido' => $this->quarentena->tamanho($codigo), 'status' => 200],
+            default => ['erro' => 'Este arquivo já foi usado.', 'status' => 409],
+        };
     }
 
     public function cancelar(int $usuarioId, string $codigo): bool
     {
         $reg = $this->doDono($usuarioId, $codigo);
-        if (!$reg || !in_array($reg['estado'], ['recebendo', 'aprovado'], true)) {
+        if (!$reg || !in_array($reg['estado'], ['recebendo', 'examinando', 'aprovado'], true)) {
             return false;
         }
         $this->quarentena->remover($codigo);
@@ -99,13 +125,28 @@ final class RecebimentoArquivos
         return count($codigos);
     }
 
-    private function concluir(string $codigo, string $nome, int $tamanho): array
+    /**
+     * Inspeção completa (pela fila). Idempotente: arquivo que não está mais "examinando" (cancelado,
+     * já decidido) não é tocado. Antivírus fora do ar vira FalhaTemporaria: a fila tenta de novo mais tarde.
+     * @return string 'aprovado' | 'recusado' | 'ignorado'
+     */
+    public function inspecionar(string $codigo): string
     {
-        if (function_exists('set_time_limit')) {
-            @set_time_limit(600); // antivírus em vídeo grande leva tempo
+        $reg = $this->arquivos->buscar($codigo);
+        if (!$reg || $reg['estado'] !== 'examinando') {
+            return 'ignorado';
         }
         $caminho = $this->quarentena->caminho($codigo);
-        $r = $this->inspetor->inspecionar($caminho, $nome, $tamanho);
+        $tamanho = (int) $reg['tamanho'];
+        if ($this->quarentena->tamanho($codigo) !== $tamanho) {
+            $this->arquivos->recusar($codigo, 'O arquivo não chegou inteiro. Anexe de novo.', false);
+            $this->quarentena->remover($codigo);
+            return 'recusado';
+        }
+        $r = $this->inspetor->inspecionar($caminho, (string) $reg['nome_original'], $tamanho);
+        if ($r->temporario) {
+            throw new FalhaTemporaria($r->motivo);
+        }
         $motivo = $r->motivo;
         if ($r->aprovado && ($motivo = $this->imagens->recodificar($caminho, $r->formato))) {
             $r = null; // imagem não recodificou
@@ -113,11 +154,20 @@ final class RecebimentoArquivos
         if ($r === null || !$r->aprovado) {
             $this->quarentena->remover($codigo);
             $this->arquivos->recusar($codigo, $motivo, $r?->suspeito ?? false);
-            return ['estado' => 'recusado', 'motivo' => $motivo, 'status' => 422];
+            return 'recusado';
         }
         clearstatcache(true, $caminho);
-        $this->arquivos->aprovar($codigo, $r->formato, (string) hash_file('sha256', $caminho), (int) filesize($caminho));
-        return ['estado' => 'aprovado', 'formato' => $r->formato->value, 'status' => 200];
+        return $this->arquivos->aprovar($codigo, $r->formato, (string) hash_file('sha256', $caminho), (int) filesize($caminho)) ? 'aprovado' : 'ignorado';
+    }
+
+    /** A fila desistiu de inspecionar (antivírus fora do ar por muito tempo): quem enviou vê o motivo e tenta de novo. */
+    public function desistir(string $codigo, string $motivo): void
+    {
+        $reg = $this->arquivos->buscar($codigo);
+        if ($reg && $reg['estado'] === 'examinando') {
+            $this->quarentena->remover($codigo);
+            $this->arquivos->recusar($codigo, $motivo !== '' ? $motivo : 'Não foi possível examinar o arquivo agora. Anexe de novo daqui a pouco.', false);
+        }
     }
 
     private function doDono(int $usuarioId, string $codigo): ?array

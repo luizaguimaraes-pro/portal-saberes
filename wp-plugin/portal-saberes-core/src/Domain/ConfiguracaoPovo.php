@@ -105,9 +105,10 @@ final class ConfiguracaoPovo
 
     /**
      * @param list<string> $povos
+     * @param array<string,string> $ocupados povos que já têm site em outro lugar da rede (slug => endereço)
      * @return array<string,string> campo => mensagem
      */
-    public function validar(array $povos): array
+    public function validar(array $povos, array $ocupados = []): array
     {
         $valores = ['povo' => $this->povo, 'nome' => $this->nome, 'resumo' => $this->resumo,
             'por_pagina' => $this->porPagina, 'contato' => $this->contato, 'emails_aviso' => $this->emailsTexto];
@@ -129,6 +130,9 @@ final class ConfiguracaoPovo
                 default => '',
             };
             $erros = array_filter($erros);
+        }
+        if (!isset($erros['povo']) && $this->povo !== '' && isset($ocupados[$this->povo])) {
+            $erros['povo'] = 'Este povo já tem um site na rede (' . $ocupados[$this->povo] . '). Cada povo tem um site só.';
         }
         return $erros;
     }

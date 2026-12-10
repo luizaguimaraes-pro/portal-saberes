@@ -5,6 +5,11 @@
  */
 declare(strict_types=1);
 
+// Sem WordPress: as funções de tradução devolvem o texto como está (o domínio usa __() para os textos)
+if (!function_exists('__')) {
+    function __(string $t, string $d = 'default'): string { return $t; }
+    function esc_html__(string $t, string $d = 'default'): string { return $t; }
+}
 spl_autoload_register(static function (string $c): void {
     $f = __DIR__ . '/../src/' . str_replace('\\', '/', substr($c, strlen('PortalSaberes\\'))) . '.php';
     if (str_starts_with($c, 'PortalSaberes\\') && is_file($f)) {
@@ -144,6 +149,11 @@ confere('povo: lista no lugar de texto', PortalSaberes\Domain\ConfiguracaoPovo::
 confere('povo: por página fora do intervalo', $cfg(['por_pagina' => '99', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['por_pagina' => 'Use um número de 3 a 48.']);
 confere('povo: e-mails de aviso inválidos', $cfg(['emails_aviso__nao' => '', 'emails_aviso' => "a@b.com\nerrado", 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['emails_aviso' => 'Confira estes e-mails: errado.']);
 confere('povo: e-mails de aviso separados por vírgula', PortalSaberes\Domain\ConfiguracaoPovo::listaEmails('A@b.com, c@d.org;a@b.com'), ['a@b.com', 'c@d.org']);
+$cfgOk = ['nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1'];
+confere('povo: povo que já tem site é recusado', PortalSaberes\Domain\ConfiguracaoPovo::de(['povo' => 'xokleng'] + $cfgOk + $cfgBase, $cfgTipos)->validar($cfgPovos, ['xokleng' => 'http://x/xokleng/']),
+    ['povo' => 'Este povo já tem um site na rede (http://x/xokleng/). Cada povo tem um site só.']);
+confere('povo: portal comum nunca é ocupado', PortalSaberes\Domain\ConfiguracaoPovo::de(['povo' => ''] + $cfgOk + $cfgBase, $cfgTipos)->validar($cfgPovos, ['' => 'http://x/']), []);
+confere('povo: povo livre passa', PortalSaberes\Domain\ConfiguracaoPovo::de(['povo' => 'xokleng'] + $cfgOk + $cfgBase, $cfgTipos)->validar($cfgPovos, ['outro' => 'http://x/outro/']), []);
 confere('povo: mais de 5 e-mails', $cfg(['emails_aviso__nao' => '', 'emails_aviso' => 'a@a.com,b@b.com,c@c.com,d@d.com,e@e.com,f@f.com', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['emails_aviso' => 'Informe no máximo 5 e-mails.']);
 
 // Rede: regras de cada seção
@@ -203,6 +213,120 @@ confere('csp: https pede upgrade', str_contains((new Csp('bloquear', [], true))-
 confere('csp: nonce entra em script-src', str_contains((new Csp('bloquear', [], false, '', 'AbCdEfGhIjKlMnOpQrSt'))->valor(), "'nonce-AbCdEfGhIjKlMnOpQrSt'"), true);
 confere('csp: nonce malformado ignorado', str_contains((new Csp('bloquear', [], false, '', "x' 'unsafe-inline"))->valor(), "script-src 'self' 'inline-speculation-rules';"), true);
 confere('csp: relatório', str_ends_with($csp->valor(), 'report-uri http://site/wp-json/r'), true);
+
+// Pessoas do povo: papéis, quem mexe em quem e convite
+use PortalSaberes\Domain\Pessoas\ConvitePessoa;
+use PortalSaberes\Domain\Pessoas\PapelPovo as Papel;
+use PortalSaberes\Domain\Pessoas\PoliticaPessoas as Pessoas;
+confere('papel: professor usa o papel da configuração', Papel::Professor->papelWp('prof_x'), 'prof_x');
+confere('papel: de volta do WordPress', Papel::deWp('colaborador_aldeia', 'prof_x'), Papel::Colaborador);
+confere('papel: administrador não é papel do povo', Papel::deWp('administrator', 'prof_x'), null);
+confere('pessoas: administração dá curador', in_array(Papel::Curador, Pessoas::papeisQuePodeDar(true), true), true);
+confere('pessoas: curadoria não dá curador', in_array(Papel::Curador, Pessoas::papeisQuePodeDar(false), true), false);
+confere('pessoas: curadoria dá os outros três', count(Pessoas::papeisQuePodeDar(false)), 3);
+confere('pessoas: ninguém mexe em si', Pessoas::motivoParaNaoMexer(5, 5, true, Papel::Membro) !== '', true);
+confere('pessoas: ninguém mexe na administração', Pessoas::motivoParaNaoMexer(5, 6, true, null) !== '', true);
+confere('pessoas: curadoria não mexe em curador', Pessoas::motivoParaNaoMexer(5, 6, false, Papel::Curador) !== '', true);
+confere('pessoas: administração mexe em curador', Pessoas::motivoParaNaoMexer(5, 6, true, Papel::Curador), '');
+confere('pessoas: curadoria mexe em membro', Pessoas::motivoParaNaoMexer(5, 6, false, Papel::Membro), '');
+confere('pessoas: curadoria não dá curador (motivo)', Pessoas::motivoParaNaoDar(false, Papel::Curador) !== '', true);
+$conv = static fn(array $e, bool $adm = true): array => ConvitePessoa::de($e)->validar(Pessoas::papeisQuePodeDar($adm));
+confere('convite: completo', $conv(['nome' => 'Maria Kaingang', 'email' => 'Maria@Provedor.com', 'papel' => 'professor']), []);
+confere('convite: e-mail fica minúsculo', ConvitePessoa::de(['email' => ' Maria@Provedor.COM '])->email, 'maria@provedor.com');
+confere('convite: espaços do nome', ConvitePessoa::de(['nome' => "  Maria \t  Kaingang "])->nome, 'Maria Kaingang');
+confere('convite: tudo vazio', array_keys($conv([])), ['nome', 'email', 'papel']);
+confere('convite: nome curto', array_keys($conv(['nome' => 'Ma', 'email' => 'a@b.com', 'papel' => 'membro'])), ['nome']);
+confere('convite: e-mail incompleto', array_keys($conv(['nome' => 'Maria', 'email' => 'maria@', 'papel' => 'membro'])), ['email']);
+confere('convite: papel fora da lista', array_keys($conv(['nome' => 'Maria', 'email' => 'a@b.com', 'papel' => 'administrator'])), ['papel']);
+confere('convite: curadoria não convida curador', array_keys($conv(['nome' => 'Maria', 'email' => 'a@b.com', 'papel' => 'curador'], false)), ['papel']);
+confere('convite: lista no lugar de texto', ConvitePessoa::de(['email' => ['x']])->email, '');
+confere('convite: regras no navegador', array_keys(ConvitePessoa::regrasNavegador(Pessoas::papeisQuePodeDar(false))['papel']['opcoes'] ?? []), [0, 1, 2]);
+
+// Ajuda: vídeos "Como fazer"
+use PortalSaberes\Domain\Ajuda\ComoFazer;
+use PortalSaberes\Domain\Formulario\Regra as RegraAjuda;
+$vid = 'dQw4w9WgXcQ';
+foreach (["https://www.youtube.com/watch?v=$vid", "https://youtu.be/$vid", "https://www.youtube.com/watch?list=x&v=$vid&t=10", "https://m.youtube.com/watch?v=$vid", "https://www.youtube.com/shorts/$vid", "https://www.youtube.com/embed/$vid", $vid] as $e) {
+    confere("ajuda: aceita $e", ComoFazer::id($e), $vid);
+}
+foreach (['https://vimeo.com/123', "https://youtube.com.mal.example/watch?v=$vid", "javascript:alert(1)//youtu.be/$vid", 'https://www.youtube.com/watch?v=curto', ''] as $e) {
+    confere("ajuda: recusa $e", ComoFazer::id($e), '');
+}
+$regraAjuda = ComoFazer::regras()[ComoFazer::campo('pessoas')];
+confere('ajuda: regra recusa outro site', $regraAjuda->validar('https://vimeo.com/123') !== '', true);
+confere('ajuda: regra aceita YouTube', $regraAjuda->validar("https://youtu.be/$vid"), '');
+confere('ajuda: guarda só o ID', ComoFazer::de([ComoFazer::campo('pessoas') => "https://youtu.be/$vid", ComoFazer::campo('pedidos') . RegraAjuda::RECUSA => '1', ComoFazer::campo('pedidos') => "https://youtu.be/$vid"]), ['ajuda' => ['pessoas' => $vid]]);
+confere('ajuda: opção mexida não vira vídeo', ComoFazer::videoDe(['pessoas' => '"><script>'], 'pessoas'), '');
+confere('ajuda: tela desconhecida', ComoFazer::videoDe(['outra' => $vid], 'outra'), '');
+
+// ---- Registro de alterações: filtros da URL ----
+use PortalSaberes\Domain\Registro\FiltroRegistro;
+$fr = static fn(array $u): FiltroRegistro => FiltroRegistro::daUrl($u, [1, 3], ['salvou', 'tirou'], [7, 9]);
+$f = $fr([]);
+confere('registro: sem filtro', [$f->ativo(), $f->site(), $f->dias(), $f->query(), $f->invalidos()], [false, null, null, [], []]);
+$f = $fr(['onde' => 'site:3', 'acao' => 'tirou', 'quem' => '9', 'periodo' => '7']);
+confere('registro: todos os filtros', [$f->site(), $f->acao, $f->quem, $f->dias(), $f->quantos()], [3, 'tirou', 9, 7, 4]);
+confere('registro: query mantém só os ligados', $fr(['onde' => 'rede', 'acao' => ''])->query(), ['onde' => 'rede']);
+confere('registro: rede = blog 0', $fr(['onde' => 'rede'])->site(), 0);
+confere('registro: hoje = 0 dias', $fr(['periodo' => 'hoje'])->dias(), 0);
+$f = $fr(['onde' => 'site:999', 'acao' => 'apagou', 'quem' => '8', 'periodo' => '365']);
+confere('registro: valores fora da lista são ignorados e avisados', [$f->ativo(), $f->invalidos()], [false, ['onde', 'acao', 'quem', 'periodo']]);
+confere('registro: site com zero à esquerda ou texto', [$fr(['onde' => 'site:03'])->site(), $fr(['onde' => 'site:3 OR 1=1'])->site()], [null, null]);
+confere('registro: quem não numérico', [$fr(['quem' => '9abc'])->quem, $fr(['quem' => ['9']])->quem, $fr(['quem' => '-9'])->quem], [0, 0, 0]);
+confere('registro: espaços em volta valem', $fr(['acao' => ' salvou '])->acao, 'salvou');
+confere('registro: vetor no lugar de texto vira vazio', $fr(['onde' => ['rede']])->onde, '');
+
+// ---- Registro: tamanho da página e começo do período ----
+use PortalSaberes\Admin\RegistroPagina;
+confere('registro: por página aceita só 20, 50 e 100', [RegistroPagina::porPagina('50'), RegistroPagina::porPagina('7'), RegistroPagina::porPagina(''), RegistroPagina::porPagina([])], [50, 20, 20, 20]);
+$sp = new DateTimeZone('America/Sao_Paulo');
+$agora = new DateTimeImmutable('2026-12-10 01:30:00', new DateTimeZone('UTC')); // 22h30 do dia 9 em São Paulo
+confere('registro: sem período', RegistroPagina::desde(null, $sp, $agora), null);
+confere('registro: hoje começa à meia-noite do fuso do site', RegistroPagina::desde(0, $sp, $agora), '2026-12-09 03:00:00');
+confere('registro: 7 dias para trás', RegistroPagina::desde(7, $sp, $agora), '2026-12-03 01:30:00');
+
+// ---- Revisão: outro acesso do WordPress e grupos da ajuda ----
+use PortalSaberes\Domain\Pessoas\PoliticaPessoas as PP;
+confere('pessoas: outro acesso (editor) fica travado até para a administração', PP::motivoParaNaoMexer(1, 2, true, null, true) !== '' && str_contains(PP::motivoParaNaoMexer(1, 2, true, null, true), 'Usuários'), true);
+confere('pessoas: a própria pessoa vem antes do outro acesso', str_contains(PP::motivoParaNaoMexer(2, 2, true, null, true), 'próprio'), true);
+confere('ajuda: telas do painel são parte das chaves', array_diff(\PortalSaberes\Domain\Ajuda\ComoFazer::DO_PAINEL, \PortalSaberes\Domain\Ajuda\ComoFazer::CHAVES), []);
+confere('registro: página 10000 não existe e o deslocamento cabe num int', [(new \PortalSaberes\Domain\Paginacao(10000, 100, 42))->existe(), is_int((new \PortalSaberes\Domain\Paginacao(10000, 100, 42))->deslocamento())], [false, true]);
+
+use PortalSaberes\Domain\Fila\Tarefa as TF;
+use PortalSaberes\Domain\Fila\TipoTarefa as TT;
+use PortalSaberes\Domain\Fila\Repeticao as RP;
+$recusa = static function (callable $f): string { try { $f(); return 'aceitou'; } catch (\PortalSaberes\Domain\Fila\TarefaInvalida $e) { return 'recusou'; } };
+$cod = str_repeat('ab', 16);
+$ti = TF::inspecionar(3, $cod);
+confere('fila: inspeção válida', [$ti->tipo, $ti->blogId, $ti->codigo(), $ti->chave(), $ti->json()], [TT::Inspecionar, 3, $cod, "inspecionar:$cod", '{"codigo":"' . $cod . '"}']);
+$ta = TF::anexar(2, $cod, 15, 'envio', true);
+confere('fila: anexo válido e chave diferente da inspeção', [$ta->chave(), $ta->dados], ["anexar:$cod", ['codigo' => $cod, 'post' => 15, 'destino' => 'envio', 'capa' => true]]);
+confere('fila: ida e volta pelo JSON', TF::daFila('anexar', 2, $ta->json())->dados, $ta->dados);
+foreach ([
+    'site 0' => fn() => TF::inspecionar(0, $cod),
+    'código curto' => fn() => TF::inspecionar(1, 'abc'),
+    'código maiúsculo' => fn() => TF::inspecionar(1, strtoupper($cod)),
+    'código com caminho' => fn() => TF::inspecionar(1, '../' . substr($cod, 3)),
+    'post 0' => fn() => TF::anexar(1, $cod, 0, 'envio', false),
+    'destino desconhecido' => fn() => TF::anexar(1, $cod, 5, 'lixo', false),
+    'tipo desconhecido' => fn() => TF::daFila('apagar', 1, '{"codigo":"' . $cod . '"}'),
+    'JSON quebrado' => fn() => TF::daFila('inspecionar', 1, '{"codigo":'),
+    'JSON que não é objeto' => fn() => TF::daFila('inspecionar', 1, '"' . $cod . '"'),
+    'campo a mais na inspeção' => fn() => TF::daFila('inspecionar', 1, '{"codigo":"' . $cod . '","post":3}'),
+    'campo a mais no anexo' => fn() => TF::daFila('anexar', 1, '{"codigo":"' . $cod . '","post":3,"destino":"envio","capa":true,"x":1}'),
+    'post como texto' => fn() => TF::daFila('anexar', 1, '{"codigo":"' . $cod . '","post":"3","destino":"envio","capa":true}'),
+    'capa como número' => fn() => TF::daFila('anexar', 1, '{"codigo":"' . $cod . '","post":3,"destino":"envio","capa":1}'),
+    'anexo sem destino' => fn() => TF::daFila('anexar', 1, '{"codigo":"' . $cod . '","post":3,"capa":true}'),
+] as $caso => $f) {
+    confere("fila: recusa $caso", $recusa($f), 'recusou');
+}
+confere('fila: espera dobra a cada tentativa', [RP::espera(1), RP::espera(2), RP::espera(3), RP::espera(4)], [30, 60, 120, 240]);
+confere('fila: espera tem teto de 30 min, mesmo com muitas tentativas', [RP::espera(7), RP::espera(12), RP::espera(500)], [1800, 1800, 1800]);
+confere('fila: tentativa 0 ou negativa conta como a primeira', [RP::espera(0), RP::espera(-3)], [30, 30]);
+confere('fila: folga limitada a 20% e nunca negativa', [RP::espera(1, 999), RP::espera(1, -5), RP::espera(12, 99999)], [36, 30, 2160]);
+confere('fila: desiste no limite de cada tipo', [RP::desistir(3, TT::Inspecionar), RP::desistir(4, TT::Inspecionar), RP::desistir(4, TT::Anexar), RP::desistir(5, TT::Anexar)], [false, true, false, true]);
+confere('fila: inspeção vem antes do anexo', TT::Inspecionar->prioridade() < TT::Anexar->prioridade(), true);
+confere('fila: limite de trava cabe no exame de um vídeo grande', TT::Inspecionar->limiteSegundos() >= 600, true);
 
 echo $falhas ? "\n$falhas de $total falharam\n" : "$total testes passaram\n";
 exit($falhas ? 1 : 0);

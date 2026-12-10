@@ -6,6 +6,7 @@
  * Requires PHP: 8.1
  * Network: true
  * Text Domain: portal-saberes-core
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
@@ -16,6 +17,8 @@ define('PS_CORE_DIR', plugin_dir_path(__FILE__));
 
 require_once PS_CORE_DIR . 'src/Plugin.php';
 PortalSaberes\Plugin::autoload();
+// Traduções da interface (languages/portal-saberes-core-<idioma>.mo). Gerar o modelo: scripts/i18n.sh
+add_action('init', static fn() => load_plugin_textdomain('portal-saberes-core', false, dirname(plugin_basename(__FILE__)) . '/languages'), 0);
 PortalSaberes\Plugin::boot();
 
 register_activation_hook(__FILE__, static function (bool $emRede = false): void {

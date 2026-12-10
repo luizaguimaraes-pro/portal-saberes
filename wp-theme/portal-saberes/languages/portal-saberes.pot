@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Comunidade Laklãnõ Xokleng
+# This file is distributed under the same license as the Vozes do Tempo theme.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-10T13:37:59+00:00\n"
+"Project-Id-Version: Vozes do Tempo 2.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: portal-saberes\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Theme Name of the theme
+#: style.css:2
+msgid "Vozes do Tempo"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css:3
+msgid "https://portaldesabereslak.wixsite.com/portaldesaberes"
+msgstr ""
+
+#. Description of the theme
+#: style.css:5
+msgid "Landing em aquarela \"Saberes do Passado, Palavras do Presente\" (araucária com bichinhos clicáveis, sol, onça, capivara e arquivo morto), Copa pública, Tronco como curadoria, Raiz privada e páginas internas em duas colunas. A versão anterior (araucária 3D) está em front-page-v1.php."
+msgstr ""
+
+#. Author of the theme
+#: style.css:4
+msgid "Comunidade Laklãnõ Xokleng"
+msgstr ""
+
+#: template-conta.php:11
+#: template-saber.php:11
+msgid "Ative o plugin Portal Saberes Core."
+msgstr ""

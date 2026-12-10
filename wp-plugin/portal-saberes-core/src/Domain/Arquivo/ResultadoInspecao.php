@@ -12,11 +12,18 @@ final class ResultadoInspecao
         public readonly string $motivo,
         /** Recusa por ameaça conhecida ou código escondido (registrada para a curadoria). */
         public readonly bool $suspeito,
+        /** Não deu para examinar agora (antivírus fora do ar): na fila, tenta de novo em vez de recusar. */
+        public readonly bool $temporario = false,
     ) {}
 
     public static function aprovado(Formato $formato): self
     {
         return new self(true, $formato, '', false);
+    }
+
+    public static function indisponivel(string $motivo, Formato $formato): self
+    {
+        return new self(false, $formato, $motivo, false, true);
     }
 
     public static function recusado(string $motivo, ?Formato $formato = null, bool $suspeito = false): self

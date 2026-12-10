@@ -34,10 +34,14 @@ final class TenantRepository
      * Trocar o povo dispara SiteSetup (áreas e perguntas iniciais).
      * @param array<string,string> $links tipo => endereço
      */
-    public function salvar(\PortalSaberes\Domain\ConfiguracaoPovo $c): void
+    /** @return bool false = o banco recusou o povo (outro site acabou de ficar com ele); o resto foi salvo */
+    public function salvar(\PortalSaberes\Domain\ConfiguracaoPovo $c): bool
     {
         [$min, $max] = \PortalSaberes\Domain\ConfiguracaoPovo::POR_PAGINA;
-        update_option(self::OPCAO_POVO, self::slugValido($c->povo) ? $c->povo : '');
+        // O povo que o site já tem fica, mesmo que tenha saído da lista da rede: salvar o resto não apaga o povo
+        $atual = (string) get_option(self::OPCAO_POVO, '');
+        $povo = $c->povo === $atual || self::slugValido($c->povo) ? $c->povo : '';
+        update_option(self::OPCAO_POVO, $povo); // passa pela reserva na tabela (PovoPorSite)
         update_option(self::OPCAO_NOME, sanitize_text_field($c->nome));
         update_option(self::OPCAO_RESUMO, sanitize_textarea_field($c->resumo));
         update_option(self::OPCAO_LINKS, array_map(static fn(string $u): string => esc_url_raw($u), $c->links));
@@ -48,6 +52,33 @@ final class TenantRepository
             'envio' => $c->avisarEnvio,
             'emails' => array_values(array_filter(array_map('sanitize_email', $c->emailsAviso()))),
         ]);
+        return (string) get_option(self::OPCAO_POVO, '') === $povo;
+    }
+
+    /**
+     * Reserva o povo para o site na tabela da rede, numa transação: solta o povo anterior do site e
+     * fica com o novo. Se o banco recusar (o povo já tem site), nada muda. '' = o site deixa de ter povo.
+     */
+    public function reivindicar(int $blogId, string $povo): bool
+    {
+        global $wpdb;
+        $tabela = Esquema::povosSites();
+        $wpdb->query('START TRANSACTION');
+        $ok = $wpdb->delete($tabela, ['blog_id' => $blogId], ['%d']) !== false;
+        if ($ok && $povo !== '') {
+            $antes = $wpdb->suppress_errors(true); // chave duplicada é resposta esperada, não erro de código
+            $ok = $wpdb->insert($tabela, ['povo' => $povo, 'blog_id' => $blogId], ['%s', '%d']) === 1;
+            $wpdb->suppress_errors($antes);
+        }
+        $wpdb->query($ok ? 'COMMIT' : 'ROLLBACK');
+        return $ok;
+    }
+
+    /** Solta o povo de um site apagado da rede. */
+    public function soltar(int $blogId): void
+    {
+        global $wpdb;
+        $wpdb->delete(Esquema::povosSites(), ['blog_id' => $blogId], ['%d']);
     }
 
     /** Saberes por página no acervo deste site, sempre dentro do intervalo permitido. */
@@ -118,6 +149,55 @@ final class TenantRepository
             if ($povo) {
                 $lista[] = ['nome' => $povo->nome, 'url' => get_home_url($id, '/'), 'atual' => $id === get_current_blog_id()];
             }
+        }
+        return $lista;
+    }
+
+    /**
+     * Povos que já têm site em outro lugar da rede (cada povo tem um site só), com o endereço desse site.
+     * @return array<string,string> slug => endereço do site
+     */
+    public function ocupados(): array
+    {
+        global $wpdb;
+        $lista = [];
+        $linhas = (array) $wpdb->get_results($wpdb->prepare('SELECT povo, blog_id FROM ' . Esquema::povosSites() . ' WHERE blog_id <> %d', get_current_blog_id()));
+        foreach ($linhas as $l) {
+            $lista[(string) $l->povo] = get_home_url((int) $l->blog_id, '/');
+        }
+        return $lista;
+    }
+
+    /**
+     * Site de cada povo e o que ele trocou dos padrões da rede, para a aba Povos da rede.
+     * @return array<string,array{id:int,url:string,painel:string,proprios:list<string>}> slug => site
+     */
+    public function sitesPorPovo(): array
+    {
+        if (!is_multisite()) {
+            return [];
+        }
+        $lista = [];
+        foreach (get_sites(['number' => 200, 'deleted' => 0, 'fields' => 'ids']) as $id) {
+            $id = (int) $id;
+            $slug = (string) get_blog_option($id, self::OPCAO_POVO, '');
+            if ($slug === '') {
+                continue;
+            }
+            $proprios = [];
+            if ((string) get_blog_option($id, self::OPCAO_NOME, '') !== '') {
+                $proprios[] = 'nome';
+            }
+            if ((string) get_blog_option($id, self::OPCAO_RESUMO, '') !== '') {
+                $proprios[] = 'resumo';
+            }
+            foreach ((array) get_blog_option($id, self::OPCAO_LINKS, []) as $tipo => $url) {
+                if ((string) $url !== '') {
+                    $proprios[] = 'link:' . $tipo;
+                }
+            }
+            $lista[$slug] = ['id' => $id, 'url' => get_home_url($id, '/'),
+                'painel' => get_admin_url($id, 'options-general.php?page=ps-povo'), 'proprios' => $proprios];
         }
         return $lista;
     }

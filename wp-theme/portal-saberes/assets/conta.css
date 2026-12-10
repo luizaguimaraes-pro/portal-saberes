@@ -126,3 +126,6 @@ fieldset.campo legend { font-weight: 700; font-size: 15px; padding: 0; margin-bo
 @media (max-width: 820px) { .tela-enviar .conta-texto, .tela-pedir .conta-texto { position: static; } }
 
 /* Lista de opções, "Não informar" e alerta: componentes do plugin (assets/css/componentes.css), com as cores daqui (functions.php). */
+
+/* Botão "Como fazer" (componente do plugin): abaixo dos textos da tela */
+.conta-como-fazer { margin-top: 28px; }

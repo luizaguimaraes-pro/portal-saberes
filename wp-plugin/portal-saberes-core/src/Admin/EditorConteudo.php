@@ -11,6 +11,7 @@ use PortalSaberes\Domain\MidiaSaber;
 use PortalSaberes\Envio\SalvarConteudo;
 use PortalSaberes\Http\EnderecoDoSaber;
 use PortalSaberes\Http\EnvioArquivosRest;
+use PortalSaberes\Infrastructure\ArquivoRepository;
 use PortalSaberes\Infrastructure\TenantRepository;
 use PortalSaberes\Portal;
 use PortalSaberes\Registrable;
@@ -45,6 +46,25 @@ final class EditorConteudo implements Registrable
         add_action('admin_enqueue_scripts', [$this, 'recursos']);
         add_action('admin_post_ps_editor_salvar', [$this, 'gravar']);
         add_action('admin_post_ps_editor_lixeira', [$this, 'lixeira']);
+        add_action('wp_ajax_ps_anexos_situacao', [$this, 'situacaoAnexos']);
+    }
+
+    /**
+     * Arquivos do conteúdo ainda na fila (o editor acompanha e avisa quando ficam prontos).
+     * Só quem pode editar o conteúdo; resposta sem cache. {pendentes: [códigos], falhas: [{nome, motivo}]}
+     */
+    public function situacaoAnexos(): void
+    {
+        $id = absint($_GET['id'] ?? 0);
+        if (!$id || !check_ajax_referer('ps_anexos_' . $id, 'nonce', false) || !current_user_can('edit_post', $id)) {
+            wp_send_json_error(null, 403);
+        }
+        nocache_headers();
+        $repo = new ArquivoRepository();
+        wp_send_json_success([
+            'pendentes' => array_column($repo->anexandoDoPost(get_current_blog_id(), $id), 'codigo'),
+            'falhas' => array_map(static fn(array $f): array => ['nome' => (string) $f['nome_original'], 'motivo' => (string) $f['motivo']], $repo->falhasDoPost(get_current_blog_id(), $id)),
+        ]);
     }
 
     public static function url(array $args): string
@@ -99,6 +119,8 @@ final class EditorConteudo implements Registrable
         foreach (['formulario', 'seletor', 'envio', 'editor-texto'] as $c) {
             wp_enqueue_script("ps-$c", Portal::componente($c), $c === 'editor-texto' ? ['ps-seletor'] : [], null, true);
         }
+        wp_enqueue_script('ps-biblioteca', $base . 'biblioteca.js', [], (string) filemtime(dirname(__DIR__, 2) . '/assets/admin/biblioteca.js'), true);
+        wp_enqueue_script('ps-anexos-fila', $base . 'anexos-fila.js', [], (string) filemtime(dirname(__DIR__, 2) . '/assets/admin/anexos-fila.js'), true);
     }
 
     // ---- tela ----
@@ -187,6 +209,9 @@ final class EditorConteudo implements Registrable
             'rotuloRascunho' => $publicado ? 'Voltar a rascunho' : 'Salvar rascunho',
             'urlLixeira' => !$novo && current_user_can('delete_post', $post->ID) ? self::url(['id' => $post->ID, 'acao' => 'excluir', 'de' => 'editor']) : '',
             'anexos' => $this->anexos($post),
+            'processando' => $novo ? [] : (new ArquivoRepository())->anexandoDoPost(get_current_blog_id(), $post->ID),
+            'falhas' => $novo ? [] : (new ArquivoRepository())->falhasDoPost(get_current_blog_id(), $post->ID),
+            'situacaoAnexos' => $novo ? '' : add_query_arg(['action' => 'ps_anexos_situacao', 'id' => $post->ID, 'nonce' => wp_create_nonce('ps_anexos_' . $post->ID)], admin_url('admin-ajax.php')),
             'envio' => $this->envio(),
             'taxonomias' => $this->taxonomias($post, $v),
         ];
@@ -307,6 +332,7 @@ final class EditorConteudo implements Registrable
         foreach (get_attached_media('', $post->ID) as $a) {
             $arquivo = (string) get_attached_file($a->ID);
             $imagem = wp_attachment_is_image($a->ID);
+            $mime = (string) $a->post_mime_type;
             $saida[] = [
                 'id' => (int) $a->ID,
                 'titulo' => (string) $a->post_title,
@@ -315,6 +341,13 @@ final class EditorConteudo implements Registrable
                 'miniatura' => $imagem ? wp_get_attachment_image($a->ID, 'thumbnail', false, ['alt' => '']) : '',
                 'extensao' => strtoupper((string) pathinfo($arquivo, PATHINFO_EXTENSION)),
                 'capa' => $capa === (int) $a->ID,
+                'url' => (string) wp_get_attachment_url($a->ID), // passa pelo offload (link assinado) quando houver
+                'tipo' => $imagem ? 'imagem' : match (true) {
+                    str_starts_with($mime, 'video/') => 'video',
+                    str_starts_with($mime, 'audio/') => 'audio',
+                    $mime === 'application/pdf' => 'pdf',
+                    default => 'outro',
+                },
             ];
         }
         return $saida;

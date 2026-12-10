@@ -40,5 +40,42 @@ $t('fonte segura entra, a com tag não', str_contains($css, '--pc-sans:Inter, sa
 $t('raio fora de 0–24 fica de fora', !str_contains($css, '--pc-raio'));
 $t('sem configuração, nada é impresso', Identidade::deConfig([])->css() === '');
 
+// ---- Sem piscar ao carregar: o servidor desenha o que os scripts montariam ----
+foreach (['esc_attr', 'esc_html'] as $f) {
+    if (!function_exists($f)) { eval("function $f(\$t) { return htmlspecialchars((string) \$t, ENT_QUOTES, 'UTF-8'); }"); }
+}
+if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { return json_encode($v, $f); } }
+require_once __DIR__ . '/../src/Domain/Formulario/Regra.php';
+foreach (['Entradas', 'Ajuda', 'NaoInformar', 'CampoPainel'] as $c) { require_once __DIR__ . "/../src/Apresentacao/$c.php"; }
+use PortalSaberes\Apresentacao\Entradas;
+use PortalSaberes\Apresentacao\CampoPainel;
+
+$cfg = Entradas::config(5, 'e-mail', 'e-mails', 'nome@provedor.com', true);
+$t('entradas: separa por linha, vírgula e espaço, minúsculas e sem repetir',
+    Entradas::itens("A@x.org\nb@x.org, a@x.org  c@x.org;", true) === ['a@x.org', 'b@x.org', 'c@x.org']);
+$p = Entradas::previa($cfg, "a@x.org\nb@x.org\nc@x.org\nd@x.org");
+$t('prévia: inerte e fora do leitor de tela', str_contains($p, 'aria-hidden="true" inert'));
+$t('prévia: 4 entradas, a 4ª escondida até "Ver mais"', substr_count($p, '<li class="entrada') === 4 && substr_count($p, '<li class="entrada" hidden') === 1);
+$t('prévia: "Ver mais 1 e-mail" e "4 de 5 e-mails"', str_contains($p, 'Ver mais 1 e-mail') && str_contains($p, '4 de 5 e-mails'));
+$t('prévia: cada entrada tem editar e remover', substr_count($p, 'entrada-acao remover') === 4 && substr_count($p, '<svg') === 4 * 2 + 2);
+$t('prévia: e-mail incompleto marcado', str_contains(Entradas::previa($cfg, 'semarroba'), 'entrada invalida'));
+$vazia = Entradas::previa($cfg, '');
+$t('prévia vazia: sem lista nem rodapé visível', str_contains($vazia, 'entradas entradas-previa vazia') && str_contains($vazia, 'entradas-rodape" hidden'));
+$cheia = Entradas::previa($cfg, 'a@x.org b@x.org c@x.org d@x.org e@x.org');
+$t('prévia cheia: campo desligado com o aviso do máximo', str_contains($cheia, 'Você já colocou 5 e-mails, o máximo') && str_contains($cheia, ' disabled'));
+$t('prévia com "Não informar": desabilitada', str_contains(Entradas::previa($cfg, 'a@x.org', true), 'desabilitada'));
+$t('prévia escapa o texto', !str_contains(Entradas::previa(Entradas::config(5, 'item', 'itens', ''), '<b>'), '<b>'));
+
+$campos = new CampoPainel([], ['resumo' => 'Olá', 'nome' => ''], static fn(string $n): bool => $n === 'nome');
+ob_start();
+$campos->campo('resumo', 'Resumo', '<textarea' . $campos->attrs('resumo') . ' maxlength="300">Olá</textarea>', 'Ajuda', '', true);
+$campos->campo('nome', 'Nome', '<input type="text"' . $campos->attrs('nome') . '>', 'Ajuda', '', true);
+$campos->campo('emails', 'E-mails', '<textarea' . $campos->attrs('emails') . ' data-entradas="{}" maxlength="1000"></textarea>', 'Ajuda', '', true);
+$html = ob_get_clean();
+$t('contador já vem do servidor com o tamanho atual', str_contains($html, '<p class="campo-contador" aria-hidden="true">3 de 300</p>'));
+$t('campo de várias entradas não ganha contador de caracteres', substr_count($html, 'campo-contador') === 1);
+$t('"Não informar" marcado: campo já desabilitado e com a classe recusado', str_contains($html, 'id="nome" name="nome" aria-describedby="ajuda-nome erro-nome" disabled') && str_contains($html, 'class="campo recusado"'));
+$t('campo preenchido não sai desabilitado', !preg_match('/id="resumo"[^>]*disabled/', $html));
+
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

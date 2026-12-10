@@ -269,7 +269,7 @@ final class AreasDoAcervo implements Registrable
         if (!$erros && $area->capa !== '') {
             $envio = $this->anexos->conferir($area->capa, get_current_user_id());
             if ($envio === null) {
-                $erros['capa'] = 'A imagem não está mais disponível. Envie de novo.';
+                $erros['capa'] = $this->anexos->motivoIndisponivel($area->capa, get_current_user_id(), 'A imagem não está mais disponível. Envie de novo.');
             } elseif (!AnexoSeguro::ehImagem($envio)) {
                 $erros['capa'] = 'A capa precisa ser uma imagem JPG, PNG ou WebP.';
             }

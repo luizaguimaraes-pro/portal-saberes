@@ -27,6 +27,7 @@ function ps_tema_plugin_ativo(): bool
 }
 
 add_action('after_setup_theme', static function (): void {
+    load_theme_textdomain('portal-saberes', get_template_directory() . '/languages'); // traduções do tema (scripts/i18n.sh)
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script']);

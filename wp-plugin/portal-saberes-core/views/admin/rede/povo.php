@@ -11,7 +11,7 @@ $exemplo = static fn(string $k): string => (string) ($doArquivo[$k] ?? '');
 ?>
 <section class="ps-cartao">
   <h2>Identidade do povo</h2>
-  <p class="ps-cartao-apoio">Valores padrão de todos os sites deste povo. Cada site pode trocar o nome e o resumo na tela Povo deste site.</p>
+  <p class="ps-cartao-apoio">Valores padrão de todos os sites deste povo. O site do povo pode trocar o nome, o resumo e os links na tela Povo deste site. O quadro ao lado mostra o que ele já trocou.</p>
   <?php
   $campos->campo('nome', 'Nome do povo', sprintf('<input type="text"%s value="%s" maxlength="60" autocomplete="off" placeholder="Informe o nome">', $campos->attrs('nome'), esc_attr($campos->val('nome'))),
       'Como o povo é chamado no site, no menu e nos buscadores. Use a grafia que o povo usa.', $exemplo('nome'), false, 'ps-medio');

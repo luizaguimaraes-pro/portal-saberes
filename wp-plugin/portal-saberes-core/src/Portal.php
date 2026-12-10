@@ -22,23 +22,29 @@ use PortalSaberes\Infrastructure\TenantRepository;
  */
 final class Portal
 {
-    /** Caixa "Não informar" de um campo opcional (regra com naoInformar). */
     /** Bloco de ajuda abaixo do campo (id "ajuda-<nome>", para o aria-describedby). */
     public static function ajuda(string $nome, string $texto, string $exemplo = ''): string
     {
         return $texto === '' ? '' : Apresentacao\Ajuda::html($nome, $texto, $exemplo);
     }
 
+    /** Caixa "Não informar" de um campo opcional (regra com naoInformar). */
     public static function naoInformar(string $nome, array $valores): string
     {
         return Apresentacao\NaoInformar::html($nome, Apresentacao\NaoInformar::marcado($valores, $nome));
+    }
+
+    /** Botão "Como fazer" de uma tela do site ('' sem vídeo). Precisa de componente('como-fazer') na página. */
+    public static function comoFazer(string $tela): string
+    {
+        return Apresentacao\BotaoComoFazer::html($tela);
     }
 
     public static function componente(string $nome): string
     {
         // 'componentes.css' = aparência dos componentes (lista, "Não informar", alerta), igual no site e no painel
         $caminho = match (true) {
-            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto', 'dialogo'], true) => "assets/js/$nome.js",
+            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto', 'dialogo', 'entradas', 'como-fazer'], true) => "assets/js/$nome.js",
             $nome === 'componentes.css' => 'assets/css/componentes.css',
             default => '',
         };
@@ -104,8 +110,7 @@ final class Portal
         return (new SaberRepository())->publicadosPorArea($area, $limite, Http\EnderecoDoSaber::previaPedida($area));
     }
 
-    /** Saberes por página na página da área (/saberes/<área>/pagina/<n>/). */
-    /** Saberes por página no acervo deste site (Configurações → Povo deste site). */
+    /** Saberes por página na página da área (/saberes/<área>/pagina/<n>/), em Configurações → Povo deste site. */
     public static function porPagina(): int
     {
         return Infrastructure\TenantRepository::porPagina();

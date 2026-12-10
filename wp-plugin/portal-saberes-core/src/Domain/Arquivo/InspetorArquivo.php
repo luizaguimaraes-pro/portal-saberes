@@ -13,7 +13,7 @@ namespace PortalSaberes\Domain\Arquivo;
  *  3. formato real pela assinatura binária; extensão precisa combinar com ele
  *  4. estrutura íntegra até o último byte (EstruturaArquivo)
  *  5. sem código escondido no conteúdo (VarreduraConteudo)
- *  6. PDF sem conteúdo ativo (InspecaoPdf)
+ *  6. PDF sem conteúdo ativo (InspecaoPdf); documento de texto sem macro nem objeto embutido (DocumentoOffice, no passo 4)
  *  7. antivírus (falha fechada)
  */
 final class InspetorArquivo
@@ -46,7 +46,7 @@ final class InspetorArquivo
         if ($f) {
             fclose($f);
         }
-        $formato = Formato::detectar($cabeca);
+        $formato = Formato::detectar($cabeca) ?? DocumentoOffice::identificar($caminho, $cabeca);
         if ($formato === null || !$this->politica->aceita($formato->tipo())) {
             return ResultadoInspecao::recusado('Este tipo de arquivo não é aceito. Envie ' . $this->politica->listaParaPessoas() . '.', $formato);
         }
@@ -73,7 +73,7 @@ final class InspetorArquivo
         try {
             $ameaca = $this->antivirus->examinar($caminho);
         } catch (AntivirusIndisponivel) {
-            return ResultadoInspecao::recusado('O exame de segurança está fora do ar agora. Tente de novo em alguns minutos.', $formato);
+            return ResultadoInspecao::indisponivel('O exame de segurança está fora do ar agora. Tente de novo em alguns minutos.', $formato);
         }
         if ($ameaca !== '') {
             return ResultadoInspecao::recusado('O antivírus encontrou uma ameaça neste arquivo (' . $ameaca . ').', $formato, true);

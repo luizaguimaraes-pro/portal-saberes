@@ -79,6 +79,12 @@ final class Config
         return PoliticaPedidos::de((array) (self::todos()['pedidos'] ?? []));
     }
 
+    /** Vídeos "Como fazer" escolhidos pela rede. @return array<string,string> tela => ID do YouTube */
+    public static function ajuda(): array
+    {
+        return (array) (self::todos()['ajuda'] ?? []);
+    }
+
     /** @return array{nome:string,remetente:string,servidor:string,porta:int,seguranca:string,usuario:string} */
     public static function email(): array
     {

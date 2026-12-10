@@ -1,7 +1,8 @@
 /* Lista de opções própria (padrão ARIA "select-only combobox") por cima do <select> nativo.
    O <select> continua no formulário e é a fonte da verdade: o valor enviado, a validação do
    conta.js (eventos change/input) e o erro do servidor (aria-invalid) passam por ele. Sem JS, fica o nativo.
-   Com mais de BUSCA_A_PARTIR opções, a lista ganha um campo de busca (sem diferenciar acentos). */
+   Com mais de BUSCA_A_PARTIR opções, a lista ganha um campo de busca (sem diferenciar acentos).
+   Opção desabilitada no <select> aparece na lista, apagada, e não pode ser escolhida (clique, teclado ou letra). */
 (() => {
   "use strict";
   let seq = 0;
@@ -41,8 +42,10 @@
     painel.hidden = true;
     if (rotulo) painel.setAttribute("aria-labelledby", rotulo.id);
 
-    // A primeira opção vazia vira o texto de "nada escolhido", não um item da lista
-    const opcoes = [...select.options].filter((o) => o.value !== "");
+    // A primeira opção vazia vira o texto de "nada escolhido", não um item da lista.
+    // Em filtros (data-lista-todos) ela é uma escolha de verdade ("Todas as ações"): fica na lista e sem cor de vazio.
+    const todos = select.hasAttribute("data-lista-todos");
+    const opcoes = [...select.options].filter((o) => todos || o.value !== "");
     const vazio = [...select.options].find((o) => o.value === "")?.textContent || "Escolha uma opção";
     const itens = opcoes.map((o, i) => {
       const li = document.createElement("li");
@@ -50,6 +53,7 @@
       li.setAttribute("role", "option");
       li.dataset.valor = o.value;
       li.textContent = o.textContent;
+      if (o.disabled) li.setAttribute("aria-disabled", "true");
       painel.append(li);
       return li;
     });
@@ -96,9 +100,10 @@
       itens.forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
     };
     const foco = () => (campo && !painel.hidden ? campo : botao);
-    const visiveis = () => itens.filter((li) => !li.hidden);
+    const livre = (li) => !!li && !li.hidden && li.getAttribute("aria-disabled") !== "true";
+    const visiveis = () => itens.filter(livre); // só as que podem ser escolhidas
     const marcar = (i) => {
-      ativo = itens[i] && !itens[i].hidden ? i : -1;
+      ativo = livre(itens[i]) ? i : -1;
       itens.forEach((li, j) => li.classList.toggle("ativa", j === ativo));
       if (ativo < 0) { foco().removeAttribute("aria-activedescendant"); return; }
       foco().setAttribute("aria-activedescendant", itens[ativo].id);
@@ -116,7 +121,7 @@
       const q = normalizar(campo.value.trim());
       itens.forEach((li) => { li.hidden = q !== "" && !normalizar(li.textContent).includes(q); });
       const v = visiveis();
-      nada.hidden = v.length > 0;
+      nada.hidden = itens.some((li) => !li.hidden);
       const atual = itens.findIndex((li) => li.dataset.valor === select.value && !li.hidden);
       marcar(atual >= 0 && q === "" ? atual : v.length ? itens.indexOf(v[0]) : -1);
     };
@@ -130,7 +135,9 @@
       caixa.classList.toggle("para-cima", sobra < Math.min(painel.scrollHeight, 340) + 16);
       if (campo) { campo.value = ""; itens.forEach((li) => { li.hidden = false; }); nada.hidden = true; botao.removeAttribute("aria-activedescendant"); }
       const atual = opcoes.findIndex((o) => o.value === select.value);
-      marcar(i ?? (atual >= 0 ? atual : 0));
+      const primeira = itens.findIndex(livre);
+      const pedida = i === 0 ? primeira : i;
+      marcar(pedida ?? (livre(itens[atual]) ? atual : primeira));
       campo?.focus();
     };
     const fechar = () => {
@@ -142,7 +149,7 @@
       botao.removeAttribute("aria-activedescendant");
     };
     const escolher = (i) => {
-      if (!opcoes[i]) return;
+      if (!opcoes[i] || opcoes[i].disabled) return;
       const valor = opcoes[i].value;
       if (select.value !== valor) {
         select.value = valor;
@@ -160,7 +167,7 @@
       relogio = setTimeout(() => { busca = ""; }, 600);
       const ini = aberto() ? ativo : -1;
       const ordem = [...itens.slice(ini + 1), ...itens.slice(0, ini + 1)];
-      const achou = ordem.find((li) => li.textContent.toLocaleLowerCase("pt-BR").startsWith(busca));
+      const achou = ordem.filter(livre).find((li) => li.textContent.toLocaleLowerCase("pt-BR").startsWith(busca));
       if (!achou) return;
       const i = itens.indexOf(achou);
       if (aberto()) marcar(i); else escolher(i);
@@ -233,6 +240,10 @@
   }
 
   document.querySelectorAll(".lista-caixa > select, select[data-lista]:not([multiple])").forEach(montar);
+  // Lista que vale na hora (ex.: "Por página"): escolher já envia o formulário dela
+  document.addEventListener("change", (e) => {
+    if (e.target instanceof HTMLSelectElement && e.target.matches("[data-enviar-ao-mudar]")) e.target.form?.requestSubmit();
+  });
   // Listas criadas depois (ex.: barra do editor de texto) chamam este mesmo componente
   window.psLista = (select) => { if (!select.closest(".lista-caixa") || !select.parentElement.querySelector(".lista-botao")) montar(select); };
 })();

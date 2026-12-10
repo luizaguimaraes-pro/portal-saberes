@@ -5,6 +5,7 @@ namespace PortalSaberes\Admin;
 
 use PortalSaberes\Apresentacao\CampoPainel;
 use PortalSaberes\Domain\AlteracaoSegredo;
+use PortalSaberes\Domain\Ajuda\ComoFazer;
 use PortalSaberes\Domain\Arquivo\TipoArquivo;
 use PortalSaberes\Domain\ConfiguracaoPovo;
 use PortalSaberes\Domain\ConfiguracaoRede;
@@ -17,6 +18,7 @@ use PortalSaberes\Infrastructure\RedeRepository;
 use PortalSaberes\Infrastructure\RegistroAlteracoes;
 use PortalSaberes\Infrastructure\Segredos\CofreSegredos;
 use PortalSaberes\Infrastructure\ServidorEmail;
+use PortalSaberes\Infrastructure\TenantRepository;
 use PortalSaberes\Portal;
 use PortalSaberes\Registrable;
 
@@ -32,15 +34,15 @@ final class ConfiguracaoRedePagina implements Registrable
     public const PAGINA = 'ps-rede';
     private const CAP = 'manage_network_options';
     private const NONCE = 'ps_rede_';
-    private const ABAS = ['povo' => 'Povos', 'links' => 'Tipos de link', 'acesso' => 'Acesso e segurança', 'envio' => 'Envio de arquivos', 'armazenamento' => 'Armazenamento', 'pedidos' => 'Pedidos e privacidade', 'email' => 'E-mail'];
+    private const ABAS = ['povo' => 'Povos', 'links' => 'Tipos de link', 'acesso' => 'Acesso e segurança', 'envio' => 'Envio de arquivos', 'armazenamento' => 'Armazenamento', 'pedidos' => 'Pedidos e privacidade', 'email' => 'E-mail', 'ajuda' => 'Ajuda'];
     /** Intervalo mínimo entre dois e-mails de teste da mesma pessoa. */
     private const TESTE_INTERVALO = 30;
     /** Chaves que cada aba grava na opção da rede (o povo grava dentro de "povos"). */
-    private const CHAVES = ['links' => ['tipos_link', 'tipos_link_inativos'], 'acesso' => ['acesso', 'sessao'], 'envio' => ['envio'], 'armazenamento' => [], 'pedidos' => ['pedidos'], 'email' => ['email']];
+    private const CHAVES = ['links' => ['tipos_link', 'tipos_link_inativos'], 'acesso' => ['acesso', 'sessao'], 'envio' => ['envio'], 'armazenamento' => [], 'pedidos' => ['pedidos'], 'email' => ['email'], 'ajuda' => ['ajuda']];
     /** Senhas de cada aba => como a mensagem de erro chama cada uma. */
     private const SEGREDOS = ['email' => ['smtp_senha' => 'a senha'], 'armazenamento' => ['s3_chave' => 'a chave de acesso', 's3_segredo' => 'o segredo da chave']];
 
-    public function __construct(private RedeRepository $rede, private ServidorEmail $email, private CofreSegredos $cofre) {}
+    public function __construct(private RedeRepository $rede, private ServidorEmail $email, private CofreSegredos $cofre, private TenantRepository $povos) {}
 
     public function register(): void
     {
@@ -84,6 +86,7 @@ final class ConfiguracaoRedePagina implements Registrable
         $flash = $this->flash();
         $cofre = $this->cofre;
         $armazenamento = $aba === 'armazenamento' ? $this->situacaoArmazenamento() : null;
+        $siteDoPovo = $aba === 'povo' ? ($this->povos->sitesPorPovo()[$povo] ?? null) : null;
         $abas = self::ABAS;
         $povos = Config::povos();
         $padrao = Config::padrao();
@@ -120,6 +123,7 @@ final class ConfiguracaoRedePagina implements Registrable
                 'envio' => $this->rede->gravar(ConfiguracaoRede::envio($e)),
                 'pedidos' => $this->rede->gravar(ConfiguracaoRede::pedidos($e)),
                 'email' => $this->rede->gravar(ConfiguracaoRede::email($e)),
+                'ajuda' => $this->rede->gravar(ComoFazer::de($e)),
                 'armazenamento' => null,
             };
             Config::recarregar();
@@ -143,7 +147,8 @@ final class ConfiguracaoRedePagina implements Registrable
         foreach (array_intersect_key($erros, self::SEGREDOS[$aba] ?? []) as $nome => $_) {
             unset($valores[$nome . Regra::RECUSA]);
         }
-        set_transient($this->chave($aba, $povo), ['erros' => $erros + ['geral' => 'Revise os campos destacados.'], 'valores' => $valores, 'voltou' => true], 300);
+        // Só a marcação em cada campo, sem aviso geral (a tela rola até o primeiro erro)
+        set_transient($this->chave($aba, $povo), ['erros' => $erros, 'valores' => $valores, 'voltou' => true], 300);
         $this->ir($aba, $povo);
     }
 
@@ -200,6 +205,7 @@ final class ConfiguracaoRedePagina implements Registrable
             'envio' => ConfiguracaoRede::regrasEnvio(),
             'pedidos' => ConfiguracaoRede::regrasPedidos(),
             'email' => ConfiguracaoRede::regrasEmail(),
+            'ajuda' => ComoFazer::regras(),
             'armazenamento' => [],
         } + $this->regrasSegredos($aba);
     }
@@ -344,6 +350,13 @@ final class ConfiguracaoRedePagina implements Registrable
                 return array_map('strval', Config::email());
             case 'armazenamento':
                 return [];
+            case 'ajuda':
+                $v = [];
+                foreach (ComoFazer::CHAVES as $tela) {
+                    $id = ComoFazer::videoDe(Config::ajuda(), $tela);
+                    $v[ComoFazer::campo($tela)] = $id === '' ? '' : 'https://www.youtube.com/watch?v=' . $id;
+                }
+                return $v;
             default:
                 $pol = Config::envio();
                 $v = ['arquivos_dia' => (string) $pol->arquivosDia, 'gb_dia' => (string) $pol->gbDia];

@@ -17,6 +17,9 @@ use PortalSaberes\Registrable;
  */
 final class Cabecalho implements Registrable
 {
+    /** Tela do painel => vídeo "Como fazer" (Domain\Ajuda\ComoFazer::CHAVES). */
+    private const AJUDA = ['edit-saber' => 'acervo', 'toplevel_page_ps-pedidos' => 'pedidos', 'toplevel_page_ps-pessoas' => 'pessoas',
+        'toplevel_page_ps-formularios' => 'formularios', 'settings_page_ps-povo' => 'povo'];
     private const DESCRICOES = [
         'edit-saber' => 'Fotos, vídeos, textos e áudios que o povo compartilha no site. Em cada saber, você escolhe quem pode ver.',
         'edit-memoria_raiz' => 'Memórias guardadas só para a comunidade. Visitantes do site não veem estas memórias.',
@@ -44,8 +47,24 @@ final class Cabecalho implements Registrable
         });
     }
 
+    /** Botão "Como fazer" da tela, se a rede escolheu um vídeo para ela. */
+    private static function ajuda(string $tela): string
+    {
+        return isset(self::AJUDA[$tela]) ? \PortalSaberes\Apresentacao\BotaoComoFazer::html(self::AJUDA[$tela]) : '';
+    }
+
     /** Ação principal das telas cujo título nativo não tem botão (o das listas de conteúdo já vem do WordPress). */
     private function acao(string $tela): string
+    {
+        // Nas listas nativas, cabecalho.js leva para as ações o que tem data-ps-acao-titulo
+        $ajuda = str_replace('<button ', '<button data-ps-acao-titulo ', self::ajuda($tela));
+        if ($ajuda !== '') {
+            return $ajuda . $this->acaoPrincipal($tela);
+        }
+        return $this->acaoPrincipal($tela);
+    }
+
+    private function acaoPrincipal(string $tela): string
     {
         if ($tela === 'edit-area_saber' && current_user_can(get_taxonomy('area_saber')->cap->edit_terms)) {
             return sprintf('<a class="page-title-action" data-ps-acao-titulo href="%s">Adicionar área</a>', esc_url(AreasDoAcervo::url(['acao' => 'nova'])));
@@ -56,6 +75,7 @@ final class Cabecalho implements Registrable
     /** Cabeçalho pronto para as telas próprias. $acoes já vem escapado (links/botões). */
     public static function html(string $titulo, string $descricao, string $acoes = ''): string
     {
+        $acoes .= self::ajuda(function_exists('get_current_screen') ? (string) get_current_screen()?->id : '');
         return sprintf('<div class="ps-cabecalho"><div class="ps-cabecalho-texto"><h1>%s</h1><p class="ps-descricao">%s</p></div>%s</div><hr class="wp-header-end">',
             esc_html($titulo), esc_html($descricao), $acoes === '' ? '' : '<div class="ps-cabecalho-acoes">' . $acoes . '</div>');
     }

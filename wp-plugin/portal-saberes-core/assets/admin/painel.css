@@ -222,6 +222,7 @@ body.ps-painel.ps-painel .ps-pedido-extras dt { font-weight: 700; color: var(--p
 body.ps-painel.ps-painel .ps-pedido-extras dd { margin: 0; }
 body.ps-painel.ps-painel .ps-pedido-situacao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 body.ps-painel.ps-painel .ps-pedido-situacao .lista-caixa { flex: 1 1 130px; min-width: 0; margin: 0; }
+body.ps-painel.ps-painel.ps-painel .ps-pedido-situacao > select[data-lista] { flex: 1 1 130px; min-width: 0; } /* antes do script: mesma largura da lista pronta */
 /* Selo da situação: cor + texto (a cor nunca é a única pista) */
 body.ps-painel.ps-painel .ps-selo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 body.ps-painel.ps-painel .ps-selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -230,6 +231,42 @@ body.ps-painel.ps-painel .ps-selo-em-analise { background: var(--ps-ocre-fundo);
 body.ps-painel.ps-painel .ps-selo-atendido { background: var(--ps-ok-fundo); color: var(--ps-ok); }
 body.ps-painel.ps-painel .ps-selo-recusado { background: var(--ps-papel-2); color: var(--ps-cinza); }
 body.ps-painel.ps-painel .ps-selo-celular { display: none; }
+/* ---- Pessoas do povo (mesma tabela e selos dos pedidos; papel = cor + texto) ---- */
+body.ps-painel.ps-painel .ps-pessoas-tabela td { vertical-align: middle; overflow-wrap: anywhere; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-papel { width: 300px; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-acoes { width: 150px; }
+body.ps-painel.ps-painel .ps-pessoas-tabela .ps-pedido-situacao { margin-top: 0; }
+body.ps-painel.ps-painel .ps-pessoa { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body.ps-painel.ps-painel .ps-pessoa-marca { display: grid; place-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ps-papel-2); color: var(--ps-grafite); font: 700 14px/1 var(--ps-sans); letter-spacing: .02em; }
+body.ps-painel.ps-painel .ps-pessoa-texto { display: grid; min-width: 0; }
+body.ps-painel.ps-painel .ps-pessoa-trava { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoa-tirar { color: var(--ps-urucum-escuro); font-weight: 600; }
+body.ps-painel.ps-painel .ps-pessoa-sem-acao { color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoas-conta { margin: 0 0 12px; font-size: 13px; color: var(--ps-cinza); }
+body.ps-painel.ps-painel .ps-pessoas-busca .search-box { float: none; display: flex; gap: 8px; margin: 0 0 10px; }
+body.ps-painel.ps-painel .ps-pessoas-busca { margin: 0; }
+body.ps-painel.ps-painel .ps-pessoas-lista { min-width: 0; } /* busca, contagem e tabela juntas: o espaço da grade do editor fica só entre blocos */
+body.ps-painel.ps-painel .ps-pessoas-tabela { margin-top: 0; }
+/* E-mail longo não invade a coluna ao lado: corta com reticências e mostra inteiro ao passar o mouse */
+body.ps-painel.ps-painel .ps-pessoa-texto .ps-pedido-email { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ps-painel.ps-painel .ps-pessoas-busca input[type="search"] { flex: 1 1 auto; min-width: 0; }
+body.ps-painel.ps-painel .ps-selo-papel-membro { background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-selo-papel-professor { background: var(--ps-ocre-fundo); color: var(--ps-ocre); }
+body.ps-painel.ps-painel .ps-selo-papel-colaborador { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+body.ps-painel.ps-painel .ps-selo-papel-curador { background: #F9E4DD; color: var(--ps-urucum-escuro); }
+body.ps-painel.ps-painel .ps-selo-papel-admin { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-selo-papel-outro { background: var(--ps-papel-2); color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-papeis { display: grid; gap: 6px; margin: 0; }
+body.ps-painel.ps-painel .ps-papeis dt { margin-top: 8px; }
+body.ps-painel.ps-painel .ps-papeis dt:first-child { margin-top: 0; }
+body.ps-painel.ps-painel .ps-papeis dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-papel, body.ps-painel.ps-painel .ps-pessoas-tabela .ps-col-acoes { width: auto; }
+  body.ps-painel.ps-painel .ps-pessoas-tabela td.ps-col-papel > .ps-selo { display: none; }
+  body.ps-painel.ps-painel .ps-pessoas-tabela .ps-selo-celular { margin-left: 50px; }
+  /* A seta de abrir a linha fica no canto: o nome não passa por baixo dela */
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td.column-primary { padding-right: 52px; }
+}
 /* Lista vazia */
 body.ps-painel.ps-painel .ps-vazio { display: grid; gap: 4px; justify-items: center; padding: 40px 16px; text-align: center; }
 body.ps-painel.ps-painel .ps-vazio strong { font: 500 20px/1.3 var(--ps-serifa); color: var(--ps-tinta); }
@@ -242,12 +279,12 @@ body.ps-painel.ps-painel .ps-vazio span { color: var(--ps-cinza); }
 }
 @media (max-width: 782px) {
   /* Sem coluna de seleção, a 2ª coluna ("Quem pediu") não entra no td:nth-child(n+3) do WordPress e espreme o título ao abrir */
-  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td.column-primary,
-  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary) { flex: 1 0 100%; width: 100%; box-sizing: border-box; }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td.column-primary,
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary) { flex: 1 0 100%; width: 100%; box-sizing: border-box; }
   /* 1ª coluna sem rótulo por cima (é o título do pedido); as demais mostram o nome da coluna acima do valor */
-  body.ps-painel.ps-painel .ps-pedidos-tabela td.column-primary::before { content: none; }
-  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary) { padding-left: 20px; padding-right: 20px; padding-top: 32px; }
-  body.ps-painel.ps-painel .ps-pedidos-tabela tr:not(.no-items) td:not(.column-primary)::before { left: 20px; top: 10px; width: auto; font-weight: 700; font-size: 12px; color: var(--ps-cinza); }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) td.column-primary::before { content: none; }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary) { padding-left: 20px; padding-right: 20px; padding-top: 32px; }
+  body.ps-painel.ps-painel :is(.ps-pedidos-tabela, .ps-pessoas-tabela) tr:not(.no-items) td:not(.column-primary)::before { left: 20px; top: 10px; width: auto; font-weight: 700; font-size: 12px; color: var(--ps-cinza); }
 }
 
 /* Registro de alterações (rede) */
@@ -260,4 +297,51 @@ body.ps-painel.ps-painel .ps-registro-tabela .ps-col-quando { width: 180px; }
   body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary) { display: block; flex: 1 0 100%; box-sizing: border-box; padding: 0 20px 4px; border: 0; box-shadow: none; font-size: 13px; color: var(--ps-grafite); }
   body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary):last-child { padding-bottom: 14px; }
   body.ps-painel.ps-painel .ps-registro-tabela tr:not(.no-items) td:not(.column-primary)::before { content: attr(data-colname) ": "; position: static; display: inline; width: auto; font-weight: 700; color: var(--ps-tinta); }
+}
+
+/* ---- Registro de alterações: filtros, resumo com filtros ligados e paginação numerada ---- */
+body.ps-painel.ps-painel .ps-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 14px 16px; align-items: end; margin: 0 0 20px; padding: 18px 20px;
+  background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); }
+body.ps-painel.ps-painel .ps-alerta + .ps-filtros { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-filtro { display: grid; gap: 6px; min-width: 0; }
+body.ps-painel.ps-painel .ps-filtro label { font-size: 13px; font-weight: 700; color: var(--ps-tinta); }
+/* Lista compacta ocupa a coluna inteira, antes e depois do seletor.js (mesma largura: nada pula) */
+body.ps-painel.ps-painel.ps-painel .ps-filtro select[data-lista],
+body.ps-painel.ps-painel.ps-painel .ps-filtro .lista-caixa.compacta { display: block; width: 100%; min-width: 0; }
+body.ps-painel.ps-painel .ps-filtro .lista-caixa.compacta .lista-botao { width: 100%; }
+body.ps-painel.ps-painel .ps-filtros-acoes { display: flex; gap: 8px; }
+body.ps-painel.ps-painel .ps-filtros-acoes .button { padding: 0 20px; white-space: nowrap; }
+
+body.ps-painel.ps-painel .ps-registro-resumo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 12px; }
+body.ps-painel.ps-painel .ps-registro-conta { margin: 0; font-size: 14px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-registro-conta strong { color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-filtros-ligados { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+body.ps-painel.ps-painel .ps-filtros-ligados li { margin: 0; }
+body.ps-painel.ps-painel .ps-filtro-ligado { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 14px; border: var(--ps-fio); border-radius: 999px;
+  background: var(--ps-papel-2); color: var(--ps-grafite); font-size: 13px; text-decoration: none; transition: border-color .15s, background-color .15s; }
+body.ps-painel.ps-painel .ps-filtro-ligado strong { color: var(--ps-tinta); font-weight: 700; }
+body.ps-painel.ps-painel .ps-filtro-ligado-x { display: grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(24, 22, 19, .08); color: var(--ps-tinta); font-size: 15px; line-height: 1; }
+body.ps-painel.ps-painel .ps-filtro-ligado:hover { border-color: var(--ps-tinta); background: #fff; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-filtro-ligado:hover .ps-filtro-ligado-x { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-filtro-ligado:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+body.ps-painel.ps-painel .ps-paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 16px 0 0; }
+body.ps-painel.ps-painel .ps-por-pagina { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--ps-grafite); }
+body.ps-painel.ps-painel.ps-painel .ps-por-pagina :is(select[data-lista], .lista-caixa.compacta) { width: 96px; min-width: 96px; }
+body.ps-painel.ps-painel .ps-paginacao .tablenav-pages { float: none; margin: 0; height: auto; }
+body.ps-painel.ps-painel .ps-paginacao .pagination-links { flex-wrap: wrap; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-seta { gap: 6px; padding: 0 14px; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-atual { background: var(--ps-tinta); border-color: var(--ps-tinta); color: #fff; cursor: default; }
+body.ps-painel.ps-painel .ps-paginacao .ps-pagina-numero:focus-visible, body.ps-painel.ps-painel .ps-paginacao .ps-pagina-seta:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+body.ps-painel.ps-painel .ps-pagina-salto { display: inline-grid; place-items: center; min-width: 24px; color: var(--ps-cinza); }
+
+@media (max-width: 1100px) {
+  body.ps-painel.ps-painel .ps-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ps-painel.ps-painel .ps-filtros-acoes { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  body.ps-painel.ps-painel .ps-filtros { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  body.ps-painel.ps-painel .ps-filtros-acoes .button { flex: 1 1 0; }
+  body.ps-painel.ps-painel .ps-paginacao { justify-content: center; }
+  body.ps-painel.ps-painel .ps-paginacao .ps-pagina-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }

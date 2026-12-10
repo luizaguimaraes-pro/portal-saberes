@@ -6,8 +6,9 @@ namespace PortalSaberes\Domain\Arquivo;
 /**
  * Formato REAL de um arquivo, descoberto pelos primeiros bytes ("assinatura binária").
  * Nome, extensão e tipo informados pelo navegador não decidem nada: quem envia controla tudo isso.
- * Formatos que carregam código (SVG, HTML, Office, ZIP, executáveis, QuickTime, HEIC) não têm caso aqui
- * e, por isso, nunca são reconhecidos.
+ * Formatos que carregam código (SVG, HTML, ZIP genérico, executáveis, QuickTime, HEIC) não têm caso aqui
+ * e, por isso, nunca são reconhecidos. Documentos de texto (DOCX, ODT, DOC) entram só depois da inspeção
+ * própria (DocumentoOffice): DOCX e ODT são ZIP, reconhecidos pelo conteúdo do pacote, não pelos primeiros bytes.
  */
 enum Formato: string
 {
@@ -21,6 +22,9 @@ enum Formato: string
     case Mp4  = 'mp4';
     case Webm = 'webm';
     case Pdf  = 'pdf';
+    case Docx = 'docx';
+    case Odt  = 'odt';
+    case Doc  = 'doc';
 
     /** Bytes lidos do início do arquivo para reconhecer o formato. */
     public const CABECA = 64;
@@ -35,6 +39,7 @@ enum Formato: string
             self::Mp3, self::M4a, self::Wav, self::Ogg => TipoArquivo::Audio,
             self::Mp4, self::Webm => TipoArquivo::Video,
             self::Pdf => TipoArquivo::Pdf,
+            self::Docx, self::Odt, self::Doc => TipoArquivo::Documento,
         };
     }
 
@@ -51,6 +56,9 @@ enum Formato: string
             self::Mp4  => 'video/mp4',
             self::Webm => 'video/webm',
             self::Pdf  => 'application/pdf',
+            self::Docx => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            self::Odt  => 'application/vnd.oasis.opendocument.text',
+            self::Doc  => 'application/msword',
         };
     }
 
@@ -68,6 +76,9 @@ enum Formato: string
             self::Mp4  => ['mp4', 'm4v'],
             self::Webm => ['webm'],
             self::Pdf  => ['pdf'],
+            self::Docx => ['docx'],
+            self::Odt  => ['odt'],
+            self::Doc  => ['doc'],
         };
     }
 
@@ -96,6 +107,8 @@ enum Formato: string
             str_starts_with($cabeca, "\x1A\x45\xDF\xA3") && str_contains($cabeca, 'webm') => self::Webm,
             (bool) preg_match('/^%PDF-(1\.[0-7]|2\.0)/', $cabeca) => self::Pdf,
             str_starts_with($cabeca, 'ID3') => self::Mp3,
+            // Documento OLE (Word 97-2003). Outros OLE (planilha, instalador .msi) caem na inspeção, que exige WordDocument
+            str_starts_with($cabeca, DocumentoOffice::OLE) => self::Doc,
             // Quadro MP3 sem etiqueta: sincronismo de 11 bits, camada III, versão válida
             $b(0) === 0xFF && ($b(1) & 0xE0) === 0xE0 && (($b(1) >> 1) & 3) === 1 && (($b(1) >> 3) & 3) !== 1 => self::Mp3,
             default => null,

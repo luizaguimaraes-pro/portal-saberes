@@ -7,7 +7,7 @@ use PortalSaberes\Domain\Arquivo\PoliticaEnvio;
 use PortalSaberes\Domain\Arquivo\TipoArquivo;
 use PortalSaberes\Domain\ConfiguracaoRede;
 
-$nomes = [TipoArquivo::Imagem->value => 'Imagens', TipoArquivo::Audio->value => 'Áudios', TipoArquivo::Video->value => 'Vídeos', TipoArquivo::Pdf->value => 'Documentos PDF'];
+$nomes = [TipoArquivo::Imagem->value => 'Imagens', TipoArquivo::Audio->value => 'Áudios', TipoArquivo::Video->value => 'Vídeos', TipoArquivo::Pdf->value => 'Documentos PDF', TipoArquivo::Documento->value => 'Documentos de texto (DOCX, ODT, DOC)'];
 ?>
 <section class="ps-cartao">
   <h2>Tipos de arquivo</h2>

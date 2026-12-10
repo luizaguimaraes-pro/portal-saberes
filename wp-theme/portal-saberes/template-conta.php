@@ -62,6 +62,8 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
       <?php endforeach; ?>
     </ul>
     <?php endif; ?>
+    <?php $ps_ajuda = PortalSaberes\Portal::comoFazer($tela); // vídeo "Como fazer" escolhido pela rede (sem vídeo, nada) ?>
+    <?php if ($ps_ajuda !== '') : ?><div class="conta-como-fazer"><?php echo $ps_ajuda; ?></div><?php endif; ?>
   </section>
 
   <section class="conta-cartao" aria-labelledby="titulo-cartao">
@@ -71,6 +73,7 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 
 <script src="<?php echo esc_url(PortalSaberes\Portal::componente('formulario')); ?>" defer></script>
 <script src="<?php echo esc_url(PortalSaberes\Portal::componente('dialogo')); ?>" defer></script>
+<?php if ($ps_ajuda !== '') : ?><script src="<?php echo esc_url(PortalSaberes\Portal::componente('como-fazer')); ?>" defer></script><?php endif; ?>
 <?php if ($tela === 'enviar') : ?><script src="<?php echo esc_url(PortalSaberes\Portal::componente('envio')); ?>" defer></script><?php endif; ?>
 <?php if (in_array($tela, ['enviar', 'pedir'], true)) : ?><script src="<?php echo esc_url(PortalSaberes\Portal::componente('seletor')); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>

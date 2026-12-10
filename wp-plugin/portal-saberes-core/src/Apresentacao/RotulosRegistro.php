@@ -10,9 +10,10 @@ use PortalSaberes\Infrastructure\Config;
 /** Nomes em palavras simples para o registro de alterações: onde, o que foi feito e quais campos. */
 final class RotulosRegistro
 {
-    private const ACOES = ['salvou' => 'Salvou', 'padrao' => 'Voltou ao padrão', 'email_teste' => 'Enviou e-mail de teste'];
+    private const ACOES = ['salvou' => 'Salvou', 'padrao' => 'Voltou ao padrão', 'email_teste' => 'Enviou e-mail de teste',
+        'convidou' => 'Convidou', 'incluiu' => 'Incluiu no povo', 'mudou_papel' => 'Trocou o papel', 'tirou' => 'Tirou do povo'];
     private const ABAS = ['povo' => 'Povos', 'links' => 'Tipos de link', 'acesso' => 'Acesso e segurança', 'envio' => 'Envio de arquivos',
-        'armazenamento' => 'Armazenamento', 'pedidos' => 'Pedidos e privacidade', 'email' => 'E-mail'];
+        'armazenamento' => 'Armazenamento', 'pedidos' => 'Pedidos e privacidade', 'email' => 'E-mail', 'ajuda' => 'Ajuda'];
     private const CAMPOS = [
         'nome' => 'Nome', 'lingua' => 'Código da língua', 'lingua_nome' => 'Nome da língua', 'resumo' => 'Resumo', 'povo' => 'Povo do site',
         'tentativas' => 'Tentativas antes da espera', 'janela_minutos' => 'Tempo de espera', 'horas' => 'Tempo de sessão',
@@ -22,6 +23,12 @@ final class RotulosRegistro
         'por_pagina' => 'Saberes por página', 'contato' => 'E-mail de contato', 'avisar_pedido' => 'Aviso de pedido', 'avisar_envio' => 'Aviso de material enviado',
         'emails_aviso' => 'Outros e-mails dos avisos', 'csp' => 'Proteção contra programas de fora', 'smtp_senha' => 'Senha do e-mail', 's3_chave' => 'Chave do armazenamento', 's3_segredo' => 'Segredo do armazenamento',
     ];
+
+    /** Ações que o registro conhece, com o nome em palavras simples (filtro "O que foi feito"). @return array<string,string> */
+    public static function acoes(): array
+    {
+        return self::ACOES;
+    }
 
     public static function acao(string $acao): string
     {
@@ -37,7 +44,7 @@ final class RotulosRegistro
             return implode(' · ', array_filter(['Rede', $aba, $povo]));
         }
         $site = $blogId && function_exists('get_blog_details') ? get_blog_details($blogId) : null;
-        return ($site ? $site->blogname : 'Site') . ' · Povo deste site';
+        return ($site ? $site->blogname : 'Site') . ($partes[0] === 'pessoas' ? ' · Pessoas do povo' : ' · Povo deste site');
     }
 
     /** @param list<string> $campos */
@@ -53,6 +60,17 @@ final class RotulosRegistro
         }
         if (isset(self::CAMPOS[$c])) {
             return self::CAMPOS[$c];
+        }
+        // Pessoas do povo: o registro guarda o id (nunca o e-mail); o nome é buscado na hora
+        if (preg_match('/^pessoa:(\d+)$/', $c, $m)) {
+            $u = function_exists('get_userdata') ? get_userdata((int) $m[1]) : false;
+            return 'Pessoa: ' . ($u ? $u->display_name : 'conta apagada');
+        }
+        if (preg_match('/^papel:([a-z]+)$/', $c, $m)) {
+            return 'Papel: ' . (\PortalSaberes\Domain\Pessoas\PapelPovo::tryFrom($m[1])?->rotulo() ?? $m[1]);
+        }
+        if (str_starts_with($c, 'video_')) {
+            return 'Vídeo: ' . (\PortalSaberes\Domain\Ajuda\ComoFazer::telas()[substr($c, 6)][0] ?? substr($c, 6));
         }
         foreach (['link_' => 'Link', 'rotulo_' => 'Nome do link', 'descricao_' => 'Descrição do link', 'ativo_' => 'Link ligado', 'nivel_' => 'Quem pode ver'] as $prefixo => $rotulo) {
             if (str_starts_with($c, $prefixo)) {

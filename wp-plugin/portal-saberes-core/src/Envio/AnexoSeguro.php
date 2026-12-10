@@ -20,12 +20,18 @@ final class AnexoSeguro
     public function conferir(string $codigo, int $usuarioId): ?array
     {
         $r = $this->arquivos->buscar($codigo);
-        if (!$r || (int) $r['usuario_id'] !== $usuarioId || (int) $r['blog_id'] !== get_current_blog_id() || $r['estado'] !== 'aprovado'
-            || $this->quarentena->tamanho($codigo) !== (int) $r['tamanho']
-            || !hash_equals((string) $r['sha256'], (string) hash_file('sha256', $this->quarentena->caminho($codigo)))) {
+        if (!$r || (int) $r['usuario_id'] !== $usuarioId || (int) $r['blog_id'] !== get_current_blog_id() || $r['estado'] !== 'aprovado' || !$this->integro($r)) {
             return null;
         }
         return $r;
+    }
+
+    /** O arquivo na quarentena é exatamente o que a inspeção aprovou (mesmo tamanho e mesmo SHA-256). */
+    public function integro(array $r): bool
+    {
+        $codigo = (string) $r['codigo'];
+        return $r['sha256'] !== null && $this->quarentena->tamanho($codigo) === (int) $r['tamanho']
+            && hash_equals((string) $r['sha256'], (string) hash_file('sha256', $this->quarentena->caminho($codigo)));
     }
 
     /** Anexa ao conteúdo e marca o arquivo como usado. Devolve o id do anexo (0 = falhou). */
@@ -58,6 +64,16 @@ final class AnexoSeguro
         $this->quarentena->remover($codigo);
         $this->arquivos->vincular($codigo, $postId, (int) $id);
         return (int) $id;
+    }
+
+    /** Por que conferir() recusou, em palavras de quem enviou: ainda em exame é diferente de perdido. */
+    public function motivoIndisponivel(string $codigo, int $usuarioId, string $padrao): string
+    {
+        $r = $this->arquivos->buscar($codigo);
+        if ($r && (int) $r['usuario_id'] === $usuarioId && in_array($r['estado'], ['recebendo', 'examinando'], true)) {
+            return __('Um arquivo ainda está sendo examinado. Espere aparecer “Pronto” e tente de novo.', 'portal-saberes');
+        }
+        return $padrao;
     }
 
     public static function ehImagem(array $r): bool

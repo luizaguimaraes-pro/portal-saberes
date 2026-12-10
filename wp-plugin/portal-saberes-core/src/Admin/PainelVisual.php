@@ -39,6 +39,7 @@ final class PainelVisual implements Registrable
         // Componentes do portal (lista, "Não informar", alerta, campo desabilitado), depois do painel
         wp_enqueue_style('ps-componentes', \PortalSaberes\Portal::componente('componentes.css'), ['ps-painel'], null);
         wp_enqueue_script('ps-dialogo', \PortalSaberes\Portal::componente('dialogo'), [], null, true);
+        wp_enqueue_script('ps-como-fazer', \PortalSaberes\Portal::componente('como-fazer'), [], null, true);
         // Colunas laterais que acompanham a rolagem sem barra própria
         wp_enqueue_script('ps-coluna-fixa', $this->url('coluna-fixa.js'), [], $this->versao('coluna-fixa.js'), true);
     }

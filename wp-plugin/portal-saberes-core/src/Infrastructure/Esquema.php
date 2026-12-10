@@ -11,7 +11,7 @@ namespace PortalSaberes\Infrastructure;
  */
 final class Esquema
 {
-    public const VERSAO = '3';
+    public const VERSAO = '7';
     private const OPCAO = 'ps_esquema_versao';
 
     public static function arquivos(): string
@@ -26,10 +26,31 @@ final class Esquema
         return $wpdb->base_prefix . 'ps_pedidos';
     }
 
+    /** Configuração da rede fica com blog_id 0 e a de um site com o id dele: o filtro "Onde" confia nisso. */
+    private static function restricaoRegistro(string $registro): bool
+    {
+        global $wpdb;
+        $existe = $wpdb->get_var($wpdb->prepare('SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND CONSTRAINT_NAME = %s', $registro, 'ps_reg_blog'));
+        return $existe || $wpdb->query("ALTER TABLE $registro ADD CONSTRAINT ps_reg_blog CHECK ((area LIKE 'rede%' AND blog_id = 0) OR (area NOT LIKE 'rede%' AND blog_id > 0))") !== false;
+    }
+
+    public static function fila(): string
+    {
+        global $wpdb;
+        return $wpdb->base_prefix . 'ps_fila';
+    }
+
     public static function registro(): string
     {
         global $wpdb;
         return $wpdb->base_prefix . 'ps_registro';
+    }
+
+    /** Povo de cada site: um site por povo e um povo por site, garantido pelas chaves da tabela. */
+    public static function povosSites(): string
+    {
+        global $wpdb;
+        return $wpdb->base_prefix . 'ps_povos_sites';
     }
 
     public static function garantir(): void
@@ -127,6 +148,73 @@ final class Esquema
             CONSTRAINT ps_reg_acao CHECK (acao REGEXP '^[a-z_]{1,20}$'),
             CONSTRAINT ps_reg_campos CHECK (campos REGEXP '^[a-z0-9_:,]*$')
         ) $cs") !== false;
+
+        // v4: povo de cada site. PRIMARY KEY no povo = um site por povo; UNIQUE no site = um povo por site.
+        // Preenchida com os sites que já existem (INSERT IGNORE: se dois sites já dividiam um povo, fica o primeiro).
+        $povosSites = self::povosSites();
+        $ok = $ok && $wpdb->query("CREATE TABLE IF NOT EXISTS $povosSites (
+            povo VARCHAR(40) NOT NULL,
+            blog_id BIGINT UNSIGNED NOT NULL,
+            criado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (povo),
+            UNIQUE KEY site (blog_id),
+            CONSTRAINT ps_povo_slug CHECK (povo REGEXP '^[a-z][a-z0-9_-]{0,39}$'),
+            CONSTRAINT ps_povo_site CHECK (blog_id > 0)
+        ) ENGINE=InnoDB $cs") !== false;
+        if ($ok) {
+            $ids = is_multisite() ? array_map('intval', get_sites(['number' => 1000, 'fields' => 'ids', 'orderby' => 'id'])) : [get_current_blog_id()];
+            foreach ($ids as $id) {
+                $slug = (string) get_blog_option($id, TenantRepository::OPCAO_POVO, '');
+                if ($slug !== '') {
+                    $wpdb->query($wpdb->prepare("INSERT IGNORE INTO $povosSites (povo, blog_id) VALUES (%s, %d)", $slug, $id));
+                }
+            }
+        }
+
+        // v5: documentos de texto (DOCX, ODT, DOC) entram na lista de formatos do arquivo recebido
+        $ok = $ok && $wpdb->query("ALTER TABLE $arquivos MODIFY formato ENUM($formatos) NULL") !== false;
+
+        // v6: filtros do registro de alterações (por site e por pessoa, do mais novo ao mais antigo) sem ler a tabela toda.
+        // A ação é campo curto, filtrada junto; o período usa a chave "quando" que já existe.
+        foreach (['site' => 'blog_id, id', 'quem' => 'usuario_id, id'] as $chave => $colunas) {
+            $existe = $wpdb->get_var($wpdb->prepare("SHOW INDEX FROM $registro WHERE Key_name = %s", $chave));
+            $ok = $ok && ($existe || $wpdb->query("ALTER TABLE $registro ADD KEY $chave ($colunas)") !== false);
+        }
+        $ok = $ok && self::restricaoRegistro($registro);
+
+        // v7: fila de trabalhos pesados (inspeção e anexo de arquivos) fora da requisição.
+        // Uma linha por tarefa; "chave" única impede a mesma tarefa duas vezes. Quem pega marca "dono"
+        // e "travada_em" num UPDATE só (dois trabalhadores nunca pegam a mesma). Os CHECKs seguram dado torto.
+        $fila = self::fila();
+        $ok = $ok && $wpdb->query("CREATE TABLE IF NOT EXISTS $fila (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tipo ENUM('inspecionar','anexar') NOT NULL,
+            chave VARCHAR(80) NOT NULL,
+            blog_id BIGINT UNSIGNED NOT NULL,
+            dados VARCHAR(1000) NOT NULL,
+            estado ENUM('pendente','processando','feita','falhou') NOT NULL DEFAULT 'pendente',
+            prioridade TINYINT UNSIGNED NOT NULL DEFAULT 50,
+            tentativas TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            max_tentativas TINYINT UNSIGNED NOT NULL,
+            disponivel_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            dono VARCHAR(64) NULL,
+            travada_em DATETIME NULL,
+            erro VARCHAR(300) NOT NULL DEFAULT '',
+            criado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            atualizado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY chave (chave),
+            KEY proxima (estado, prioridade, disponivel_em, id),
+            KEY dono (dono),
+            CONSTRAINT ps_fila_chave CHECK (chave REGEXP '^(inspecionar|anexar):[a-f0-9]{32}$'),
+            CONSTRAINT ps_fila_chave_tipo CHECK (chave LIKE CONCAT(tipo, ':%')),
+            CONSTRAINT ps_fila_dados CHECK (JSON_VALID(dados) AND JSON_TYPE(dados) = 'OBJECT'),
+            CONSTRAINT ps_fila_blog CHECK (blog_id > 0),
+            CONSTRAINT ps_fila_tentativas CHECK (max_tentativas BETWEEN 1 AND 20 AND tentativas <= max_tentativas),
+            CONSTRAINT ps_fila_trava CHECK ((estado = 'processando') = (dono IS NOT NULL AND travada_em IS NOT NULL))
+        ) ENGINE=InnoDB $cs") !== false;
+        // Arquivo passa por "examinando" (na fila da inspeção) e "anexando" (na fila do anexo)
+        $ok = $ok && $wpdb->query("ALTER TABLE $arquivos MODIFY estado ENUM('recebendo','examinando','aprovado','anexando','recusado','vinculado') NOT NULL DEFAULT 'recebendo'") !== false;
 
         if ($ok) {
             update_site_option(self::OPCAO, self::VERSAO);

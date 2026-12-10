@@ -1,24 +1,32 @@
 <?php
 /**
  * View: Povo deste site. Variáveis: $campos (CampoPainel), $povos, $tipos, $padrao (dados padrão do povo atual),
- * $regras (validação no navegador), $acao, $salvo.
+ * $regras (validação no navegador), $acao, $salvo, $escolhePovo (quem está no painel pode trocar o povo),
+ * $ocupados (povos que já têm site em outro lugar da rede: slug => endereço).
  */
 if (!defined('ABSPATH')) {
     exit;
 }
 use PortalSaberes\Admin\Cabecalho;
+use PortalSaberes\Apresentacao\Entradas;
 use PortalSaberes\Domain\ConfiguracaoPovo;
 
+// Um povo que já tem site nunca aparece escolhido (nem quando volta de um envio recusado): fica o povo salvo
+$escolhido = isset($ocupados[$campos->val('povo')]) ? $povo : $campos->val('povo');
 $opcoes = '<option value="">Nenhum — portal comum da rede</option>';
 foreach ($povos as $slug => $dados) {
-    $opcoes .= sprintf('<option value="%s"%s>%s</option>', esc_attr($slug), selected($campos->val('povo'), (string) $slug, false), esc_html($dados['nome'] ?? $slug));
+    $temSite = isset($ocupados[$slug]);
+    $opcoes .= sprintf('<option value="%s"%s%s>%s</option>', esc_attr($slug), selected($escolhido, (string) $slug, false),
+        disabled($temSite, true, false), esc_html(($dados['nome'] ?? $slug) . ($temSite ? ' — já tem site' : '')));
 }
 $padraoLinks = (array) ($padrao['links'] ?? []);
 // Exemplo da dica: o valor padrão do povo, quando houver; é o que o site usa com "Não informar"
 $comPadrao = static fn(string $ajuda, string $valor): string => $valor !== '' ? $ajuda . ' Com “Não informar”, o site usa o padrão do exemplo.' : $ajuda;
 ?>
 <div class="wrap">
-  <?php echo Cabecalho::html('Povo deste site', 'Escolha de qual povo é este site e os links que aparecem nele. Na primeira vez que salvar, o site ganha as áreas e as perguntas iniciais.'); ?>
+  <?php echo Cabecalho::html('Povo deste site', $escolhePovo
+      ? 'Escolha de qual povo é este site e os links que aparecem nele. Ao escolher o povo, o site ganha as áreas e as perguntas iniciais.'
+      : 'Como o povo aparece neste site e os links que aparecem nele.'); ?>
   <?php if ($salvo) : ?>
     <div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">Alterações salvas. O site já mostra as informações novas.</strong></div></div>
   <?php endif; ?>
@@ -32,8 +40,24 @@ $comPadrao = static fn(string $ajuda, string $valor): string => $valor !== '' ? 
         <section class="ps-cartao">
           <h2>Povo e apresentação</h2>
           <?php
-          $campos->campo('povo', 'Povo', sprintf('<div class="lista-caixa"><select%s>%s</select></div>', $campos->attrs('povo'), $opcoes),
-              'Define o povo dono deste site. O portal comum reúne todos os povos da rede e não tem povo próprio.', '', false, 'ps-medio');
+          if ($escolhePovo) {
+              $campos->campo('povo', 'Povo', sprintf('<div class="lista-caixa"><select%s>%s</select></div>', $campos->attrs('povo'), $opcoes),
+                  'Escolha com cuidado: depois de salvar, o povo do site não muda mais. Cada povo tem um site só.', '', false, 'ps-medio');
+          } else {
+              $comum = is_multisite() && is_main_site();
+              $nomePovo = match (true) {
+                  $comum => 'Portal comum da rede',
+                  $povo === '' => 'Ainda sem povo',
+                  default => (string) ($povos[$povo]['nome'] ?? $povo),
+              };
+              // Só de leitura e sem name: o valor não vai ao servidor (que também ignora qualquer povo enviado)
+              $campos->campo('povo', 'Povo', sprintf('<input type="text" id="povo" value="%s" readonly aria-readonly="true" tabindex="-1" aria-describedby="ajuda-povo">', esc_attr($nomePovo)),
+                  match (true) {
+                      $comum => 'O portal comum reúne todos os povos da rede e não tem povo próprio.',
+                      $povo === '' => 'A administração da rede define o povo deste site.',
+                      default => 'O povo do site é definido uma vez, pela administração da rede, e não muda depois.',
+                  }, '', false, 'ps-medio');
+          }
           $nomePadrao = (string) ($padrao['nome'] ?? '');
           $campos->campo('nome', 'Nome exibido', sprintf('<input type="text"%s value="%s" maxlength="80" autocomplete="off" placeholder="Informe o nome">', $campos->attrs('nome'), esc_attr($campos->val('nome'))),
               $comPadrao('Nome do povo como aparece no site.', $nomePadrao), $nomePadrao, true, 'ps-medio');
@@ -70,8 +94,12 @@ $comPadrao = static fn(string $ajuda, string $valor): string => $valor !== '' ? 
           <div class="campo"><label class="ps-marcar"><input type="checkbox" name="avisar_envio" value="1"<?php checked($campos->val('avisar_envio'), '1'); ?>>
             <span><strong>Avisar quando chegar material para revisar</strong><small>Com o título e quem enviou.</small></span></label></div>
           <?php
-          $campos->campo('emails_aviso', 'Outros e-mails que recebem os avisos', sprintf('<textarea%s rows="3" maxlength="1000" spellcheck="false" autocapitalize="none" placeholder="Informe os e-mails">%s</textarea>', $campos->attrs('emails_aviso'), esc_textarea($campos->val('emails_aviso'))),
-              'Até ' . ConfiguracaoPovo::MAX_EMAILS_AVISO . ' e-mails, um por linha ou separados por vírgula. Use para quem acompanha o acervo sem ter conta no painel.', 'coordenacao@provedor.com, escola@provedor.com', true);
+          // Várias entradas: o textarea guarda um e-mail por linha (é o que vai ao servidor); entradas.js desenha a lista
+          $cfgEmails = Entradas::config(ConfiguracaoPovo::MAX_EMAILS_AVISO, 'e-mail', 'e-mails', 'nome@provedor.com', true);
+          $campos->campo('emails_aviso', 'Outros e-mails que recebem os avisos', sprintf('<textarea%s%s rows="3" maxlength="1000" spellcheck="false" autocapitalize="none" placeholder="Informe os e-mails">%s</textarea>%s',
+              $campos->attrs('emails_aviso'), Entradas::atributo($cfgEmails), esc_textarea($campos->val('emails_aviso')),
+              Entradas::previa($cfgEmails, $campos->val('emails_aviso'), $campos->recusado('emails_aviso'))),
+              'Até ' . ConfiguracaoPovo::MAX_EMAILS_AVISO . ' e-mails. Digite um e-mail e aperte Enter ou Adicionar. Use para quem acompanha o acervo sem ter conta no painel.', 'coordenacao@provedor.com', true);
           ?>
         </section>
       </div>

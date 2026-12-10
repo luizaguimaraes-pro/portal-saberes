@@ -25,7 +25,7 @@ $geral = (string) ($erros['geral'] ?? '');
 ?>
 <?php if ($enderecoNovo !== '') : ?><script>history.replaceState(null, "", <?php echo wp_json_encode($enderecoNovo); ?>);</script><?php endif; ?>
 <div class="wrap ps-editor">
-<?php require dirname(__DIR__) . '/_trilha.php'; ?>
+<div class="ps-trilha-linha"><?php require dirname(__DIR__) . '/_trilha.php'; ?><?php echo \PortalSaberes\Apresentacao\BotaoComoFazer::html('acervo'); ?></div>
 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="ps-editor-form form-conta" data-form-conta data-regras="<?php echo esc_attr($regras); ?>" novalidate>
   <?php wp_nonce_field($nonce, '_ps_editor'); ?>
   <?php wp_nonce_field('update-post_' . $post->ID); // alguns quadros conferem o nonce padrão do post ?>

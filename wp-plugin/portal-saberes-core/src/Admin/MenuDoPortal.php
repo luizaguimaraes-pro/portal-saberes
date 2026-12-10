@@ -7,13 +7,13 @@ use PortalSaberes\Registrable;
 
 /**
  * Ordem do menu do painel: o que a comunidade usa vem primeiro, agrupado.
- * 1º bloco: o dia a dia (acervo, memórias, pedidos).
+ * 1º bloco: o dia a dia (acervo, memórias, pedidos, pessoas do povo).
  * 2º bloco: o que muda pouco (capa, perguntas, formulários).
  * Depois, os itens nativos do WordPress e dos plugins, na ordem deles.
  */
 final class MenuDoPortal implements Registrable
 {
-    private const DIA_A_DIA = ['edit.php?post_type=saber', 'edit.php?post_type=memoria_raiz', 'ps-pedidos'];
+    private const DIA_A_DIA = ['edit.php?post_type=saber', 'edit.php?post_type=memoria_raiz', 'ps-pedidos', 'ps-pessoas'];
     private const SITE = ['edit.php?post_type=painel_cena', 'edit.php?post_type=pergunta', 'ps-formularios'];
     private const DIVISORES = ['separator-ps-1', 'separator-ps-2'];
 

@@ -155,9 +155,13 @@
     // Contador de caracteres em textos longos (área de texto com máximo)
     nomes.filter((n) => regras[n].max && form.elements[n]?.tagName === "TEXTAREA").forEach((nome) => {
       const area = form.elements[nome];
-      const conta = document.createElement("p");
-      conta.className = "campo-contador"; conta.setAttribute("aria-hidden", "true");
-      area.closest(".campo").querySelector(".campo-erro").before(conta);
+      // O servidor já desenha o contador (CampoPainel), para a página não pular ao carregar; senão, cria aqui
+      let conta = area.closest(".campo").querySelector(".campo-contador");
+      if (!conta) {
+        conta = document.createElement("p");
+        conta.className = "campo-contador"; conta.setAttribute("aria-hidden", "true");
+        area.closest(".campo").querySelector(".campo-erro").before(conta);
+      }
       const atualizar = () => {
         const n = tamanho(area.value);
         conta.textContent = `${n} de ${regras[nome].max}`;
@@ -169,9 +173,12 @@
     // Medidor de tamanho para senha nova (regra com mínimo)
     nomes.filter((n) => regras[n].min && form.elements[n]?.type === "password").forEach((nome) => {
       const input = form.elements[nome];
-      const medidor = document.createElement("div");
-      medidor.className = "medidor"; medidor.setAttribute("aria-hidden", "true"); medidor.innerHTML = "<span></span>";
-      input.closest(".campo").querySelector(".campo-erro").before(medidor);
+      let medidor = input.closest(".campo").querySelector(".medidor");
+      if (!medidor) {
+        medidor = document.createElement("div");
+        medidor.className = "medidor"; medidor.setAttribute("aria-hidden", "true"); medidor.innerHTML = "<span></span>";
+        input.closest(".campo").querySelector(".campo-erro").before(medidor);
+      }
       const atualizar = () => {
         const pct = Math.min(100, (tamanho(input.value) / regras[nome].min) * 100);
         medidor.firstChild.style.width = pct + "%";

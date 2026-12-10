@@ -41,6 +41,10 @@ final class VarreduraConteudo
                 }
                 $resto = substr($bloco, -self::SOBREPOSICAO);
             }
+            // DOCX e ODT são ZIP por natureza: o pacote inteiro já foi conferido em DocumentoOffice
+            if (in_array($formato, [Formato::Docx, Formato::Odt], true)) {
+                return '';
+            }
             // Fim de diretório ZIP nos últimos 64 KB: um ZIP colado depois da mídia
             $tamanho = (int) fstat($f)['size'];
             fseek($f, max(0, $tamanho - 65558));

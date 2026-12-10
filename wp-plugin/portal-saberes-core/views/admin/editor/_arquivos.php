@@ -2,7 +2,9 @@
 /**
  * Parte: cartão Arquivos do editor. Variáveis: $anexos (list<array{id:int,titulo:string,tamanho:string,miniatura:string,
  * extensao:string,imagem:bool,capa:bool}>), $envio (null quando não há povo: arquivos novos só no painel do povo;
- * senão array{config:array,aceita:string,limites:list<array{rotulo:string,mb:int}>}), $erros.
+ * senão array{config:array,aceita:string,limites:list<array{rotulo:string,mb:int}>}), $erros,
+ * $processando (arquivos ainda na fila do anexo), $falhas (não viraram anexo) e $situacaoAnexos (URL que o
+ * assets/admin/anexos-fila.js consulta para avisar quando os arquivos ficam prontos).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -10,6 +12,22 @@ if (!defined('ABSPATH')) {
 $tamanho = static fn(int $mb): string => $mb >= 1024 ? ($mb / 1024) . ' GB' : $mb . ' MB';
 ?>
 <section class="ps-cartao ps-arquivos"><h2>Arquivos</h2>
+<?php if ($falhas) : ?>
+  <div class="ps-alerta" role="alert"><div class="alerta-corpo"><strong class="alerta-titulo"><?php echo esc_html(_n('Um arquivo não pôde ser guardado', 'Alguns arquivos não puderam ser guardados', count($falhas), 'portal-saberes-core')); ?></strong>
+    <ul class="alerta-lista"><?php foreach ($falhas as $f) : ?><li><strong><?php echo esc_html($f['nome_original']); ?>:</strong> <?php echo esc_html($f['motivo']); ?></li><?php endforeach; ?></ul></div></div>
+<?php endif; ?>
+<?php if ($processando) : ?>
+  <div class="ps-processando" data-anexos-fila="<?php echo esc_url($situacaoAnexos); ?>">
+    <ul class="ps-anexos">
+    <?php foreach ($processando as $p) : ?>
+      <li class="ps-anexo ps-anexo-fila" data-codigo="<?php echo esc_attr($p['codigo']); ?>"><span class="ps-anexo-tipo" aria-hidden="true"><span class="ps-girando"></span></span>
+        <span class="ps-anexo-nome"><span class="ps-anexo-titulo"><?php echo esc_html($p['nome_original']); ?></span>
+          <small data-anexo-estado><?php esc_html_e('Guardando na biblioteca…', 'portal-saberes-core'); ?></small></span></li>
+    <?php endforeach; ?>
+    </ul>
+    <p class="campo-dica" data-anexos-aviso aria-live="polite"><?php esc_html_e('Os arquivos ficam prontos em instantes. Você pode continuar editando.', 'portal-saberes-core'); ?></p>
+  </div>
+<?php endif; ?>
 <?php if ($anexos) : ?>
   <ul class="ps-anexos">
   <?php foreach ($anexos as $a) : ?>

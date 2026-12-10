@@ -18,13 +18,13 @@ final class SaudePortal implements Registrable
     /** Variáveis que o WordPress nunca deve receber (docker-compose.yml lista só as necessárias). */
     private const PROIBIDAS = ['PS_DB_SENHA_ROOT', 'PS_MINIO_SENHA_ROOT', 'PS_ADMIN_SENHA', 'PS_SENHA_TESTE'];
 
-    public function __construct(private CofreSegredos $cofre, private ClamAv $antivirus) {}
+    public function __construct(private CofreSegredos $cofre, private ClamAv $antivirus, private ?FilaRepository $fila = null) {}
 
     public function register(): void
     {
         add_filter('site_status_tests', function (array $testes): array {
             foreach (['chave' => 'Chave de cifra das senhas', 'senhas' => 'Senhas guardadas pela tela', 'email' => 'Envio de e-mail',
-                'limpeza' => 'Limpeza automática dos pedidos', 'ambiente' => 'Senhas de serviço', 'antivirus' => 'Antivírus dos envios'] as $id => $rotulo) {
+                'limpeza' => 'Limpeza automática dos pedidos', 'ambiente' => 'Senhas de serviço', 'antivirus' => 'Antivírus dos envios', 'fila' => 'Fila dos arquivos enviados'] as $id => $rotulo) {
                 $testes['direct']["ps_$id"] = ['label' => $rotulo, 'test' => fn(): array => $this->{'testar' . ucfirst($id)}()];
             }
             return $testes;
@@ -69,6 +69,27 @@ final class SaudePortal implements Registrable
             ? $this->resultado('antivirus', 'good', 'O antivírus está no ar', 'Todo arquivo enviado ao acervo é examinado antes de ser aceito.')
             : $this->resultado('antivirus', 'critical', 'O antivírus não responde',
                 'Enquanto ele estiver fora do ar, nenhum arquivo é aceito nos envios ao acervo, nas capas das áreas nem no painel. Quem cuida do servidor resolve reiniciando o serviço do antivírus.');
+    }
+
+    /** Os arquivos enviados são examinados e anexados em segundo plano: aqui se vê se a fila anda. */
+    public function testarFila(): array
+    {
+        $fila = $this->fila ?? new FilaRepository();
+        $conta = $fila->contagem();
+        $atraso = $fila->atraso();
+        $dedicado = \PortalSaberes\Fila\Trabalhador::dedicadoAtivo();
+        if ($atraso > 600) {
+            return $this->resultado('fila', 'critical', 'Os arquivos enviados estão parados na fila',
+                sprintf('Há %d arquivo(s) esperando há mais de %d minutos. Quem cuida do servidor resolve conferindo o serviço “fila” (<code>docker compose logs fila</code>).', $conta['pendente'], intdiv($atraso, 60)));
+        }
+        if ($conta['falhou'] > 0) {
+            return $this->resultado('fila', 'recommended', 'Alguns arquivos não puderam ser processados',
+                sprintf('%d tarefa(s) desistiram depois de várias tentativas, nos últimos dias. As pessoas que enviaram veem o aviso no envio ou no editor e podem mandar de novo.', $conta['falhou']));
+        }
+        return $dedicado
+            ? $this->resultado('fila', 'good', 'A fila dos arquivos enviados está andando', 'Um serviço próprio examina e anexa os arquivos, sem deixar o painel lento.')
+            : $this->resultado('fila', 'recommended', 'A fila dos arquivos depende das visitas ao site',
+                'Sem o serviço “fila” no ar, os arquivos são processados pelo agendador do WordPress, que só roda quando alguém abre o site. Quem cuida do servidor resolve com <code>docker compose up -d fila</code>.');
     }
 
     public function testarLimpeza(): array

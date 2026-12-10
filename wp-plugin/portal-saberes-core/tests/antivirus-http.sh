@@ -51,12 +51,31 @@ enviar() { # arquivo nome → resposta final da API
   local cod; cod=$(curl -s -b "$CK" -H "X-WP-Nonce: $NONCE" -H 'Content-Type: application/json' -d "{\"nome\":\"$2\",\"tamanho\":$t}" "$API" | grep -o '[a-f0-9]\{32\}')
   [ -n "$cod" ] || { echo '{"erro":"não iniciou"}'; return; }
   echo "$cod" > "$TMP/ultimo"
+  local r; r=$(curl -s -b "$CK" -H "X-WP-Nonce: $NONCE" -H 'Content-Type: application/octet-stream' --data-binary @"$1" "$API/$cod?inicio=0")
+  # A última parte só põe o arquivo na fila (202, "examinando"): o exame roda no serviço "fila".
+  for _ in $(seq 1 60); do
+    echo "$r" | grep -q '"estado":"examinando"' || break
+    sleep 1; r=$(curl -s -b "$CK" -H "X-WP-Nonce: $NONCE" "$API/$cod")
+  done
+  echo "$r"
+}
+enviar_sem_esperar() {
+  local t; t=$(stat -c%s "$1")
+  local cod; cod=$(curl -s -b "$CK" -H "X-WP-Nonce: $NONCE" -H 'Content-Type: application/json' -d "{\"nome\":\"$2\",\"tamanho\":$t}" "$API" | grep -o '[a-f0-9]\{32\}')
+  echo "$cod" > "$TMP/ultimo"
   curl -s -b "$CK" -H "X-WP-Nonce: $NONCE" -H 'Content-Type: application/octet-stream' --data-binary @"$1" "$API/$cod?inicio=0"
 }
 espera() { # descrição arquivo nome trecho-esperado
   local r; r=$(enviar "$2" "$3")
   if echo "$r" | grep -q "$4"; then passa "$1"; else erra "$1" "$r"; fi
 }
+
+echo "== A última parte responde logo, sem esperar o exame"
+T0=$(date +%s%N); R0=$(enviar_sem_esperar "$TMP/limpa.png" rapida.png); T1=$(date +%s%N)
+echo "$R0" | grep -q '"estado":"examinando"' && passa "última parte volta \"examinando\" (202)" || erra "resposta da última parte" "$R0"
+[ $(( (T1 - T0) / 1000000 )) -lt 3000 ] && passa "resposta em menos de 3 s ($(( (T1 - T0) / 1000000 )) ms)" || erra "resposta lenta" "$(( (T1 - T0) / 1000000 )) ms"
+OUTRO=$(curl -s -o /dev/null -w '%{http_code}' -H "X-WP-Nonce: $NONCE" "$API/$(cat "$TMP/ultimo")")
+[ "$OUTRO" = 401 ] || [ "$OUTRO" = 403 ] && passa "situação do envio exige a sessão de quem enviou ($OUTRO)" || erra "situação sem sessão" "$OUTRO"
 
 echo "== Controle: arquivos limpos passam"
 espera "PNG limpo aprovado" "$TMP/limpa.png" foto.png '"estado":"aprovado"'
@@ -71,7 +90,7 @@ echo "== Depois da recusa"
 COD="$(cat "$TMP/ultimo")"
 LINHA="$(wp eval 'global $wpdb; $r=$wpdb->get_row($wpdb->prepare("SELECT estado, suspeito FROM {$wpdb->base_prefix}ps_envio_arquivos WHERE codigo=%s", "'"$COD"'")); echo $r ? "$r->estado $r->suspeito" : "";')"
 [ "$(echo "$LINHA" | tr -s '[:space:]' ' ' | xargs)" = "recusado 1" ] && passa "registro fica recusado e suspeito" || erra "registro no banco" "$LINHA"
-docker compose exec -T wordpress test -e "/tmp/ps-quarentena/$COD" && erra "arquivo saiu da quarentena" "ainda existe" || passa "arquivo apagado da quarentena"
+docker compose exec -T wordpress test -e "/var/ps-quarentena/$COD" && erra "arquivo saiu da quarentena" "ainda existe" || passa "arquivo apagado da quarentena"
 CODIGO_RES=$(curl -s -o /dev/null -w '%{http_code}' -b "$CK" -H "X-WP-Nonce: $NONCE" -H 'Content-Type: application/octet-stream' --data-binary @"$TMP/limpa.png" "$API/$COD?inicio=0")
 [ "$CODIGO_RES" = 409 ] && passa "envio recusado não aceita mais partes (409)" || erra "reenvio no mesmo código" "$CODIGO_RES"
 

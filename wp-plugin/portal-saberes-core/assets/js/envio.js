@@ -27,6 +27,9 @@
     mp4: (b) => texto(b, 4, "ftyp"),
     webm: (b) => bytes(b, 0x1a, 0x45, 0xdf, 0xa3),
     pdf: (b) => texto(b, 0, "%PDF-"),
+    docx: (b) => texto(b, 0, "PK\x03\x04"), // pacote ZIP: o conteúdo é conferido no servidor
+    odt: (b) => texto(b, 0, "PK\x03\x04"),
+    doc: (b) => bytes(b, 0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1),
   };
   Object.assign(ASSINATURA, { jpeg: ASSINATURA.jpg, oga: ASSINATURA.ogg, opus: ASSINATURA.ogg, m4v: ASSINATURA.mp4 });
 
@@ -120,17 +123,53 @@
         estado(li, "enviando", `Enviando ${Math.floor(p * 100)}%`, p);
         continue;
       }
-      if (res.corpo.estado === "aprovado") {
-        estado(li, "pronta", `Pronto (${tamanhoLegivel(arquivo.size)})`, 1);
-        const campo = document.createElement("input");
-        Object.assign(campo, { type: "hidden", name: cfg.campo || "arquivos[]", value: li.dataset.codigo });
-        li.append(campo);
-        limparErro();
-        zona.dispatchEvent(new CustomEvent("envio:mudou", { bubbles: true }));
-        return;
+      // Chegou tudo: o exame roda na fila do servidor e aqui só se acompanha
+      if (res.status === 202 && res.corpo.estado === "examinando") return acompanhar(li, arquivo, sinal);
+      return decidir(li, arquivo, res);
+    }
+  }
+
+  // Resultado do exame: aprovado vira campo do formulário; recusado mostra o motivo
+  function decidir(li, arquivo, res) {
+    if (res.corpo.estado === "aprovado") {
+      estado(li, "pronta", `Pronto (${tamanhoLegivel(arquivo.size)})`, 1);
+      const campo = document.createElement("input");
+      Object.assign(campo, { type: "hidden", name: cfg.campo || "arquivos[]", value: li.dataset.codigo });
+      li.append(campo);
+      limparErro();
+      zona.dispatchEvent(new CustomEvent("envio:mudou", { bubbles: true }));
+      return;
+    }
+    delete li.dataset.codigo; // recusado: o servidor já apagou da quarentena
+    estado(li, "recusada", "Recusado: " + mensagem(res), 0);
+  }
+
+  // Pergunta ao servidor como está o exame: começa rápido e vai espaçando (até 5 s), por até 20 minutos.
+  // Queda de rede não desiste: tenta de novo na próxima volta.
+  const ESPERAS = [800, 1200, 1500, 2000, 3000, 4000, 5000];
+  const LIMITE_EXAME = 20 * 60 * 1000;
+  async function acompanhar(li, arquivo, sinal) {
+    estado(li, "examinando", "Examinando com antivírus…", 1);
+    const inicio = Date.now();
+    for (let volta = 0; ; volta++) {
+      await new Promise((ok) => setTimeout(ok, ESPERAS[Math.min(volta, ESPERAS.length - 1)]));
+      if (sinal.aborted || !li.isConnected) return;
+      if (Date.now() - inicio > LIMITE_EXAME) {
+        return estado(li, "recusada", "O exame está demorando demais. Remova e anexe de novo daqui a pouco.", 0);
       }
-      delete li.dataset.codigo; // recusado: o servidor já apagou da quarentena
-      return estado(li, "recusada", "Recusado: " + mensagem(res), 0);
+      let res;
+      try {
+        res = await chamar(`${cfg.api}/${li.dataset.codigo}`, { method: "GET", signal: sinal });
+      } catch (e) {
+        if (sinal.aborted) return;
+        continue;
+      }
+      if (res.status === 200 && res.corpo.estado === "examinando") {
+        if (Date.now() - inicio > 60000) estado(li, "examinando", "Ainda examinando (arquivo grande leva alguns minutos)…", 1);
+        continue;
+      }
+      if (res.status >= 500 || res.status === 429) continue; // servidor ocupado: tenta de novo
+      return decidir(li, arquivo, res);
     }
   }
 

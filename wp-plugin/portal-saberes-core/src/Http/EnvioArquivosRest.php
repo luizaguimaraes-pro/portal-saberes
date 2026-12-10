@@ -14,8 +14,10 @@ use WP_REST_Response;
 /**
  * API do envio em partes (usada por assets/js/envio.js na página /enviar/):
  *   POST   /portal/v1/envios                 {nome, tamanho}  → {codigo, parte}
- *   POST   /portal/v1/envios/<codigo>?inicio=N   corpo = bytes da parte → {recebido} | {estado, formato|motivo}
+ *   POST   /portal/v1/envios/<codigo>?inicio=N   corpo = bytes da parte → {recebido} | 202 {estado: examinando}
+ *   GET    /portal/v1/envios/<codigo>        → {estado: examinando | aprovado (formato) | recusado (motivo)}
  *   DELETE /portal/v1/envios/<codigo>
+ * A inspeção (antivírus etc.) roda na fila, fora da requisição: o navegador acompanha pelo GET.
  * Exige sessão + nonce da REST (X-WP-Nonce): sem ele, o WordPress trata a chamada como anônima.
  * Só quem pode enviar a este povo (AccessPolicy::podeEnviar), e só no site de um povo.
  */
@@ -49,6 +51,11 @@ final class EnvioArquivosRest implements Registrable
                     'permission_callback' => $pode,
                     'callback' => [$this, 'parte'],
                     'args' => ['inicio' => ['type' => 'integer', 'required' => true, 'minimum' => 0]],
+                ],
+                [
+                    'methods' => 'GET',
+                    'permission_callback' => $pode,
+                    'callback' => [$this, 'situacao'],
                 ],
                 [
                     'methods' => 'DELETE',
@@ -105,6 +112,11 @@ final class EnvioArquivosRest implements Registrable
         }
         $res = $this->recebimento->parte(get_current_user_id(), (string) $r['codigo'], (int) $r['inicio'], (string) $r->get_body());
         return $this->resposta($res);
+    }
+
+    public function situacao(WP_REST_Request $r): WP_REST_Response
+    {
+        return $this->resposta($this->recebimento->situacao(get_current_user_id(), (string) $r['codigo']));
     }
 
     public function cancelar(WP_REST_Request $r): WP_REST_Response

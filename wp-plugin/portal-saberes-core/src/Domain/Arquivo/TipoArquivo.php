@@ -10,6 +10,7 @@ enum TipoArquivo: string
     case Audio  = 'audio';
     case Video  = 'video';
     case Pdf    = 'pdf';
+    case Documento = 'documento';
 
     private const MB = 1024 * 1024;
 
@@ -20,6 +21,7 @@ enum TipoArquivo: string
             self::Audio  => 200 * self::MB,
             self::Video  => 1024 * self::MB,
             self::Pdf    => 50 * self::MB,
+            self::Documento => 50 * self::MB,
         };
     }
 
@@ -30,6 +32,7 @@ enum TipoArquivo: string
             self::Audio  => 'áudio',
             self::Video  => 'vídeo',
             self::Pdf    => 'documento PDF',
+            self::Documento => 'documento de texto',
         };
     }
 
