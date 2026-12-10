@@ -11,7 +11,7 @@ namespace PortalSaberes\Infrastructure;
  */
 final class Esquema
 {
-    public const VERSAO = '7';
+    public const VERSAO = '9';
     private const OPCAO = 'ps_esquema_versao';
 
     public static function arquivos(): string
@@ -188,7 +188,7 @@ final class Esquema
         $fila = self::fila();
         $ok = $ok && $wpdb->query("CREATE TABLE IF NOT EXISTS $fila (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            tipo ENUM('inspecionar','anexar') NOT NULL,
+            tipo ENUM('inspecionar','anexar','midia') NOT NULL,
             chave VARCHAR(80) NOT NULL,
             blog_id BIGINT UNSIGNED NOT NULL,
             dados VARCHAR(1000) NOT NULL,
@@ -206,7 +206,7 @@ final class Esquema
             UNIQUE KEY chave (chave),
             KEY proxima (estado, prioridade, disponivel_em, id),
             KEY dono (dono),
-            CONSTRAINT ps_fila_chave CHECK (chave REGEXP '^(inspecionar|anexar):[a-f0-9]{32}$'),
+            CONSTRAINT ps_fila_chave CHECK (chave REGEXP '^((inspecionar|anexar):[a-f0-9]{32}|midia:[0-9]+:[0-9]+)$'),
             CONSTRAINT ps_fila_chave_tipo CHECK (chave LIKE CONCAT(tipo, ':%')),
             CONSTRAINT ps_fila_dados CHECK (JSON_VALID(dados) AND JSON_TYPE(dados) = 'OBJECT'),
             CONSTRAINT ps_fila_blog CHECK (blog_id > 0),
@@ -215,6 +215,11 @@ final class Esquema
         ) ENGINE=InnoDB $cs") !== false;
         // Arquivo passa por "examinando" (na fila da inspeção) e "anexando" (na fila do anexo)
         $ok = $ok && $wpdb->query("ALTER TABLE $arquivos MODIFY estado ENUM('recebendo','examinando','aprovado','anexando','recusado','vinculado') NOT NULL DEFAULT 'recebendo'") !== false;
+        // Processamento de imagem e vídeo (trabalhador isolado de mídia)
+        $ok = $ok && $wpdb->query("ALTER TABLE $fila MODIFY tipo ENUM('inspecionar','anexar','midia') NOT NULL") !== false;
+        // Chave de mídia: "midia:<site>:<anexo>" (as outras seguem "<tipo>:<código do arquivo>")
+        $ok = $ok && $wpdb->query("ALTER TABLE $fila DROP CONSTRAINT IF EXISTS ps_fila_chave") !== false
+            && $wpdb->query("ALTER TABLE $fila ADD CONSTRAINT ps_fila_chave CHECK (chave REGEXP '^((inspecionar|anexar):[a-f0-9]{32}|midia:[0-9]+:[0-9]+)$')") !== false;
 
         if ($ok) {
             update_site_option(self::OPCAO, self::VERSAO);

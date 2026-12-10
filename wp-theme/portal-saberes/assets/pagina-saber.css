@@ -157,6 +157,25 @@ svg { flex: none; }
 .aviso-previa { margin: 0; font: 700 13px/1.4 var(--sans); color: var(--urucum); }
 .publicado-foto { display: block; aspect-ratio: 4 / 3; overflow: hidden; border: var(--fio); margin-bottom: 6px; }
 .publicado-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* Mídias do card: a primeira em destaque, as outras numa faixa; cada uma abre o visor do portal */
+.publicado-midias { display: grid; gap: 6px; margin-bottom: 6px; }
+.publicado-midias button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: var(--fio); border-radius: 0; background: var(--papel-2); color: var(--tinta); font: inherit; cursor: zoom-in; }
+.publicado-midias .publicado-foto { margin: 0; }
+.publicado-midias :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--sai, ease); }
+.publicado-midias button:hover :is(img, video) { transform: scale(1.04); }
+.publicado-midias button:focus-visible { outline: 2px solid var(--urucum); outline-offset: 2px; }
+.publicado-midias .midia-video, .publicado-midias .midia-audio { cursor: pointer; }
+.midia-faixa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.midia-mini { aspect-ratio: 1; }
+.midia-tipo { display: grid; place-items: center; height: 100%; font: 800 12px/1 var(--sans); letter-spacing: .06em; color: var(--grafite); }
+.publicado-foto .midia-tipo { font-size: 18px; }
+.midia-play { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; border-radius: 50%; background: var(--urucum); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); transition: transform 200ms var(--sai, ease); }
+.midia-play::after { content: ""; position: absolute; left: 18px; top: 14px; border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent #fff; }
+.midia-mini .midia-play { width: 26px; height: 26px; }
+.midia-mini .midia-play::after { left: 10px; top: 8px; border-width: 5px 0 5px 8px; }
+.publicado-midias button:hover .midia-play { transform: scale(1.08); }
+.midia-conta { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(24, 22, 19, .78); color: #fff; font: 700 12px/1.4 var(--sans); }
+.midia-mais { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(24, 22, 19, .62); color: #fff; font: 800 18px/1 var(--sans); }
 .publicado .video-quadro { margin-bottom: 6px; }
 .publicado h3 { font: 500 22px/1.25 var(--serifa); }
 .publicado p { color: var(--grafite); }

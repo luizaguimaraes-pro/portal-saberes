@@ -33,6 +33,8 @@ final class OffloadMidia implements Registrable
 
     public function register(): void
     {
+        add_filter('portal_saberes/url_arquivo', [$this, 'urlArquivo'], 10, 4);
+        add_filter('portal_saberes/enviar_anexo', fn(bool $ok, int $id): bool => $ok && $this->enviar($id), 10, 2);
         add_filter('wp_update_attachment_metadata', [$this, 'aoSalvarMetadados'], 99, 2);
         add_filter('wp_get_attachment_url', [$this, 'url'], 99, 2);
         add_filter('wp_get_attachment_image_src', [$this, 'imagemSrc'], 99, 2);
@@ -61,6 +63,7 @@ final class OffloadMidia implements Registrable
             basename($arquivo),
             $meta['original_image'] ?? null,
             ...array_column((array) ($meta['sizes'] ?? []), 'file'),
+            ...(VersoesDoAnexo::ler($id)?->nomes() ?? []), // original limpo, web, miniatura, capa
         ], static fn($n) => is_string($n) && $n !== '' && is_file($pasta . '/' . $n))));
 
         try {
@@ -96,6 +99,13 @@ final class OffloadMidia implements Registrable
         }
         update_post_meta($id, self::META, ['chave' => (string) $chave, 'arquivos' => $nomes, 'assinatura' => $assinatura]);
         return true;
+    }
+
+    /** Endereço de um arquivo do anexo (versão ou tamanho) pelo armazenamento; filtro portal_saberes/url_arquivo. */
+    public function urlArquivo(string $url, int $id, string $nome, ?string $baixarComo = null): string
+    {
+        $chave = $this->chave($id);
+        return $chave ? $this->urlPara($id, $chave->irmao($nome), $baixarComo) : $url;
     }
 
     public function url(string $url, int $id): string
@@ -145,14 +155,15 @@ final class OffloadMidia implements Registrable
         }
     }
 
-    private function urlPara(int $id, ChaveObjeto $chave): string
+    private function urlPara(int $id, ChaveObjeto $chave, ?string $baixarComo = null): string
     {
-        if ($chave->visibilidade() === Visibilidade::Publico) {
+        if ($chave->visibilidade() === Visibilidade::Publico && $baixarComo === null) {
             return $this->arm->urlPublica($chave);
         }
         $dono = get_post(wp_get_post_parent_id($id));
-        $pode = $dono instanceof \WP_Post ? $this->guarda->podeVer($dono) : current_user_can('upload_files');
-        return $pode ? $this->arm->urlAssinada($chave, $this->linkSegundos) : '';
+        $pode = $chave->visibilidade() === Visibilidade::Publico
+            || ($dono instanceof \WP_Post ? $this->guarda->podeVer($dono) : current_user_can('upload_files'));
+        return $pode ? $this->arm->urlAssinada($chave, $this->linkSegundos, $baixarComo) : '';
     }
 
     private function chave(int $id): ?ChaveObjeto

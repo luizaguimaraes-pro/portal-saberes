@@ -58,7 +58,10 @@ final class Plugin
             $fila,
         );
         $anexosNaFila = new Envio\AnexosNaFila($arquivos, $fila, $anexoSeguro, $quarentena);
-        self::$trabalhador = new Fila\Trabalhador($fila, $recebimento, $anexosNaFila);
+        // Mídia: original limpo e versões para a web (Strategy por tipo), só no trabalhador isolado (serviço "midia")
+        $execucao = new Infrastructure\Midia\ExecucaoSegura();
+        $processadorMidia = new Midia\ProcessadorMidia([new Infrastructure\Midia\PreparoImagem($execucao), new Infrastructure\Midia\PreparoVideo($execucao)]);
+        self::$trabalhador = new Fila\Trabalhador($fila, $recebimento, $anexosNaFila, null, $processadorMidia);
         $definicoes = new Infrastructure\DefinicaoRepository();
         $pedidos = new Infrastructure\PedidoRepository();
         $servidorEmail = new Infrastructure\ServidorEmail($cofre);
@@ -78,6 +81,8 @@ final class Plugin
             new Admin\RegistroPagina($registro),
             new Infrastructure\LimpezaPedidos($pedidos),
             new Admin\MediaMetaBox(),
+            new Midia\MidiasDoConteudo(), // mídias do conteúdo para o visor e links novos (os assinados vencem)
+            new Midia\MidiaNaFila($fila), // imagem e vídeo novos entram na fila de mídia; exibição pela versão web
             new Admin\AreasDoAcervo($anexoSeguro, $povos),
             new Admin\PainelMetaBox(),
             new Admin\AcessoMetaBox($niveis),
@@ -111,6 +116,7 @@ final class Plugin
             // Visual do portal no painel do acervo e blindagem contra estilos de plugins de fora
             new Apresentacao\Blindagem($telasAcervo = new Apresentacao\TelasDoAcervo()),
             new Admin\PainelVisual($telasAcervo),
+            new Admin\ProcessamentoEmAndamento($fila, $arquivos, $telasAcervo), // alerta das etapas da fila no topo do painel
             new Admin\AvisosDoPainel($telasAcervo),
             new Admin\ListaDoAcervo($telasAcervo),
             new Http\EnderecoDoSaber(), // saber aparece no cartão da página da área
@@ -128,7 +134,7 @@ final class Plugin
         ]))->registrar();
 
         if (defined('WP_CLI') && WP_CLI) {
-            \WP_CLI::add_command('portal midia', new Midia\MidiaComando($arm, $offload));
+            \WP_CLI::add_command('portal midia', new Midia\MidiaComando($arm, $offload, $fila));
             \WP_CLI::add_command('portal segredos', new Infrastructure\Segredos\SegredosComando($cofre));
         }
     }

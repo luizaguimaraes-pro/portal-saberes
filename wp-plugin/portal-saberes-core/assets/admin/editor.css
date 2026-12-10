@@ -190,6 +190,23 @@ body.ps-painel.ps-painel .ps-anexo-sai { display: none; color: #9A2F18; font-wei
 body.ps-painel.ps-painel .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-sai { display: block; }
 body.ps-painel.ps-painel .ps-anexo-tirar .tirar-sim, body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-nao { display: none; }
 body.ps-painel.ps-painel .ps-anexo-tirar:has(input:checked) .tirar-sim { display: inline; color: #9A2F18; }
+
+/* Biblioteca: grade de cartões; cada prévia abre o visor do portal (assets/js/visor.js) */
+body.ps-painel.ps-painel .ps-biblioteca { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; padding-top: 16px; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 8px; padding: 0 0 10px; border: var(--ps-fio); border-radius: 12px; overflow: hidden; background: #fff; }
+body.ps-painel.ps-painel .ps-anexo-abrir { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--ps-papel-2); cursor: zoom-in; overflow: hidden; }
+body.ps-painel.ps-painel .ps-anexo-video .ps-anexo-abrir, body.ps-painel.ps-painel .ps-anexo-audio .ps-anexo-abrir { cursor: pointer; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: transform .25s ease; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir:hover :is(img, video) { transform: scale(1.03); }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-abrir .ps-anexo-tipo { width: 100%; height: 100%; border-radius: 0; font-size: 18px; letter-spacing: .04em; }
+body.ps-painel.ps-painel .ps-anexo-abrir:focus-visible { outline: 3px solid var(--ps-grafite); outline-offset: -3px; }
+body.ps-painel.ps-painel .ps-anexo-play { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: rgba(24, 22, 19, .62); }
+body.ps-painel.ps-painel .ps-anexo-play::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-nome { padding: 0 12px; min-width: 0; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ps-painel.ps-painel .ps-anexo-acoes { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 12px; }
+body.ps-painel.ps-painel .ps-biblioteca .ps-anexo:has(.ps-anexo-tirar input:checked) .ps-anexo-abrir :is(img, video, .ps-anexo-tipo) { opacity: .4; filter: grayscale(1); }
+
 body.ps-painel.ps-painel .seletor { position: absolute; width: 1px; height: 1px; opacity: 0; }
 body.ps-painel.ps-painel .soltar { display: grid; justify-items: center; gap: 6px; padding: 22px 16px; text-align: center; cursor: pointer; border: 1.5px dashed rgba(24, 22, 19, .35); border-radius: var(--ps-raio); background: var(--ps-papel); }
 body.ps-painel.ps-painel .soltar:hover, body.ps-painel.ps-painel .soltar.sobre { border-color: var(--ps-urucum); background: #fff; }

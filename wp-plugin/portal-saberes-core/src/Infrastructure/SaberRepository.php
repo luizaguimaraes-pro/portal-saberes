@@ -70,6 +70,8 @@ final class SaberRepository
             'youtubeId' => YouTubeId::from(get_post_meta($id, MidiaSaber::YOUTUBE, true)),
             'pdfUrl'    => get_post_meta($id, MidiaSaber::PDF, true) ?: '',
             'url'       => get_permalink($post),
+            'midias'    => \PortalSaberes\Midia\MidiasDoConteudo::listar($id), // todas: o card abre o visor
+            'linksMidia' => \PortalSaberes\Midia\MidiasDoConteudo::urlLinks($id),
         ];
     }
 }

@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace PortalSaberes\Midia;
 
+use PortalSaberes\Domain\Fila\Tarefa;
+use PortalSaberes\Infrastructure\FilaRepository;
+
 use PortalSaberes\Domain\Armazenamento;
 
 /**
@@ -14,7 +17,7 @@ use PortalSaberes\Domain\Armazenamento;
  */
 final class MidiaComando
 {
-    public function __construct(private ?Armazenamento $arm, private ?OffloadMidia $offload) {}
+    public function __construct(private ?Armazenamento $arm, private ?OffloadMidia $offload, private ?FilaRepository $fila = null) {}
 
     /**
      * Mostra se o armazenamento responde e quantos anexos já estão nele.
@@ -66,6 +69,37 @@ final class MidiaComando
         $this->porSite($assoc, function (): void {
             $r = (new AcervoMidia())->importar(static fn(string $m) => \WP_CLI::debug($m, 'portal'));
             \WP_CLI::log(sprintf('%-28s %d importadas, %d já existiam, %d falhas', home_url('/'), $r['importadas'], $r['existentes'], $r['falhas']));
+        });
+    }
+
+    /**
+     * Põe na fila de mídia as imagens e vídeos que ainda não têm original limpo e versões para a web
+     * (acervo antigo). Pode rodar quantas vezes quiser: o que já está pronto ou na fila não entra de novo.
+     *
+     * ## OPTIONS
+     *
+     * [--todos]
+     * : Refaz também as mídias já prontas.
+     *
+     * [--simular]
+     * : Só conta o que entraria na fila.
+     *
+     * [--rede]
+     * : Em todos os sites da rede.
+     */
+    public function processar(array $args, array $assoc): void
+    {
+        $fila = $this->fila ?? new FilaRepository();
+        $this->porSite($assoc, function () use ($assoc, $fila): void {
+            $ids = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => ['image', 'video'],
+                'fields' => 'ids', 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC']);
+            $n = 0;
+            foreach ($ids as $id) {
+                if (!empty($assoc['todos']) || !VersoesDoAnexo::prontas((int) $id)) {
+                    $n += empty($assoc['simular']) ? (int) $fila->enfileirar(Tarefa::midia(get_current_blog_id(), (int) $id)) : 1;
+                }
+            }
+            \WP_CLI::log(sprintf('Site %d: %d de %d mídias %s.', get_current_blog_id(), $n, count($ids), empty($assoc['simular']) ? 'na fila' : 'entrariam na fila'));
         });
     }
 

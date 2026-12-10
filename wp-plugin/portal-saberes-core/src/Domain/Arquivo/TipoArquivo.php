@@ -36,6 +36,19 @@ enum TipoArquivo: string
         };
     }
 
+    /** Tipo pelo MIME de um anexo já guardado (null = não é de nenhum tipo do acervo). */
+    public static function doMime(string $mime): ?self
+    {
+        return match (true) {
+            str_starts_with($mime, 'image/') => self::Imagem,
+            str_starts_with($mime, 'video/') => self::Video,
+            str_starts_with($mime, 'audio/') => self::Audio,
+            $mime === 'application/pdf' => self::Pdf,
+            $mime === '' => null,
+            default => self::Documento,
+        };
+    }
+
     /** O maior limite entre os tipos: teto para quem ainda não sabemos o tipo (início do envio). */
     public static function maiorLimite(): int
     {

@@ -45,7 +45,8 @@ final class AssinaturaS3
     }
 
     /** URL de leitura temporária (GET), válida por $segundos. */
-    public function preAssinar(string $url, int $segundos, ?int $agora = null): string
+    /** @param array<string,string> $extra parâmetros a mais, assinados junto (ex.: response-content-disposition) */
+    public function preAssinar(string $url, int $segundos, ?int $agora = null, array $extra = []): string
     {
         $t = $agora ?? time();
         $data = gmdate('Ymd\THis\Z', $t);
@@ -57,7 +58,7 @@ final class AssinaturaS3
             'X-Amz-Date' => $data,
             'X-Amz-Expires' => (string) min(604800, max(1, $segundos)),
             'X-Amz-SignedHeaders' => 'host',
-        ];
+        ] + $extra;
         $consulta = $this->consulta(http_build_query($q, '', '&', PHP_QUERY_RFC3986));
         $canonica = implode("\n", ['GET', $this->caminho($p['path'] ?? '/'), $consulta, 'host:' . $this->host($p) . "\n", 'host', self::SEM_CORPO]);
         $assinatura = hash_hmac('sha256', $this->paraAssinar($data, $escopo, $canonica), $this->chaveDeAssinatura(substr($data, 0, 8)));

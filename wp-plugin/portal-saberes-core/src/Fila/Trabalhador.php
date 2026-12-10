@@ -10,6 +10,7 @@ use PortalSaberes\Domain\Fila\TipoTarefa;
 use PortalSaberes\Envio\AnexosNaFila;
 use PortalSaberes\Envio\RecebimentoArquivos;
 use PortalSaberes\Infrastructure\FilaRepository;
+use PortalSaberes\Midia\ProcessadorMidia;
 
 /**
  * Tira tarefas da fila e executa, uma de cada vez, no site de cada uma.
@@ -31,6 +32,7 @@ final class Trabalhador
         private RecebimentoArquivos $recebimento,
         private AnexosNaFila $anexos,
         ?string $id = null,
+        private ?ProcessadorMidia $midia = null,
     ) {
         $this->id = $id ?? (gethostname() ?: 'php') . ':' . getmypid();
     }
@@ -40,7 +42,8 @@ final class Trabalhador
      * @param callable(array):void|null $relatar recebe um resumo de cada tarefa (para o log)
      * @return array{feitas:int,repetir:int,falhas:int}
      */
-    public function processar(int $max, float $segundos, ?callable $relatar = null): array
+    /** @param list<TipoTarefa>|null $tipos o que este trabalhador pega (null = os comuns, sem mídia) */
+    public function processar(int $max, float $segundos, ?callable $relatar = null, ?array $tipos = null): array
     {
         $fim = microtime(true) + $segundos;
         $placar = ['feitas' => 0, 'repetir' => 0, 'falhas' => 0];
@@ -52,7 +55,7 @@ final class Trabalhador
         }
         for ($n = 0; $n < $max && microtime(true) < $fim; $n++) {
             $dono = $this->id . ':' . bin2hex(random_bytes(4)); // um dono por tarefa pega: só quem pegou conclui
-            $linha = $this->fila->pegar($dono);
+            $linha = $this->fila->pegar($dono, $tipos);
             if ($linha === null) {
                 break;
             }
@@ -84,6 +87,8 @@ final class Trabalhador
             $detalhe = match ($t->tipo) {
                 TipoTarefa::Inspecionar => $this->recebimento->inspecionar($t->codigo()),
                 TipoTarefa::Anexar => $this->anexos->executar($t),
+                TipoTarefa::Midia => ($this->midia ?? throw new FalhaTemporaria('Este trabalhador não processa mídia.'))
+                    ->processar($t->anexo(), fn(): bool => $this->fila->renovar($linha['id'], $dono)),
             };
             $this->fila->concluir($linha['id'], $dono);
             return ['feitas', $detalhe];
@@ -114,6 +119,7 @@ final class Trabalhador
             match ($t->tipo) {
                 TipoTarefa::Inspecionar => $this->recebimento->desistir($t->codigo(), $erro),
                 TipoTarefa::Anexar => $this->anexos->desistir($t, $erro),
+                TipoTarefa::Midia => $this->midia?->desistir($t->anexo(), $erro),
             };
         } finally {
             restore_current_blog();
@@ -134,14 +140,19 @@ final class Trabalhador
         }
     }
 
-    /** O trabalhador dedicado deu sinal há pouco? */
-    public static function dedicadoAtivo(): bool
+    /** O trabalhador dedicado ('fila', ou 'midia' para o isolado de mídia) deu sinal há pouco? */
+    public static function dedicadoAtivo(string $papel = 'fila'): bool
     {
-        return time() - (int) get_site_option(self::BATIMENTO, 0) <= self::SEM_SINAL;
+        return time() - (int) get_site_option(self::batimento($papel), 0) <= self::SEM_SINAL;
     }
 
-    public static function sinal(): void
+    public static function sinal(string $papel = 'fila'): void
     {
-        update_site_option(self::BATIMENTO, time());
+        update_site_option(self::batimento($papel), time());
+    }
+
+    private static function batimento(string $papel): string
+    {
+        return $papel === 'fila' ? self::BATIMENTO : self::BATIMENTO . '_' . sanitize_key($papel);
     }
 }

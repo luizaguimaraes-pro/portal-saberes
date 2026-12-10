@@ -1,0 +1,56 @@
+/* Processamento em segundo plano: alerta no topo de todas as páginas do painel (assets/admin/processamento.js).
+   Componente independente: traz as cores e fontes do tema consigo (vale também fora das telas do acervo, como no Painel inicial). */
+#wpbody-content .ps-processamento { --ps-tinta: #181613; --ps-grafite: #3D3833; --ps-cinza: #6F675E; --ps-papel: #FAF8F3; --ps-papel-2: #F1ECE2;
+  --ps-urucum: #B83E22; --ps-urucum-escuro: #8F2F19; --ps-ok: #2F5D3A; --ps-ok-fundo: #E9F1E7; --ps-fio: 1px solid rgba(24, 22, 19, .12); --ps-raio: 10px;
+  --ps-sans: "Manrope", system-ui, sans-serif; --ps-serifa: "Newsreader", Georgia, serif; color: var(--ps-tinta); }
+#wpbody-content .ps-processamento :is(p, strong, small, span, button) { font-family: var(--ps-sans); }
+#wpbody-content .ps-processamento .ps-proc-titulo { font-family: var(--ps-serifa); }
+#wpbody-content .ps-processamento { position: sticky; top: 32px; z-index: 50; display: grid; gap: 14px; clear: both; margin: 20px 20px 8px 2px; padding: 18px 22px;
+  border: var(--ps-fio); border-left: 3px solid var(--ps-urucum); border-radius: var(--ps-raio); background: #fff; box-shadow: 0 8px 24px rgba(24, 22, 19, .08); font-family: var(--ps-sans); animation: ps-proc-entra .3s cubic-bezier(.2, .7, .2, 1); }
+#wpbody-content .ps-processamento[hidden] { display: none; }
+#wpbody-content .ps-processamento.concluido { border-left-color: var(--ps-ok); }
+@keyframes ps-proc-entra { from { opacity: 0; transform: translateY(-6px); } }
+#wpbody-content .ps-proc-cab { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+#wpbody-content .ps-proc-icone { width: 24px; height: 24px; border: 2.5px solid var(--ps-papel-2); border-top-color: var(--ps-urucum); border-radius: 50%; animation: ps-proc-gira .9s linear infinite; }
+#wpbody-content .ps-processamento.concluido .ps-proc-icone { display: grid; place-items: center; border: 0; background: var(--ps-ok); animation: none; }
+#wpbody-content .ps-processamento.concluido .ps-proc-icone::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 800; }
+@keyframes ps-proc-gira { to { transform: rotate(360deg); } }
+#wpbody-content .ps-proc-textos { display: grid; gap: 3px; min-width: 0; }
+#wpbody-content .ps-proc-titulo { font: 500 18px/1.3 var(--ps-serifa); color: var(--ps-tinta); letter-spacing: -.01em; }
+#wpbody-content .ps-proc-resumo { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ps-cinza); }
+#wpbody-content .ps-proc-alternar { padding: 7px 12px; border: var(--ps-fio); border-radius: 999px; background: #fff; color: var(--ps-grafite); font: 600 12px/1 var(--ps-sans); cursor: pointer; white-space: nowrap; }
+#wpbody-content .ps-proc-alternar:hover { border-color: var(--ps-tinta); color: var(--ps-tinta); }
+#wpbody-content .ps-proc-alternar:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; }
+#wpbody-content .ps-proc-barra { height: 4px; overflow: hidden; border-radius: 4px; background: var(--ps-papel-2); }
+#wpbody-content .ps-proc-barra > span { display: block; height: 100%; width: 3%; border-radius: 4px; background: var(--ps-urucum); transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+#wpbody-content .ps-processamento.concluido .ps-proc-barra > span { background: var(--ps-ok); }
+#wpbody-content .ps-proc-detalhes { display: grid; gap: 14px; }
+#wpbody-content .ps-proc-detalhes[hidden] { display: none; }
+#wpbody-content .ps-proc-etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+#wpbody-content .ps-proc-etapa { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 8px; margin: 0; padding: 12px 14px; border: var(--ps-fio); border-radius: var(--ps-raio); background: var(--ps-papel); }
+#wpbody-content .ps-proc-etapa:not(:last-child)::after { content: ""; position: absolute; top: 26px; right: -12px; width: 12px; height: 1px; background: rgba(24, 22, 19, .18); }
+#wpbody-content .ps-proc-marca { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid rgba(24, 22, 19, .2); border-radius: 50%; background: #fff; font-size: 12px; font-weight: 800; color: var(--ps-cinza); font-variant-numeric: tabular-nums; }
+#wpbody-content .ps-proc-etapa-corpo { display: grid; gap: 2px; min-width: 0; }
+#wpbody-content .ps-proc-etapa-corpo strong { font-size: 13.5px; font-weight: 700; color: var(--ps-tinta); }
+#wpbody-content .ps-proc-etapa-corpo small { font-size: 12px; line-height: 1.45; color: var(--ps-cinza); }
+#wpbody-content .ps-proc-situacao { grid-column: 2; justify-self: start; padding: 3px 9px; border-radius: 999px; background: var(--ps-papel-2); font-size: 11.5px; font-weight: 700; color: var(--ps-grafite); font-variant-numeric: tabular-nums; }
+#wpbody-content .ps-proc-etapa.ativa { border-color: rgba(184, 62, 34, .35); background: #fff; }
+#wpbody-content .ps-proc-etapa.ativa .ps-proc-marca { border-color: var(--ps-urucum); background: var(--ps-urucum); color: #fff; }
+#wpbody-content .ps-proc-etapa.ativa .ps-proc-situacao { background: rgba(184, 62, 34, .1); color: var(--ps-urucum-escuro); }
+#wpbody-content .ps-proc-etapa.concluida .ps-proc-marca { border-color: var(--ps-ok); background: var(--ps-ok); }
+#wpbody-content .ps-proc-etapa.concluida .ps-proc-marca::after { content: "✓"; color: #fff; font-size: 12px; }
+#wpbody-content .ps-proc-etapa.concluida .ps-proc-situacao { background: var(--ps-ok-fundo); color: var(--ps-ok); }
+#wpbody-content .ps-proc-etapa.livre { opacity: .7; }
+#wpbody-content .ps-proc-agora { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: var(--ps-grafite); }
+#wpbody-content .ps-proc-agora:empty { display: none; }
+#wpbody-content .ps-proc-agora-rotulo { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ps-cinza); }
+#wpbody-content .ps-proc-arquivo { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 5px 11px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
+#wpbody-content .ps-proc-arquivo strong { overflow: hidden; max-width: 280px; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; color: var(--ps-tinta); }
+#wpbody-content .ps-proc-arquivo small { color: var(--ps-cinza); }
+@media (max-width: 960px) {
+  #wpbody-content .ps-processamento { top: 46px; margin-right: 10px; }
+  #wpbody-content .ps-proc-etapas { grid-template-columns: 1fr; }
+  #wpbody-content .ps-proc-etapa::after { display: none; }
+}
+/* Movimento reduzido: sem entrada animada, mas o indicador continua girando (devagar): é a informação de que há trabalho */
+@media (prefers-reduced-motion: reduce) { #wpbody-content .ps-processamento { animation: none; } #wpbody-content .ps-proc-icone { animation-duration: 3s; } #wpbody-content .ps-proc-barra > span { transition: none; } }

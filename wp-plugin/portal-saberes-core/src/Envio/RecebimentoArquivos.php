@@ -148,7 +148,7 @@ final class RecebimentoArquivos
             throw new FalhaTemporaria($r->motivo);
         }
         $motivo = $r->motivo;
-        if ($r->aprovado && ($motivo = $this->imagens->recodificar($caminho, $r->formato))) {
+        if ($r->aprovado && ($motivo = $this->imagens->conferir($caminho, $r->formato))) {
             $r = null; // imagem não recodificou
         }
         if ($r === null || !$r->aprovado) {

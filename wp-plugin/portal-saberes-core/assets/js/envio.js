@@ -124,7 +124,10 @@
         continue;
       }
       // Chegou tudo: o exame roda na fila do servidor e aqui só se acompanha
-      if (res.status === 202 && res.corpo.estado === "examinando") return acompanhar(li, arquivo, sinal);
+      if (res.status === 202 && res.corpo.estado === "examinando") {
+        document.dispatchEvent(new CustomEvent("ps:arquivos-enviados")); // o alerta de processamento do painel acompanha
+        return acompanhar(li, arquivo, sinal);
+      }
       return decidir(li, arquivo, res);
     }
   }

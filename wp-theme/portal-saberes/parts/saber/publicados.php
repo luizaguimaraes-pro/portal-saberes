@@ -17,10 +17,13 @@ $links = (array) ($args['links'] ?? []);
   <div class="bloco-cab"><span class="rotulo">Novos no acervo</span><h2 id="titulo-publicados">Publicados pela comunidade</h2></div>
   <div class="publicados">
     <?php foreach ($itens as $it) : ?>
-    <article class="publicado<?php echo !empty($it['previa']) ? ' em-previa' : ''; ?>"<?php echo !empty($it['ancora']) ? ' id="' . esc_attr($it['ancora']) . '"' : ''; ?>>
+    <?php $midias = (array) ($it['midias'] ?? []); ?>
+    <article class="publicado<?php echo !empty($it['previa']) ? ' em-previa' : ''; ?>"<?php echo !empty($it['ancora']) ? ' id="' . esc_attr($it['ancora']) . '"' : ''; ?><?php echo $midias ? ' data-biblioteca data-links="' . esc_url($it['linksMidia'] ?? '') . '"' : ''; ?>>
       <?php if (!empty($it['previa'])) : ?><p class="aviso-previa">Prévia: só você está vendo. Ainda não está publicado.</p><?php endif; ?>
       <?php if (!empty($it['youtubeId'])) : ?>
       <div class="video-quadro"><iframe src="<?php echo esc_url(SaberViewModel::YOUTUBE_EMBED . $it['youtubeId']); ?>" title="<?php echo esc_attr($it['titulo']); ?>" loading="lazy" allowfullscreen></iframe></div>
+      <?php elseif ($midias) : ?>
+      <?php get_template_part('parts/saber/midias', null, ['midias' => $midias, 'titulo' => $it['titulo'], 'thumb' => $it['thumb'] ?? '']); ?>
       <?php elseif (!empty($it['thumb'])) : ?>
       <span class="publicado-foto"><img src="<?php echo esc_url($it['thumb']); ?>" alt="" loading="lazy" decoding="async"></span>
       <?php endif; ?>

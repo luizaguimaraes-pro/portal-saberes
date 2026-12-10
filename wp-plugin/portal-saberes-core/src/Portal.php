@@ -44,8 +44,9 @@ final class Portal
     {
         // 'componentes.css' = aparência dos componentes (lista, "Não informar", alerta), igual no site e no painel
         $caminho = match (true) {
-            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto', 'dialogo', 'entradas', 'como-fazer'], true) => "assets/js/$nome.js",
+            in_array($nome, ['formulario', 'seletor', 'envio', 'editor-texto', 'dialogo', 'entradas', 'como-fazer', 'visor'], true) => "assets/js/$nome.js",
             $nome === 'componentes.css' => 'assets/css/componentes.css',
+            $nome === 'visor.css' => 'assets/css/visor.css', // visor de mídias: editor e site
             default => '',
         };
         if ($caminho === '') {

@@ -40,6 +40,7 @@ services:
       MARIADB_PASSWORD: ${PS_DB_SENHA}
       MARIADB_ROOT_PASSWORD: ${PS_DB_SENHA_ROOT}
     volumes: [db:/var/lib/mysql]
+    networks: [default, midia-interno]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -57,6 +58,7 @@ services:
       - "${PS_MINIO_PORTA_API:-9000}:9000"              # API: navegadores baixam a mídia pública daqui
       - "127.0.0.1:${PS_MINIO_PORTA_CONSOLE:-9001}:9001" # console de administração: só nesta máquina
     volumes: [midia:/data]
+    networks: [default, midia-interno]
     healthcheck:
       test: ["CMD", "mc", "ready", "local"]
       interval: 5s
@@ -139,6 +141,39 @@ services:
       - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
       - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
 
+  # Trabalhador isolado de mídia: original limpo (sem metadados, sem perder qualidade) e versões para a web
+  # (imagem: WebP web e miniatura; vídeo: H.264 1080p e capa). Lê arquivo de terceiros com ffmpeg, exiftool
+  # e ImageMagick, por isso: só na rede interna (banco e armazenamento; sem internet), raiz só leitura,
+  # sem nenhuma capacidade do kernel, sem ganhar privilégios, com teto de CPU, memória e processos.
+  # Acervo antigo: docker compose run --rm --entrypoint wp setup portal midia processar --rede --url=$PS_DOMINIO (--simular antes)
+  midia:
+    build: ./docker/midia
+    user: "33:33"
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    environment:
+      <<: *portal-env
+      PS_WP_RAIZ: /var/www/html
+    entrypoint: ["php", "-d", "memory_limit=512M", "-d", "max_execution_time=0", "/var/www/html/wp-content/plugins/portal-saberes-core/bin/fila.php", "--midia"]
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    networks: [midia-interno]
+    read_only: true
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    cpus: 2
+    mem_limit: 4g
+    volumes:
+      - wp:/var/www/html
+      - ./wp-theme/portal-saberes:/var/www/html/wp-content/themes/portal-saberes:ro
+      - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core:ro
+      - ./docker/php-envio.ini:/usr/local/etc/php/conf.d/zz-portal-envio.ini:ro
+
   # Pasta da quarentena só do www-data (33), sem acesso de mais ninguém. Roda uma vez a cada subida e sai.
   quarentena-init:
     image: wordpress:cli-php8.3
@@ -181,6 +216,11 @@ services:
       - ./wp-plugin/portal-saberes-core:/var/www/html/wp-content/plugins/portal-saberes-core
       - ./docker/setup.sh:/setup.sh:ro
     entrypoint: ["sh", "/setup.sh"]
+
+networks:
+  # Rede só entre o trabalhador de mídia, o banco e o armazenamento: sem saída para a internet
+  midia-interno:
+    internal: true
 
 volumes:
   quarentena:

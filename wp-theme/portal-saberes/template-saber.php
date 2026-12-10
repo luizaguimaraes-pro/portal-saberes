@@ -54,6 +54,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A2C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22V7M12 15c-3 0-6-1.5-7-6M12 15c3 0 6-1.5 7-6M12 11c-2 0-3.5-1-4-4M12 11c2 0 3.5-1 4-4M3 9h4M17 9h4M6 7h4M14 7h4M10 5h4'/%3E%3C/svg%3E">
 <?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
 <link rel="stylesheet" href="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.css')); ?>">
+<?php if (ps_tema_plugin_ativo() && ($visorCss = PortalSaberes\Portal::componente('visor.css'))) : ?><link rel="stylesheet" href="<?php echo esc_url($visorCss); ?>"><?php endif; ?>
 <script src="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/js-ativo.js')); ?>"></script>
 <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
 </head>
@@ -216,6 +217,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
   <button class="lb-btn lb-prox" type="button" data-lb="1" aria-label="Próxima foto"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button>
 </div>
 <script src="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.js')); ?>" defer></script>
+<?php if (ps_tema_plugin_ativo() && ($visorJs = PortalSaberes\Portal::componente('visor'))) : ?><script src="<?php echo esc_url($visorJs); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>

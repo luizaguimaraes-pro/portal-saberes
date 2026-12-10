@@ -119,7 +119,8 @@ final class EditorConteudo implements Registrable
         foreach (['formulario', 'seletor', 'envio', 'editor-texto'] as $c) {
             wp_enqueue_script("ps-$c", Portal::componente($c), $c === 'editor-texto' ? ['ps-seletor'] : [], null, true);
         }
-        wp_enqueue_script('ps-biblioteca', $base . 'biblioteca.js', [], (string) filemtime(dirname(__DIR__, 2) . '/assets/admin/biblioteca.js'), true);
+        wp_enqueue_style('ps-visor', Portal::componente('visor.css'), [], null);
+        wp_enqueue_script('ps-visor', Portal::componente('visor'), [], null, true);
         wp_enqueue_script('ps-anexos-fila', $base . 'anexos-fila.js', [], (string) filemtime(dirname(__DIR__, 2) . '/assets/admin/anexos-fila.js'), true);
     }
 
@@ -211,6 +212,7 @@ final class EditorConteudo implements Registrable
             'anexos' => $this->anexos($post),
             'processando' => $novo ? [] : (new ArquivoRepository())->anexandoDoPost(get_current_blog_id(), $post->ID),
             'falhas' => $novo ? [] : (new ArquivoRepository())->falhasDoPost(get_current_blog_id(), $post->ID),
+            'linksAnexos' => $novo ? '' : \PortalSaberes\Midia\MidiasDoConteudo::urlLinks($post->ID),
             'situacaoAnexos' => $novo ? '' : add_query_arg(['action' => 'ps_anexos_situacao', 'id' => $post->ID, 'nonce' => wp_create_nonce('ps_anexos_' . $post->ID)], admin_url('admin-ajax.php')),
             'envio' => $this->envio(),
             'taxonomias' => $this->taxonomias($post, $v),
@@ -328,29 +330,11 @@ final class EditorConteudo implements Registrable
     private function anexos(\WP_Post $post): array
     {
         $capa = (int) get_post_thumbnail_id($post->ID);
-        $saida = [];
-        foreach (get_attached_media('', $post->ID) as $a) {
-            $arquivo = (string) get_attached_file($a->ID);
-            $imagem = wp_attachment_is_image($a->ID);
-            $mime = (string) $a->post_mime_type;
-            $saida[] = [
-                'id' => (int) $a->ID,
-                'titulo' => (string) $a->post_title,
-                'tamanho' => (string) (size_format(is_file($arquivo) ? (int) filesize($arquivo) : 0, 1) ?: ''),
-                'imagem' => $imagem,
-                'miniatura' => $imagem ? wp_get_attachment_image($a->ID, 'thumbnail', false, ['alt' => '']) : '',
-                'extensao' => strtoupper((string) pathinfo($arquivo, PATHINFO_EXTENSION)),
-                'capa' => $capa === (int) $a->ID,
-                'url' => (string) wp_get_attachment_url($a->ID), // passa pelo offload (link assinado) quando houver
-                'tipo' => $imagem ? 'imagem' : match (true) {
-                    str_starts_with($mime, 'video/') => 'video',
-                    str_starts_with($mime, 'audio/') => 'audio',
-                    $mime === 'application/pdf' => 'pdf',
-                    default => 'outro',
-                },
-            ];
-        }
-        return $saida;
+        return array_map(static fn(\WP_Post $a): array => \PortalSaberes\Midia\MidiasDoConteudo::item($a) + [
+            'imagem' => wp_attachment_is_image($a->ID),
+            'miniaturaHtml' => wp_get_attachment_image($a->ID, 'thumbnail', false, ['alt' => '']),
+            'capaDoConteudo' => $capa === (int) $a->ID,
+        ], array_values(get_attached_media('', $post->ID)));
     }
 
     /** Envio de arquivos novos pela esteira segura; null fora de um povo (só no painel do povo). */

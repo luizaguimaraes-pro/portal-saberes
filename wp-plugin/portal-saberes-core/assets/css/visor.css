@@ -1,0 +1,122 @@
+/* Visor de mídias do portal (assets/js/visor.js): igual no editor e no site.
+   Mídia sempre cabe no palco (área fixa, posicionada); a página por trás não rola. */
+html.ps-visor-aberto, html.ps-visor-aberto body { overflow: hidden !important; }
+.ps-visor { --vv-fio: rgba(255, 255, 255, .1); --vv-urucum: var(--pc-urucum, #B83E22); --vv-creme: #f4f1ea; font-family: var(--pc-sans, "Manrope", system-ui, sans-serif); box-sizing: border-box; width: min(1240px, calc(100vw - 48px)); max-width: none; height: calc(100vh - 48px); height: calc(100dvh - 48px); max-height: none; margin: auto; padding: 0;
+  border: 1px solid var(--vv-fio); border-radius: 16px; background: #12110f; color: #f4f1ea; overflow: hidden; overscroll-behavior: contain; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+.ps-visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: ps-visor-entra .22s cubic-bezier(.2, .8, .2, 1); }
+.ps-visor:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.ps-visor::backdrop { background: rgba(14, 12, 10, .82); backdrop-filter: blur(6px); }
+@keyframes ps-visor-entra { from { opacity: 0; transform: scale(.98); } }
+.ps-visor-topo { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--vv-fio); }
+.ps-visor-info { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.ps-visor-titulo { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
+.ps-visor-meta { color: rgba(244, 241, 234, .55); font-size: 12px; letter-spacing: .02em; }
+.ps-visor-conta { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .07); color: rgba(244, 241, 234, .75); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ps-visor-conta:empty { display: none; }
+.ps-visor-acoes { display: flex; align-items: center; gap: 4px; }
+.ps-visor-divisor { width: 1px; height: 22px; margin: 0 6px; background: var(--vv-fio); }
+.ps-visor .ps-visor-botao, .ps-visor-botao { display: inline-grid; place-items: center; width: 38px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #f4f1ea; cursor: pointer; text-decoration: none; box-shadow: none; transition: background .15s; }
+.ps-visor .ps-visor-botao:hover, .ps-visor-botao:hover, .ps-visor-botao[aria-pressed="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
+.ps-visor-botao[hidden] { display: none !important; }
+.ps-visor :focus-visible { outline: 2px solid #f4f1ea; outline-offset: 2px; }
+.ps-visor-palco { position: relative; min-height: 0; overflow: hidden; }
+.ps-visor-midia { position: absolute; inset: 20px 76px; display: flex; align-items: center; justify-content: center; }
+.ps-visor-midia > :is(img, video) { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; animation: ps-visor-surge .25s ease; }
+.ps-visor-midia > img { cursor: zoom-in; }
+.ps-visor-midia > audio { width: min(560px, 100%); }
+.ps-visor-midia > iframe { width: 100%; height: 100%; border: 0; border-radius: 6px; background: #fff; }
+@keyframes ps-visor-surge { from { opacity: 0; } }
+.ps-visor-palco.ampliado { overflow: auto; }
+.ps-visor-palco.ampliado .ps-visor-midia { position: static; display: block; width: max-content; min-width: 100%; padding: 20px; box-sizing: border-box; }
+.ps-visor-palco.ampliado .ps-visor-midia > img { max-width: none; max-height: none; margin: auto; cursor: zoom-out; }
+.ps-visor-carregando { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border: 3px solid rgba(255, 255, 255, .15); border-top-color: #f4f1ea; border-radius: 50%; opacity: 0; pointer-events: none; animation: ps-gira .8s linear infinite; transition: opacity .2s; }
+.ps-visor-palco.carregando .ps-visor-carregando { opacity: 1; }
+.ps-visor-palco.carregando .ps-visor-midia > :is(img, video, iframe) { opacity: 0; }
+@keyframes ps-gira { to { transform: rotate(360deg); } }
+.ps-visor-aviso { display: grid; justify-items: center; gap: 10px; max-width: 360px; text-align: center; }
+.ps-visor-aviso-ext { display: grid; place-items: center; width: 84px; height: 104px; margin-bottom: 8px; border: 1px solid var(--vv-fio); border-radius: 10px; background: rgba(255, 255, 255, .05); font-weight: 800; letter-spacing: .06em; }
+.ps-visor-aviso p { margin: 0; color: rgba(244, 241, 234, .6); }
+.ps-visor .ps-visor-aviso-baixar, .ps-visor-aviso-baixar { margin-top: 8px; padding: 10px 18px; border-radius: 10px; background: #f4f1ea; color: #12110f; font-weight: 700; text-decoration: none; }
+.ps-visor .ps-visor-seta, .ps-visor-seta { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; min-height: 0; margin-top: -23px; padding: 0; border: 1px solid var(--vv-fio); border-radius: 50%;
+  background: rgba(18, 17, 15, .6); color: #f4f1ea; cursor: pointer; box-shadow: none; backdrop-filter: blur(8px); transition: background .15s, transform .15s; }
+.ps-visor .ps-visor-seta:hover, .ps-visor-seta:hover { background: rgba(255, 255, 255, .16); transform: scale(1.06); }
+.ps-visor-seta.anterior { left: 16px; }
+.ps-visor-seta.proxima { right: 16px; }
+.ps-visor.unico :is(.ps-visor-seta, .ps-visor-tira) { display: none; }
+.ps-visor-tira { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; border-top: 1px solid var(--vv-fio); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+.ps-visor .ps-visor-mini, .ps-visor-mini { flex: 0 0 auto; display: grid; place-items: center; width: 64px; height: 48px; min-height: 0; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px;
+  background: rgba(255, 255, 255, .06); color: rgba(244, 241, 234, .7); font-size: 11px; font-weight: 800; cursor: pointer; opacity: .55; box-shadow: none; transition: opacity .15s, border-color .15s; }
+.ps-visor-mini:hover { opacity: .9; }
+.ps-visor-mini[aria-current] { border-color: #f4f1ea; opacity: 1; }
+.ps-visor-mini img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+@media (max-width: 720px) {
+  .ps-visor { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .ps-visor-midia { inset: 12px; }
+  .ps-visor-seta { top: auto; bottom: 12px; margin-top: 0; }
+  .ps-visor-topo { padding-left: 14px; }
+}
+
+/* Tela cheia: vai o palco (o <dialog> modal o navegador não deixa) ou o próprio reprodutor */
+.ps-visor-palco:fullscreen { background: #000; }
+.ps-visor-palco:fullscreen .ps-visor-midia { inset: 0; }
+.ps-visor-palco:fullscreen .ps-visor-midia > img { border-radius: 0; }
+.ps-visor-palco.ampliado .ps-visor-seta { display: none; }
+.ps-visor-mini svg { width: 16px; height: 16px; }
+.ps-visor-mini.tipo-video { gap: 0; align-content: center; }
+.ps-visor-mini span { font-size: 10px; letter-spacing: .04em; }
+
+/* Reprodutor de vídeo do portal: controles próprios, com as cores do tema */
+.ps-player { --pp-p: 0%; position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; background: #000; color: var(--vv-creme, #f4f1ea); outline: none; user-select: none; }
+.ps-player:focus-visible { box-shadow: 0 0 0 2px var(--vv-creme, #f4f1ea); }
+.ps-player > video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+.ps-player:fullscreen { border-radius: 0; }
+.ps-player.quieto { cursor: none; }
+.ps-player.quieto > video { cursor: none; }
+.ps-player :is(button, input) { font: inherit; }
+.ps-player-grande { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--vv-urucum, #B83E22); color: #fff; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); transition: transform .18s var(--pc-sai, ease), opacity .18s; }
+.ps-player-grande svg { width: 30px; height: 30px; margin-left: 4px; }
+.ps-player-grande:hover { transform: scale(1.07); }
+.ps-player:not(.pausado) .ps-player-grande { opacity: 0; transform: scale(.85); pointer-events: none; }
+.ps-player-espera { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border: 3px solid rgba(255, 255, 255, .18); border-top-color: var(--vv-creme, #f4f1ea); border-radius: 50%; opacity: 0; pointer-events: none; animation: ps-gira .8s linear infinite; }
+.ps-player.esperando .ps-player-espera { opacity: 1; }
+.ps-player-barra { position: absolute; inset: auto 0 0; display: grid; gap: 6px; padding: 36px 16px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); transition: opacity .25s, transform .25s; }
+.ps-player.quieto .ps-player-barra { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.ps-player-linha { position: relative; height: 16px; cursor: pointer; touch-action: none; outline: none; }
+.ps-player-linha::before, .ps-player-carregado, .ps-player-feito { content: ""; position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; transition: height .15s, margin .15s; }
+.ps-player-linha::before { right: 0; background: rgba(255, 255, 255, .22); }
+.ps-player-carregado { width: 0; background: rgba(255, 255, 255, .38); }
+.ps-player-feito { width: var(--p, 0%); background: var(--vv-urucum, #B83E22); }
+.ps-player-linha:is(:hover, :focus-visible) :is(.ps-player-carregado, .ps-player-feito), .ps-player-linha:is(:hover, :focus-visible)::before, .ps-player.arrastando .ps-player-linha::before, .ps-player.arrastando .ps-player-feito { height: 6px; margin-top: -3px; }
+.ps-player-pino { position: absolute; top: 50%; left: var(--p, 0%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(184, 62, 34, .45); transform: scale(0); transition: transform .15s; }
+.ps-player-linha:is(:hover, :focus-visible) .ps-player-pino, .ps-player.arrastando .ps-player-pino { transform: scale(1); }
+.ps-player-dica { position: absolute; bottom: 20px; left: var(--h, 0%); padding: 3px 7px; border-radius: 6px; background: rgba(18, 17, 15, .92); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.ps-player-linha:hover .ps-player-dica { opacity: 1; }
+.ps-player-botoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ps-player-grupo { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ps-player-botao { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; transition: background .15s; }
+.ps-player-botao:hover { background: rgba(255, 255, 255, .14); }
+.ps-player-botao:focus-visible { outline: 2px solid var(--vv-creme, #f4f1ea); outline-offset: 0; }
+.ps-player-botao[hidden] { display: none; }
+.ps-player-vel { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ps-player-tempo { margin-left: 10px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: rgba(244, 241, 234, .9); }
+.ps-player-volume { --v: 100%; width: 0; height: 4px; margin: 0; padding: 0; border: 0; border-radius: 4px; opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
+  background: linear-gradient(to right, var(--vv-creme, #f4f1ea) var(--v), rgba(255, 255, 255, .25) var(--v)); transition: width .2s, opacity .2s, margin .2s; }
+.ps-player-grupo:has(.ps-player-botao[aria-label*="som"]:hover) .ps-player-volume, .ps-player-volume:is(:hover, :focus-visible, :active) { width: 76px; margin: 0 6px; opacity: 1; }
+.ps-player-volume::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.ps-player-volume::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+@media (max-width: 720px) {
+  .ps-player-tempo { margin-left: 4px; font-size: 12px; }
+  .ps-player-volume, .ps-player-botao[aria-label*="10 segundos"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-visor *, .ps-visor { animation: none !important; transition: none !important; }
+  .ps-visor :is(.ps-visor-carregando, .ps-player-espera) { animation: ps-gira 3s linear infinite !important; } /* carregando: gira devagar, não some */
+}
+
+/* Links do visor (Baixar): o painel pinta todo link com a cor tinta (body.ps-painel.ps-painel a), que some
+   no fundo escuro; :is() com o seletor do painel dá a estas regras força maior no painel e no site */
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-visor a.ps-visor-botao { color: #f4f1ea; text-decoration: none; }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-visor a.ps-visor-botao:is(:hover, :focus) { color: #fff; background: rgba(255, 255, 255, .12); }
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-visor a.ps-visor-aviso-baixar,
+:is(html, body.ps-painel.ps-painel.ps-painel) .ps-visor a.ps-visor-aviso-baixar:is(:hover, :focus) { color: #12110f; text-decoration: none; }

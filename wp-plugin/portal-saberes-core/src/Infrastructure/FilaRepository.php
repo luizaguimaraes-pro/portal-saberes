@@ -46,15 +46,18 @@ final class FilaRepository
      * Pega a próxima tarefa disponível para $dono (prioridade, depois a mais antiga).
      * @return array{id:int,tipo:string,blog_id:int,dados:string,tentativas:int,max_tentativas:int}|null
      */
-    public function pegar(string $dono): ?array
+    public function pegar(string $dono, ?array $tipos = null): ?array
     {
         global $wpdb;
         $tabela = Esquema::fila();
+        // Cada trabalhador só pega os tipos dele (o de mídia roda isolado, com ffmpeg; o comum não tem)
+        $tipos = array_map(static fn(TipoTarefa $t): string => $t->value, $tipos ?? TipoTarefa::comuns());
+        $lista = implode(', ', array_fill(0, count($tipos), '%s'));
         $n = $wpdb->query($wpdb->prepare(
             "UPDATE $tabela SET estado = 'processando', dono = %s, travada_em = NOW(), tentativas = tentativas + 1
-             WHERE estado = 'pendente' AND disponivel_em <= NOW() AND tentativas < max_tentativas
+             WHERE estado = 'pendente' AND disponivel_em <= NOW() AND tentativas < max_tentativas AND tipo IN ($lista)
              ORDER BY prioridade, disponivel_em, id LIMIT 1",
-            $dono,
+            $dono, ...$tipos,
         ));
         if ($n !== 1) {
             return null;
@@ -65,6 +68,55 @@ final class FilaRepository
     }
 
     /** Terminou bem. Só o dono atual conclui (se a tarefa foi recuperada por travar, o antigo dono não mexe). */
+    /**
+     * Lote em andamento de um site, contado no banco (recarregar a página não perde o progresso): começa
+     * quando entrou a tarefa ativa mais antiga e inclui as que terminaram desde então.
+     * @return array<string, array{pendente:int,processando:int,feita:int,falhou:int}> por tipo
+     */
+    public function lote(int $blogId): array
+    {
+        global $wpdb;
+        $tabela = Esquema::fila();
+        $inicio = $wpdb->get_var($wpdb->prepare("SELECT MIN(disponivel_em) FROM $tabela WHERE blog_id = %d AND estado IN ('pendente', 'processando')", $blogId));
+        if (!$inicio) {
+            return [];
+        }
+        $saida = [];
+        $linhas = (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT tipo, estado, COUNT(*) AS n FROM $tabela WHERE blog_id = %d AND (estado IN ('pendente', 'processando') OR atualizado >= %s) GROUP BY tipo, estado",
+            $blogId, $inicio,
+        ), ARRAY_A);
+        foreach ($linhas as $l) {
+            $saida[$l['tipo']] ??= ['pendente' => 0, 'processando' => 0, 'feita' => 0, 'falhou' => 0];
+            $saida[$l['tipo']][$l['estado']] = (int) $l['n'];
+        }
+        return $saida;
+    }
+
+    /** As tarefas em processamento agora (para citar os arquivos pelo nome). @return list<array{tipo:string,dados:string}> */
+    public function processandoAgora(int $blogId, int $limite): array
+    {
+        global $wpdb;
+        return (array) $wpdb->get_results($wpdb->prepare(
+            'SELECT tipo, dados FROM ' . Esquema::fila() . " WHERE blog_id = %d AND estado = 'processando' ORDER BY prioridade, id LIMIT %d",
+            $blogId, $limite,
+        ), ARRAY_A);
+    }
+
+    /** Quantas tarefas de um site ainda estão na fila (consulta barata, para cada página do painel). */
+    public function quantasEmAndamento(int $blogId): int
+    {
+        global $wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Esquema::fila() . " WHERE blog_id = %d AND estado IN ('pendente', 'processando')", $blogId));
+    }
+
+    /** Sinal de vida de uma tarefa longa: ela continua sendo de $dono e não é tida como travada. */
+    public function renovar(int $id, string $dono): bool
+    {
+        global $wpdb;
+        return $wpdb->query($wpdb->prepare('UPDATE ' . Esquema::fila() . " SET travada_em = NOW() WHERE id = %d AND dono = %s AND estado = 'processando'", $id, $dono)) === 1;
+    }
+
     public function concluir(int $id, string $dono): bool
     {
         global $wpdb;

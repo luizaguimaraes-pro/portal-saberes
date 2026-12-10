@@ -62,9 +62,10 @@ final class S3Armazenamento implements Armazenamento
             : $this->url($this->c->endpointPublico, $chave);
     }
 
-    public function urlAssinada(ChaveObjeto $chave, int $segundos): string
+    public function urlAssinada(ChaveObjeto $chave, int $segundos, ?string $baixarComo = null): string
     {
-        return $this->assinatura->preAssinar($this->url($this->c->endpointPublico, $chave), $segundos);
+        $extra = $baixarComo === null ? [] : ['response-content-disposition' => 'attachment; filename="' . str_replace(['"', '\\'], '', $baixarComo) . '"'];
+        return $this->assinatura->preAssinar($this->url($this->c->endpointPublico, $chave), $segundos, null, $extra);
     }
 
     public function diagnosticar(): string

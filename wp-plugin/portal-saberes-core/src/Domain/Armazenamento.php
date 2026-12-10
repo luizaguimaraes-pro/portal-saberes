@@ -14,8 +14,8 @@ interface Armazenamento
     /** URL direta (só funciona para chaves em publico/). */
     public function urlPublica(ChaveObjeto $chave): string;
 
-    /** URL temporária assinada (para restrito/). */
-    public function urlAssinada(ChaveObjeto $chave, int $segundos): string;
+    /** URL temporária assinada (para restrito/); com $baixarComo, o navegador salva o arquivo com esse nome. */
+    public function urlAssinada(ChaveObjeto $chave, int $segundos, ?string $baixarComo = null): string;
 
     /** '' se está tudo certo; senão, a mensagem do problema. */
     public function diagnosticar(): string;

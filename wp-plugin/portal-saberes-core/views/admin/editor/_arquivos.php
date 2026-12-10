@@ -3,7 +3,7 @@
  * Parte: cartão Arquivos do editor. Variáveis: $anexos (list<array{id:int,titulo:string,tamanho:string,miniatura:string,
  * extensao:string,imagem:bool,capa:bool}>), $envio (null quando não há povo: arquivos novos só no painel do povo;
  * senão array{config:array,aceita:string,limites:list<array{rotulo:string,mb:int}>}), $erros,
- * $processando (arquivos ainda na fila do anexo), $falhas (não viraram anexo) e $situacaoAnexos (URL que o
+ * $processando (arquivos ainda na fila do anexo), $linksAnexos (links novos para o visor: os assinados vencem), $falhas (não viraram anexo) e $situacaoAnexos (URL que o
  * assets/admin/anexos-fila.js consulta para avisar quando os arquivos ficam prontos).
  */
 if (!defined('ABSPATH')) {
@@ -29,14 +29,20 @@ $tamanho = static fn(int $mb): string => $mb >= 1024 ? ($mb / 1024) . ' GB' : $m
   </div>
 <?php endif; ?>
 <?php if ($anexos) : ?>
-  <ul class="ps-anexos">
+  <ul class="ps-anexos ps-biblioteca" data-biblioteca data-links="<?php echo esc_url($linksAnexos ?? ''); ?>">
   <?php foreach ($anexos as $a) : ?>
-    <li class="ps-anexo"><?php echo $a['imagem'] ? $a['miniatura'] : '<span class="ps-anexo-tipo" aria-hidden="true">' . esc_html($a['extensao']) . '</span>'; // miniatura vem de wp_get_attachment_image ?>
-      <span class="ps-anexo-nome"><span class="ps-anexo-titulo"><?php echo esc_html($a['titulo']); ?></span><small><?php echo esc_html($a['tamanho']); ?></small><small class="ps-anexo-sai">Sai do conteúdo ao salvar.</small></span>
+    <li class="ps-anexo ps-anexo-<?php echo esc_attr($a['tipo']); ?>">
+      <button type="button" class="ps-anexo-abrir" data-abrir data-id="<?php echo (int) $a['id']; ?>" data-url="<?php echo esc_url($a['url']); ?>" data-tipo="<?php echo esc_attr($a['tipo']); ?>" data-titulo="<?php echo esc_attr($a['titulo']); ?>" data-extensao="<?php echo esc_attr($a['extensao']); ?>" data-tamanho="<?php echo esc_attr($a['tamanho']); ?>" data-download="<?php echo esc_url($a['download']); ?>" data-capa="<?php echo esc_url($a['capa']); ?>" data-miniatura="<?php echo esc_url($a['miniatura']); ?>" aria-label="<?php echo esc_attr(sprintf('Abrir %s', $a['titulo'])); ?>">
+        <?php if ($a['imagem'] && $a['miniaturaHtml']) : echo $a['miniaturaHtml']; // de wp_get_attachment_image
+        elseif ($a['tipo'] === 'video' && $a['capa']) : ?><img src="<?php echo esc_url($a['capa']); ?>" alt="" loading="lazy"><span class="ps-anexo-play" aria-hidden="true"></span>
+        <?php else : ?><span class="ps-anexo-tipo" aria-hidden="true"><?php echo esc_html($a['extensao']); ?></span><?php endif; ?>
+      </button>
+      <span class="ps-anexo-nome"><span class="ps-anexo-titulo" title="<?php echo esc_attr($a['titulo']); ?>"><?php echo esc_html($a['titulo']); ?></span><small><?php echo esc_html(trim($a['extensao'] . ' · ' . $a['tamanho'], ' ·') . ($a['pronta'] ? '' : ' · preparando versões…')); ?></small><small class="ps-anexo-sai">Sai do conteúdo ao salvar.</small></span>
+      <span class="ps-anexo-acoes">
       <?php if ($a['imagem']) : ?>
-      <label class="ps-anexo-capa"><input type="radio" name="capa" value="<?php echo (int) $a['id']; ?>"<?php checked($a['capa']); ?>> Capa</label>
+      <label class="ps-anexo-capa"><input type="radio" name="capa" value="<?php echo (int) $a['id']; ?>"<?php checked($a['capaDoConteudo']); ?>> Capa</label>
       <?php endif; ?>
-      <label class="ps-anexo-tirar"><input type="checkbox" name="remover[]" value="<?php echo (int) $a['id']; ?>" autocomplete="off"><span class="tirar-nao">Tirar</span><span class="tirar-sim">Desfazer</span></label></li>
+      <label class="ps-anexo-tirar"><input type="checkbox" name="remover[]" value="<?php echo (int) $a['id']; ?>" autocomplete="off"><span class="tirar-nao">Tirar</span><span class="tirar-sim">Desfazer</span></label></span></li>
   <?php endforeach; ?>
   </ul>
 <?php endif; ?>

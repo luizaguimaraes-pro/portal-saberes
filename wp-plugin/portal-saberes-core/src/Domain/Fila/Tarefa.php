@@ -13,7 +13,7 @@ final class Tarefa
     /** Destino do anexo: material enviado pelo site (avisa a curadoria no fim) ou conteúdo do painel. */
     public const DESTINOS = ['envio', 'conteudo'];
 
-    /** @param array{codigo:string,post?:int,destino?:string,capa?:bool} $dados */
+    /** @param array{codigo?:string,anexo?:int,post?:int,destino?:string,capa?:bool} $dados */
     private function __construct(
         public readonly TipoTarefa $tipo,
         public readonly int $blogId,
@@ -44,15 +44,27 @@ final class Tarefa
         return self::validada($t, $blogId, $dados);
     }
 
-    public function codigo(): string
+    public static function midia(int $blogId, int $anexoId): self
     {
-        return $this->dados['codigo'];
+        return self::validada(TipoTarefa::Midia, $blogId, ['anexo' => $anexoId]);
     }
 
-    /** Uma tarefa por tipo e arquivo. */
+    public function codigo(): string
+    {
+        return (string) ($this->dados['codigo'] ?? '');
+    }
+
+    public function anexo(): int
+    {
+        return (int) ($this->dados['anexo'] ?? 0);
+    }
+
+    /** Uma tarefa por tipo e arquivo (mídia: por anexo do site). */
     public function chave(): string
     {
-        return $this->tipo->value . ':' . $this->codigo();
+        return $this->tipo === TipoTarefa::Midia
+            ? 'midia:' . $this->blogId . ':' . $this->anexo()
+            : $this->tipo->value . ':' . $this->codigo();
     }
 
     public function json(): string
@@ -64,6 +76,12 @@ final class Tarefa
     {
         if ($blogId < 1) {
             throw new TarefaInvalida('Site inválido.');
+        }
+        if ($tipo === TipoTarefa::Midia) {
+            if (array_keys($d) !== ['anexo'] || !is_int($d['anexo']) || $d['anexo'] < 1) {
+                throw new TarefaInvalida('Dados da mídia inválidos.');
+            }
+            return new self($tipo, $blogId, ['anexo' => $d['anexo']]);
         }
         if (!is_string($d['codigo'] ?? null) || !preg_match('/^[a-f0-9]{32}$/', $d['codigo'])) {
             throw new TarefaInvalida('Código de arquivo inválido.');
