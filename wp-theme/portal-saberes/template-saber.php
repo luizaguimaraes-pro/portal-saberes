@@ -136,8 +136,9 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
       </ul>
       <?php endif; ?>
       <?php if ($cab['foto'] !== '') : ?>
-      <figure class="capa-area entra" style="--i:2">
-        <img src="<?php echo esc_url($cab['foto']); ?>" alt="" width="640" height="800" fetchpriority="high" decoding="async">
+      <figure class="capa-area entra" style="--i:2" data-biblioteca>
+        <?php get_template_part('parts/saber/ampliar', null, ['url' => $cab['foto'], 'titulo' => $cab['legenda'] !== '' ? $cab['legenda'] : $vm->texto('marca'),
+            'img' => '<img src="' . esc_url($cab['foto']) . '" alt="" width="640" height="800" fetchpriority="high" decoding="async">']); ?>
         <?php if ($cab['legenda'] !== '') : ?><figcaption><?php echo esc_html($cab['legenda']); ?></figcaption><?php endif; ?>
       </figure>
       <?php endif; ?>
@@ -207,15 +208,6 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Álbum ampliado" hidden>
-  <figure>
-    <img alt="" id="lb-img">
-    <figcaption id="lb-legenda"></figcaption>
-  </figure>
-  <button class="lb-btn lb-fechar" type="button" data-lb="fechar" aria-label="Fechar álbum"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
-  <button class="lb-btn lb-ant" type="button" data-lb="-1" aria-label="Foto anterior"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>
-  <button class="lb-btn lb-prox" type="button" data-lb="1" aria-label="Próxima foto"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button>
-</div>
 <script src="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.js')); ?>" defer></script>
 <?php if (ps_tema_plugin_ativo() && ($visorJs = PortalSaberes\Portal::componente('visor'))) : ?><script src="<?php echo esc_url($visorJs); ?>" defer></script><?php endif; ?>
 <?php wp_footer(); ?>

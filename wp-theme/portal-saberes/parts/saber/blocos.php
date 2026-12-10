@@ -31,8 +31,9 @@ $externo = ' target="_blank" rel="noopener noreferrer"';
 <?php if (!empty($c['mapaImagem'])) : ?>
 <section class="bloco" aria-labelledby="titulo-mapa">
   <div class="bloco-cab"><span class="rotulo">Cartografia</span><h2 id="titulo-mapa">O território e suas aldeias</h2></div>
-  <figure class="mapa">
-    <img src="<?php echo esc_url($c['mapaImagem']); ?>" alt="Mapa desenhado à mão do território, com aldeias, rios, estradas principais e a escola indígena" width="1200" height="872" loading="lazy" decoding="async">
+  <figure class="mapa" data-biblioteca>
+    <?php get_template_part('parts/saber/ampliar', null, ['url' => $c['mapaImagem'], 'titulo' => 'O território e suas aldeias',
+        'img' => '<img src="' . esc_url($c['mapaImagem']) . '" alt="Mapa desenhado à mão do território, com aldeias, rios, estradas principais e a escola indígena" width="1200" height="872" loading="lazy" decoding="async">']); ?>
     <?php if ($textos['mapa_legenda'] !== '') : ?><figcaption><?php echo esc_html($textos['mapa_legenda']); ?></figcaption><?php endif; ?>
   </figure>
   <?php if (!empty($c['aldeias'])) : ?>
@@ -57,7 +58,10 @@ $externo = ' target="_blank" rel="noopener noreferrer"';
     <?php foreach ($c['albuns'] as $al) :
         $slides = array_values(array_filter((array) ($al['slides'] ?? [])));
         if (!$slides) { continue; } ?>
-    <figure class="album" data-slides="<?php echo esc_attr(wp_json_encode($slides)); ?>" data-titulo="<?php echo esc_attr($al['titulo']); ?>">
+    <figure class="album" data-slides="<?php echo esc_attr(wp_json_encode($slides)); ?>" data-titulo="<?php echo esc_attr($al['titulo']); ?>" data-biblioteca>
+      <?php foreach ($slides as $n => $s) {
+          get_template_part('parts/saber/ampliar', null, ['url' => $s, 'titulo' => sprintf('%s (%d de %d)', $al['titulo'], $n + 1, count($slides))]);
+      } ?>
       <div class="album-palco">
         <button class="album-abrir" type="button" aria-label="Ampliar álbum: <?php echo esc_attr($al['titulo']); ?>">
           <img src="<?php echo esc_url($slides[0]); ?>" alt="" loading="lazy" decoding="async">

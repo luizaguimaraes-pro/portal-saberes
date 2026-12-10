@@ -1,5 +1,5 @@
 /* Página interna de saber: só melhoria progressiva sobre o HTML do servidor.
-   Gaveta do índice (celular), folhear mini álbuns e lightbox. Nenhum conteúdo é gerado aqui. */
+   Gaveta do índice (celular), folhear mini álbuns. Ampliar e tela cheia ficam com o visor do portal (plugin). Nenhum conteúdo é gerado aqui. */
 (() => {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -65,63 +65,16 @@
     }, { passive: true });
   };
 
-  /* ---------- Lightbox ---------- */
-  const lb = $("#lightbox");
-  const lbImg = $("#lb-img");
-  const lbLegenda = $("#lb-legenda");
-  let lbAlbum = null, lbVoltar = null;
-
-  const atualizarLb = () => {
-    if (!lbAlbum) return;
-    const n = lbAlbum.slides.length;
-    lbImg.src = lbAlbum.slides[lbAlbum.atual];
-    lbImg.alt = `${lbAlbum.titulo} (${lbAlbum.atual + 1} de ${n})`;
-    lbLegenda.textContent = `${lbAlbum.titulo} · ${lbAlbum.atual + 1} / ${n}`;
-    $$(".lb-ant, .lb-prox", lb).forEach((b) => { b.hidden = n < 2; });
-  };
-
-  const abrirLb = (al) => {
-    lbAlbum = al; lbVoltar = document.activeElement;
-    atualizarLb();
-    lb.hidden = false;
-    document.body.classList.add("travado");
-    requestAnimationFrame(() => lb.classList.add("aberto"));
-    $(".lb-fechar", lb).focus();
-  };
-
-  const fecharLb = () => {
-    lb.classList.remove("aberto");
-    document.body.classList.remove("travado");
-    setTimeout(() => { lb.hidden = true; }, 180);
-    if (lbAlbum) mostrar(lbAlbum, lbAlbum.atual);
-    lbAlbum = null;
-    lbVoltar?.focus({ preventScroll: true });
-  };
-
-  const navegarLb = (dir) => { if (!lbAlbum) return; lbAlbum.atual = (lbAlbum.atual + dir + lbAlbum.slides.length) % lbAlbum.slides.length; atualizarLb(); };
-
   albuns.forEach((al) => {
     if (!al.slides.length) return;
     $$("[data-dir]", al.fig).forEach((b) => b.addEventListener("click", () => mostrar(al, al.atual + Number(b.dataset.dir))));
-    $(".album-abrir", al.fig)?.addEventListener("click", () => abrirLb(al));
+    // abre no visor a foto que está à mostra (os itens escondidos do álbum, parts/saber/ampliar.php)
+    $(".album-abrir", al.fig)?.addEventListener("click", () => $$("[data-abrir]", al.fig)[al.atual]?.click());
     deslizar($(".album-palco", al.fig), (d) => mostrar(al, al.atual + d));
   });
 
-  if (lb) {
-    $$("[data-lb]", lb).forEach((b) => b.addEventListener("click", () => (b.dataset.lb === "fechar" ? fecharLb() : navegarLb(Number(b.dataset.lb)))));
-    lb.addEventListener("click", (e) => { if (e.target === lb) fecharLb(); });
-    lb.addEventListener("keydown", (e) => prenderFoco(lb, e));
-    deslizar(lb, navegarLb);
-  }
-
   /* ---------- Teclado ---------- */
   document.addEventListener("keydown", (e) => {
-    if (lb && !lb.hidden) {
-      if (e.key === "Escape") fecharLb();
-      if (e.key === "ArrowLeft") navegarLb(-1);
-      if (e.key === "ArrowRight") navegarLb(1);
-      return;
-    }
     if (e.key === "Escape" && indiceAberto) alternarIndice(false);
   });
 })();
