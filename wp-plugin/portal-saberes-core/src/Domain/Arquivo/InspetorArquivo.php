@@ -22,7 +22,13 @@ final class InspetorArquivo
         'rb', 'sh', 'bash', 'asp', 'aspx', 'jsp', 'jspx', 'exe', 'dll', 'bat', 'cmd', 'com', 'scr', 'msi', 'js', 'mjs', 'vbs',
         'ps1', 'jar', 'html', 'htm', 'xhtml', 'shtml', 'svg', 'svgz', 'xml', 'htaccess', 'swf', 'hta', 'lnk'];
 
-    public function __construct(private Antivirus $antivirus) {}
+    private PoliticaEnvio $politica;
+
+    /** Sem política, aceita tudo até o teto do código (testes e uso fora do WordPress). */
+    public function __construct(private Antivirus $antivirus, ?PoliticaEnvio $politica = null)
+    {
+        $this->politica = $politica ?? PoliticaEnvio::padrao();
+    }
 
     public function inspecionar(string $caminho, string $nomeOriginal, int $tamanhoAnunciado): ResultadoInspecao
     {
@@ -41,8 +47,8 @@ final class InspetorArquivo
             fclose($f);
         }
         $formato = Formato::detectar($cabeca);
-        if ($formato === null) {
-            return ResultadoInspecao::recusado('Este tipo de arquivo não é aceito. Envie imagem (JPG, PNG, WebP), áudio (MP3, M4A, WAV, OGG), vídeo (MP4, WebM) ou PDF.');
+        if ($formato === null || !$this->politica->aceita($formato->tipo())) {
+            return ResultadoInspecao::recusado('Este tipo de arquivo não é aceito. Envie ' . $this->politica->listaParaPessoas() . '.', $formato);
         }
         $ext = self::extensao($nomeOriginal);
         if (!in_array($ext, $formato->extensoes(), true)) {
@@ -52,8 +58,8 @@ final class InspetorArquivo
                 true,
             );
         }
-        if ($tamanho > $formato->tipo()->maxBytes()) {
-            return ResultadoInspecao::recusado(sprintf('Arquivos de %s podem ter até %d MB.', $formato->tipo()->rotulo(), intdiv($formato->tipo()->maxBytes(), 1024 * 1024)), $formato);
+        if ($tamanho > $this->politica->limiteBytes($formato->tipo())) {
+            return ResultadoInspecao::recusado(sprintf('Arquivos de %s podem ter até %d MB.', $formato->tipo()->rotulo(), $this->politica->limiteMb($formato->tipo())), $formato);
         }
         if ($motivo = EstruturaArquivo::verificar($caminho, $formato)) {
             return ResultadoInspecao::recusado($motivo, $formato, true);

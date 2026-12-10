@@ -128,5 +128,81 @@ confere('aws: assinatura de cabeçalho', substr($cab['authorization'], -64), 'f0
 $pre = $aws->preAssinar('https://examplebucket.s3.amazonaws.com/test.txt', 86400, $t);
 confere('aws: URL pré-assinada', substr($pre, -64), 'aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404');
 
+// Povo deste site: opcionais pedem preencher ou "Não informar"; link precisa ser endereço completo
+$cfgPovos = ['', 'xokleng'];
+$cfgTipos = ['instagram'];
+$cfgBase = ['por_pagina' => '9', 'contato__nao' => '1', 'emails_aviso__nao' => '1'];
+$cfg = static fn(array $e): array => PortalSaberes\Domain\ConfiguracaoPovo::de($e + $cfgBase, $cfgTipos)->validar($cfgPovos);
+confere('povo: tudo vazio pede escolha', array_keys($cfg(['povo' => 'xokleng'])), ['nome', 'resumo', 'link_instagram']);
+confere('povo: não informar aceita', $cfg(['povo' => 'xokleng', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), []);
+confere('povo: não informar ignora o texto', PortalSaberes\Domain\ConfiguracaoPovo::de(['nome' => 'X', 'nome__nao' => '1'], $cfgTipos)->nome, '');
+confere('povo: link sem https', array_keys($cfg(['povo' => '', 'nome' => 'A', 'resumo' => 'B', 'link_instagram' => 'instagram.com/x'])), ['link_instagram']);
+confere('povo: link certo', $cfg(['povo' => '', 'nome' => 'A', 'resumo' => 'B', 'link_instagram' => 'https://instagram.com/x']), []);
+confere('povo: povo fora da lista', array_keys($cfg(['povo' => 'outro', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1'])), ['povo']);
+confere('povo: lista no lugar de texto', PortalSaberes\Domain\ConfiguracaoPovo::de(['nome' => ['x']], $cfgTipos)->nome, '');
+
+confere('povo: por página fora do intervalo', $cfg(['por_pagina' => '99', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['por_pagina' => 'Use um número de 3 a 48.']);
+confere('povo: e-mails de aviso inválidos', $cfg(['emails_aviso__nao' => '', 'emails_aviso' => "a@b.com\nerrado", 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['emails_aviso' => 'Confira estes e-mails: errado.']);
+confere('povo: e-mails de aviso separados por vírgula', PortalSaberes\Domain\ConfiguracaoPovo::listaEmails('A@b.com, c@d.org;a@b.com'), ['a@b.com', 'c@d.org']);
+confere('povo: mais de 5 e-mails', $cfg(['emails_aviso__nao' => '', 'emails_aviso' => 'a@a.com,b@b.com,c@c.com,d@d.com,e@e.com,f@f.com', 'nome__nao' => '1', 'resumo__nao' => '1', 'link_instagram__nao' => '1']), ['emails_aviso' => 'Informe no máximo 5 e-mails.']);
+
+// Rede: regras de cada seção
+use PortalSaberes\Domain\ConfiguracaoRede as Rede;
+use PortalSaberes\Domain\Arquivo\PoliticaEnvio;
+use PortalSaberes\Domain\Arquivo\TipoArquivo;
+$povoOk = ['nome' => 'Kaingang', 'lingua_nome' => 'Kaingang', 'lingua' => 'kgp', 'resumo' => 'Saberes do povo Kaingang no Sul do Brasil.', 'link_instagram__nao' => '1'];
+confere('rede povo: completo', Rede::validar(Rede::regrasPovo(['instagram']), $povoOk), []);
+confere('rede povo: código da língua', array_keys(Rede::validar(Rede::regrasPovo(['instagram']), ['lingua' => 'KGP1'] + $povoOk)), ['lingua']);
+confere('rede povo: link sem padrão vira vazio', Rede::povo($povoOk, ['instagram'])['links'], ['instagram' => '']);
+confere('rede acesso: memória nunca pública', in_array('publico', Rede::niveisPara('memoria_raiz'), true), false);
+confere('rede acesso: memória pública recusada', array_keys(Rede::validar(Rede::regrasAcesso(), ['nivel_saber' => 'publico', 'nivel_memoria_raiz' => 'publico', 'tentativas' => '5', 'janela_minutos' => '15', 'csp' => 'relatar'])), ['nivel_memoria_raiz']);
+confere('rede acesso: tentativas fora do intervalo', Rede::validar(Rede::regrasAcesso(), ['nivel_saber' => 'publico', 'nivel_memoria_raiz' => 'povo', 'tentativas' => '99', 'janela_minutos' => '15', 'csp' => 'relatar']), ['tentativas' => 'Use um número de 3 a 20.']);
+confere('rede acesso: modo de proteção desconhecido recusado', Rede::validar(Rede::regrasAcesso(), ['nivel_saber' => 'publico', 'nivel_memoria_raiz' => 'povo', 'tentativas' => '5', 'janela_minutos' => '15', 'csp' => 'desligar']), ['csp' => 'Escolha uma opção da lista.']);
+confere('rede links: desmarcado fica desligado', Rede::links(['rotulo_youtube' => 'YouTube', 'descricao_youtube' => 'Canal'], ['youtube'])['tipos_link_inativos'], ['youtube']);
+confere('rede envio: imagem sempre ligada', Rede::envio(['mb_imagem' => '10'])['envio']['ativos'], ['imagem']);
+confere('rede envio: acima do teto recusado', isset(Rede::validar(Rede::regrasEnvio(), ['mb_imagem' => '9999', 'mb_audio' => '1', 'mb_video' => '1', 'mb_pdf' => '1', 'arquivos_dia' => '10', 'gb_dia' => '1'])['mb_imagem']), true);
+$pol = PoliticaEnvio::de(['ativos' => ['pdf'], 'limites_mb' => ['imagem' => 10, 'pdf' => 99999], 'arquivos_dia' => 999]);
+confere('envio: desligado não aceita', $pol->aceita(TipoArquivo::Video), false);
+confere('envio: imagem sempre aceita', $pol->aceita(TipoArquivo::Imagem), true);
+confere('envio: limite nunca passa do teto', $pol->limiteBytes(TipoArquivo::Pdf), TipoArquivo::Pdf->maxBytes());
+confere('envio: cota diária no teto', $pol->arquivosDia, PoliticaEnvio::TETO_ARQUIVOS_DIA);
+confere('envio: maior limite só entre ligados', $pol->maiorLimite(), TipoArquivo::Pdf->maxBytes());
+
+// Sessão, pedidos e e-mail
+$ses = PortalSaberes\Domain\PoliticaSessao::de(['senha_min' => 4, 'horas' => 9999]);
+confere('sessão: senha nunca abaixo de 10', $ses->senhaMin, 10);
+confere('sessão: horas no teto', $ses->horas, 168);
+confere('sessão: manter conectado usa dias', PortalSaberes\Domain\PoliticaSessao::de(['dias_lembrar' => 3])->duracao(true), 3 * 86400);
+confere('senha: mínimo configurado', (new NovaSenha('abcdefghijk', 'abcdefghijk', 'x', 12))->validar(), ['senha_nova' => 'Use pelo menos 12 caracteres.']);
+confere('senha: mínimo nunca abaixo de 10', NovaSenha::de(['senha_nova' => 'abcdefghij', 'senha_confirma' => 'abcdefghij'], 'x', 3)->validar(), []);
+confere('pedidos: guarda no mínimo 30 dias', PortalSaberes\Domain\PoliticaPedidos::de(['guardar_dias' => 1])->guardarDias, 30);
+$mail = ['nome__nao' => '1', 'remetente__nao' => '1', 'servidor' => 'smtp.provedor.com.br', 'porta' => '587', 'seguranca' => 'nenhuma', 'usuario' => 'eu'];
+confere('e-mail: usuário sem proteção recusado', array_keys(Rede::validarEmail($mail)), ['seguranca']);
+confere('e-mail: servidor com https recusado', array_keys(Rede::validarEmail(['servidor' => 'https://smtp.x.com', 'seguranca' => 'tls'] + $mail)), ['servidor']);
+confere('e-mail: configuração protegida aceita', Rede::validarEmail(['seguranca' => 'tls'] + $mail), []);
+confere('e-mail: usuário sem servidor recusado', array_keys(Rede::validarEmail(['servidor__nao' => '1', 'servidor' => '', 'seguranca' => 'tls'] + $mail)), ['usuario']);
+
+// Senhas de serviço fracas
+use PortalSaberes\Domain\SenhaFraca;
+confere('senha vazia', SenhaFraca::motivo(''), 'está vazia');
+confere('senha do exemplo', SenhaFraca::motivo('troque-esta-senha-bem-longa'), 'ainda é a do exemplo');
+confere('senha comum', SenhaFraca::motivo('Password'), 'é uma senha muito comum');
+confere('senha curta', SenhaFraca::motivo('Ab3$xyz'), 'tem menos de 16 caracteres');
+confere('senha forte', SenhaFraca::motivo('q8Zr2pV7mK1sT4wY9bN0'), '');
+
+// Política de conteúdo (CSP)
+use PortalSaberes\Domain\PoliticaConteudo as Csp;
+$csp = new Csp('relatar', ['http://192.168.100.6:9000/bucket/x', 'https://cdn.exemplo.org/', 'javascript:alert(1)', 'https://*.mal.org', ''], false, 'http://site/wp-json/r');
+confere('csp: relatar usa Report-Only', $csp->cabecalho(), 'Content-Security-Policy-Report-Only');
+confere('csp: bloquear aplica', (new Csp('bloquear', [], true))->cabecalho(), 'Content-Security-Policy');
+confere('csp: só scripts do site', str_contains($csp->valor(), "script-src 'self' 'inline-speculation-rules';"), true);
+confere('csp: mídia do armazenamento reduzida à origem', str_contains($csp->valor(), "img-src 'self' data: blob: http://192.168.100.6:9000 https://cdn.exemplo.org;"), true);
+confere('csp: endereço perigoso ou curinga ignorado', str_contains($csp->valor(), 'javascript') || str_contains($csp->valor(), '*'), false);
+confere('csp: sem objetos e sem moldura de fora', str_contains($csp->valor(), "object-src 'none'") && str_contains($csp->valor(), "frame-ancestors 'self'"), true);
+confere('csp: https pede upgrade', str_contains((new Csp('bloquear', [], true))->valor(), 'upgrade-insecure-requests'), true);
+confere('csp: nonce entra em script-src', str_contains((new Csp('bloquear', [], false, '', 'AbCdEfGhIjKlMnOpQrSt'))->valor(), "'nonce-AbCdEfGhIjKlMnOpQrSt'"), true);
+confere('csp: nonce malformado ignorado', str_contains((new Csp('bloquear', [], false, '', "x' 'unsafe-inline"))->valor(), "script-src 'self' 'inline-speculation-rules';"), true);
+confere('csp: relatório', str_ends_with($csp->valor(), 'report-uri http://site/wp-json/r'), true);
+
 echo $falhas ? "\n$falhas de $total falharam\n" : "$total testes passaram\n";
 exit($falhas ? 1 : 0);

@@ -19,8 +19,6 @@ $tela = $c['tela'];
 $prefixo = PortalSaberesTema\ConteudoPadrao::PREFIXO_TELA[$tela] ?? 'entrar';
 // {usuario} vira o nome de quem entrou, em negrito (o resto já sai escapado)
 $tx = static fn(string $k): string => str_replace('{usuario}', '<strong>' . esc_html($c['sessao']['nome']) . '</strong>', esc_html($capa->texto($k)));
-$tema = trailingslashit(get_template_directory_uri());
-$versao = static fn(string $f): string => $tema . $f . '?v=' . filemtime(get_theme_file_path($f));
 $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'link-invalido', 'sem-acesso', 'fora-do-povo', 'material-enviado', 'envio-sem-povo', 'pedido-enviado'], true) ? 'resultado' : $tela;
 ?><!doctype html>
 <html lang="pt-BR">
@@ -32,9 +30,9 @@ $parte = in_array($tela, ['saiu', 'saiu-todos', 'enviado', 'nova-senha-ok', 'lin
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FAF8F3">
 <?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
-<link rel="stylesheet" href="<?php echo esc_url($versao('assets/pagina-saber.css')); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(PortalSaberes\Portal::componente('componentes.css')); ?>">
-<link rel="stylesheet" href="<?php echo esc_url($versao('assets/conta.css')); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/conta.css')); ?>">
 <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
 </head>
 <body <?php body_class('pagina-conta tela-' . sanitize_html_class($tela)); ?>>

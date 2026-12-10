@@ -308,3 +308,7 @@ svg { flex: none; }
 .paginacao a:focus-visible { outline: 2px solid var(--urucum); outline-offset: 3px; }
 .paginacao .pag-resumo { flex-basis: 100%; margin: 0; text-align: center; font-size: 14px; color: var(--cinza); }
 @media (max-width: 560px) { .paginacao .pag-seta { padding: 0 14px; } .paginacao ol li:not(:has([aria-current])):not(:first-child):not(:last-child) { display: none; } }
+
+/* Contato da curadoria (Configurações → Povo deste site) */
+.rodape .rodape-contato { margin-top: 12px; }
+.rodape .rodape-contato a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }

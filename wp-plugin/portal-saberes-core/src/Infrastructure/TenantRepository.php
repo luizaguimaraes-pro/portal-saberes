@@ -15,6 +15,9 @@ final class TenantRepository
     public const OPCAO_NOME = 'ps_povo_nome';
     public const OPCAO_LINKS = 'ps_links';
     public const OPCAO_RESUMO = 'ps_povo_resumo';
+    public const OPCAO_POR_PAGINA = 'ps_por_pagina';
+    public const OPCAO_CONTATO = 'ps_contato';
+    public const OPCAO_AVISOS = 'ps_avisos';
 
     public function atual(): ?Povo
     {
@@ -24,6 +27,47 @@ final class TenantRepository
             (array) get_option(self::OPCAO_LINKS, []),
             (string) get_option(self::OPCAO_RESUMO, '')
         );
+    }
+
+    /**
+     * Grava a configuração deste site. Vazio = o site usa o valor padrão do povo (config/portal.php).
+     * Trocar o povo dispara SiteSetup (áreas e perguntas iniciais).
+     * @param array<string,string> $links tipo => endereço
+     */
+    public function salvar(\PortalSaberes\Domain\ConfiguracaoPovo $c): void
+    {
+        [$min, $max] = \PortalSaberes\Domain\ConfiguracaoPovo::POR_PAGINA;
+        update_option(self::OPCAO_POVO, self::slugValido($c->povo) ? $c->povo : '');
+        update_option(self::OPCAO_NOME, sanitize_text_field($c->nome));
+        update_option(self::OPCAO_RESUMO, sanitize_textarea_field($c->resumo));
+        update_option(self::OPCAO_LINKS, array_map(static fn(string $u): string => esc_url_raw($u), $c->links));
+        update_option(self::OPCAO_POR_PAGINA, max($min, min($max, (int) $c->porPagina)));
+        update_option(self::OPCAO_CONTATO, (string) sanitize_email($c->contato));
+        update_option(self::OPCAO_AVISOS, [
+            'pedido' => $c->avisarPedido,
+            'envio' => $c->avisarEnvio,
+            'emails' => array_values(array_filter(array_map('sanitize_email', $c->emailsAviso()))),
+        ]);
+    }
+
+    /** Saberes por página no acervo deste site, sempre dentro do intervalo permitido. */
+    public static function porPagina(): int
+    {
+        [$min, $max, $padrao] = \PortalSaberes\Domain\ConfiguracaoPovo::POR_PAGINA;
+        return max($min, min($max, (int) get_option(self::OPCAO_POR_PAGINA, $padrao)));
+    }
+
+    /** E-mail público da curadoria ('' = não mostrar). */
+    public static function contato(): string
+    {
+        return (string) get_option(self::OPCAO_CONTATO, '');
+    }
+
+    /** @return array{pedido:bool,envio:bool,emails:list<string>} avisos por e-mail deste site (padrão: ambos ligados) */
+    public static function avisos(): array
+    {
+        $a = (array) get_option(self::OPCAO_AVISOS, []);
+        return ['pedido' => (bool) ($a['pedido'] ?? true), 'envio' => (bool) ($a['envio'] ?? true), 'emails' => array_values(array_filter((array) ($a['emails'] ?? []), 'is_email'))];
     }
 
     /**

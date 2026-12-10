@@ -91,7 +91,7 @@ final class ListaDoAcervo implements Registrable
         if (!in_array($post->post_type, TelasDoAcervo::TIPOS, true)) {
             return $acoes;
         }
-        $titulo = esc_html($post->post_title ?: '(sem título)');
+        $titulo = esc_html($post->post_title ?: 'Sem título');
         $saida = [];
         if ($post->post_status === 'trash') {
             foreach (['untrash' => 'ps-acao', 'delete' => 'ps-acao ps-acao-perigo'] as $k => $classe) {
@@ -107,7 +107,7 @@ final class ListaDoAcervo implements Registrable
         }
         if (is_post_type_viewable($post->post_type) && ($post->post_type !== 'saber' || \PortalSaberes\Http\EnderecoDoSaber::area($post) !== null)) {
             $publicado = $post->post_status === 'publish';
-            $saida['ver'] = sprintf('<a class="ps-acao" href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> %s (abre em nova aba)</span></a>',
+            $saida['ver'] = sprintf('<a class="ps-acao" href="%s" target="_blank" rel="noopener">%s<span class="screen-reader-text"> %s, abre em nova aba</span></a>',
                 esc_url($publicado ? (string) get_permalink($post) : (string) get_preview_post_link($post)), $publicado ? 'Ver no site' : 'Prévia', $titulo);
         }
         if (current_user_can('delete_post', $post->ID)) {

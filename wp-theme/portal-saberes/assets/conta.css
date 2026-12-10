@@ -41,13 +41,8 @@
 .campo.com-erro input:focus { box-shadow: 0 0 0 3px rgba(154, 47, 24, .25); }
 .campo-erro { color: var(--erro); font-size: 14px; font-weight: 600; }
 .campo-erro:empty { display: none; }
-.campo-aviso { color: #7A5A12; font-size: 14px; font-weight: 600; }
 .link-discreto { font-size: 14px; font-weight: 600; color: var(--grafite); text-underline-offset: 4px; }
 .link-discreto:hover { color: var(--urucum); }
-.senha-caixa { position: relative; }
-.senha-caixa input { padding-right: 100px; }
-.ver-senha { position: absolute; right: 4px; top: 50%; translate: 0 -50%; min-height: 42px; padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--grafite); border-radius: var(--raio); }
-.ver-senha:hover { color: var(--tinta); background: var(--papel-2); }
 /* Medidor de tamanho da senha nova (só aparece com JS) */
 .medidor { height: 4px; border-radius: 2px; background: var(--papel-2); overflow: hidden; }
 .medidor span { display: block; height: 100%; width: 0; background: var(--urucum); transition: width var(--medio) var(--sai), background-color var(--medio) var(--sai); }

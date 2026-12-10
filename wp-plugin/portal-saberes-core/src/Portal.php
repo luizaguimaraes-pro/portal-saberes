@@ -105,7 +105,17 @@ final class Portal
     }
 
     /** Saberes por página na página da área (/saberes/<área>/pagina/<n>/). */
-    public const POR_PAGINA = 9;
+    /** Saberes por página no acervo deste site (Configurações → Povo deste site). */
+    public static function porPagina(): int
+    {
+        return Infrastructure\TenantRepository::porPagina();
+    }
+
+    /** E-mail público da curadoria deste site ('' = não mostrar). */
+    public static function contato(): string
+    {
+        return Infrastructure\TenantRepository::contato();
+    }
 
     /**
      * A página pedida dos saberes da área, com a paginação e o link de cada página (já com ?sub= quando houver).
@@ -113,7 +123,7 @@ final class Portal
      */
     public static function paginaDeSaberes(string $area): array
     {
-        $pedido = new Domain\Paginacao(Domain\Paginacao::lerPagina(get_query_var(Http\Router::PAGINA)) ?: 1, self::POR_PAGINA, 0);
+        $pedido = new Domain\Paginacao(Domain\Paginacao::lerPagina(get_query_var(Http\Router::PAGINA)) ?: 1, self::porPagina(), 0);
         $r = (new SaberRepository())->paginaDaArea($area, $pedido, Http\EnderecoDoSaber::previaPedida($area));
         $p = $r['paginacao'];
         $url = static fn(int $n): string => Http\Router::urlDaPagina((string) get_query_var(Http\Router::QUERY_VAR), $n);

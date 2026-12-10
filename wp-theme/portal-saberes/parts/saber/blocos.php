@@ -1,7 +1,8 @@
 <?php
 /**
  * Blocos de conteúdo do acervo-base (página ou aba ativa).
- * $args: c (array do acervo), seta (SVG), titulo/descricao (opcionais, cabeçalho da aba).
+ * $args: c (array do acervo), seta (SVG), textos (videos, mapa_legenda: editáveis no Personalizar),
+ * titulo/descricao (opcionais, cabeçalho da aba).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -10,6 +11,7 @@ use PortalSaberesTema\SaberViewModel;
 
 $c = (array) ($args['c'] ?? []);
 $seta = (string) ($args['seta'] ?? '');
+$textos = (array) ($args['textos'] ?? []) + ['videos' => 'Para ver e ouvir', 'mapa_legenda' => ''];
 $num = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
 $externo = ' target="_blank" rel="noopener noreferrer"';
 ?>
@@ -31,7 +33,7 @@ $externo = ' target="_blank" rel="noopener noreferrer"';
   <div class="bloco-cab"><span class="rotulo">Cartografia</span><h2 id="titulo-mapa">O território e suas aldeias</h2></div>
   <figure class="mapa">
     <img src="<?php echo esc_url($c['mapaImagem']); ?>" alt="Mapa desenhado à mão do território, com aldeias, rios, estradas principais e a escola indígena" width="1200" height="872" loading="lazy" decoding="async">
-    <figcaption>Mapa desenhado à mão. Legenda: estradas principais, rios, escola (EIEB Laklãnõ) e bifurcações de estradas.</figcaption>
+    <?php if ($textos['mapa_legenda'] !== '') : ?><figcaption><?php echo esc_html($textos['mapa_legenda']); ?></figcaption><?php endif; ?>
   </figure>
   <?php if (!empty($c['aldeias'])) : ?>
   <h3 class="sub-titulo"><?php echo esc_html(sprintf(_n('%d aldeia', '%d aldeias', count($c['aldeias'])), count($c['aldeias']))); ?></h3>
@@ -80,14 +82,14 @@ $externo = ' target="_blank" rel="noopener noreferrer"';
 
 <?php if (!empty($c['embedsYoutube'])) : ?>
 <section class="bloco" aria-labelledby="titulo-videos">
-  <div class="bloco-cab"><span class="rotulo">Áudio e vídeo</span><h2 id="titulo-videos">Para ver e ouvir</h2></div>
+  <div class="bloco-cab"><span class="rotulo">Áudio e vídeo</span><h2 id="titulo-videos"><?php echo esc_html($textos['videos']); ?></h2></div>
   <div class="videos">
     <?php foreach ($c['embedsYoutube'] as $v) : ?>
     <figure class="video">
       <div class="video-quadro">
         <iframe src="<?php echo esc_url(SaberViewModel::YOUTUBE_EMBED . $v['id']); ?>" title="<?php echo esc_attr($v['titulo']); ?>" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
-      <figcaption><?php echo esc_html($v['titulo']); ?> <a href="<?php echo esc_url(SaberViewModel::YOUTUBE_VER . $v['id']); ?>"<?php echo $externo; ?>>Abrir no YouTube<span class="sr"> (abre em nova aba)</span></a></figcaption>
+      <figcaption><?php echo esc_html($v['titulo']); ?> <a href="<?php echo esc_url(SaberViewModel::YOUTUBE_VER . $v['id']); ?>"<?php echo $externo; ?>>Abrir no YouTube<span class="sr">, abre em nova aba</span></a></figcaption>
     </figure>
     <?php endforeach; ?>
   </div>
@@ -124,7 +126,7 @@ $externo = ' target="_blank" rel="noopener noreferrer"';
           <?php if (!empty($a['data'])) : ?><span class="meta"><?php echo esc_html($a['data']); ?></span><?php endif; ?>
           <span class="artigo-titulo"><?php echo esc_html($a['titulo']); ?></span>
           <?php if (!empty($a['resumo'])) : ?><span class="artigo-resumo"><?php echo esc_html($a['resumo']); ?></span><?php endif; ?>
-          <span class="ler">Ler matéria completa<?php echo $seta; ?><span class="sr"> (abre em nova aba)</span></span>
+          <span class="ler">Ler matéria completa<?php echo $seta; ?><span class="sr">, abre em nova aba</span></span>
         </span>
       </a>
     </article>

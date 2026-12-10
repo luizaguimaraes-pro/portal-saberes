@@ -32,7 +32,7 @@ $sobe = function (string $arq, int $pai, string $nome): int {
 };
 $post = fn(string $s): int => (int) get_page_by_path($s, OBJECT, 'saber')->ID;
 $meta = fn(int $id) => get_post_meta($id, PortalSaberes\Midia\OffloadMidia::META, true);
-$s3 = new S3Armazenamento(S3Config::doAmbiente() ?? WP_CLI::error('PS_S3_* não configurado.'));
+$s3 = new S3Armazenamento(S3Config::doAmbiente(PortalSaberes\Infrastructure\Segredos\CofreSegredos::padrao()) ?? WP_CLI::error('PS_S3_* não configurado.'));
 $niveis = new NivelRepository();
 $img = PS_CORE_DIR . 'data/midia/capa-cura.jpg';
 $pdf = wp_tempnam('teste.pdf'); file_put_contents($pdf, "%PDF-1.4\n%teste\n");

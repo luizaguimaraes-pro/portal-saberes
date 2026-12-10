@@ -1,13 +1,6 @@
 /* Editor de formulários: mesma linguagem das outras telas do portal (cartões, componentes, prévia fiel ao site).
    Prefixo body.ps-painel.ps-painel: mesmo peso de painel.css / editor.css. */
 
-/* Abas em pílula */
-body.ps-painel.ps-painel .ps-abas { display: inline-flex; gap: 4px; margin: 0 0 18px; padding: 4px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
-body.ps-painel.ps-painel .ps-abas a { display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ps-grafite); text-decoration: none; }
-body.ps-painel.ps-painel .ps-abas a:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
-body.ps-painel.ps-painel .ps-abas a[aria-current="page"] { background: var(--ps-tinta); color: #fff; }
-body.ps-painel.ps-painel .ps-abas a:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
-
 body.ps-painel.ps-painel .ps-form-origem { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 0 0 20px; }
 body.ps-painel.ps-painel .ps-form-origem form { margin: 0; }
 body.ps-painel.ps-painel .ps-form-selo { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; background: var(--ps-papel-2); color: var(--ps-grafite); }

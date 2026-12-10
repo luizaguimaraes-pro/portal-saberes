@@ -11,7 +11,7 @@ namespace PortalSaberes\Infrastructure;
  */
 final class Esquema
 {
-    public const VERSAO = '2';
+    public const VERSAO = '3';
     private const OPCAO = 'ps_esquema_versao';
 
     public static function arquivos(): string
@@ -24,6 +24,12 @@ final class Esquema
     {
         global $wpdb;
         return $wpdb->base_prefix . 'ps_pedidos';
+    }
+
+    public static function registro(): string
+    {
+        global $wpdb;
+        return $wpdb->base_prefix . 'ps_registro';
     }
 
     public static function garantir(): void
@@ -103,6 +109,24 @@ final class Esquema
         ] as $sql) {
             $ok = $ok && $wpdb->query($sql) !== false;
         }
+
+        // v3: registro de alterações das configurações (quem, quando, onde, quais campos; nunca valores de senha)
+        $registro = self::registro();
+        $ok = $ok && $wpdb->query("CREATE TABLE IF NOT EXISTS $registro (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            criado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            usuario_id BIGINT UNSIGNED NOT NULL,
+            usuario_nome VARCHAR(120) NOT NULL,
+            blog_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            area VARCHAR(60) NOT NULL,
+            acao VARCHAR(20) NOT NULL,
+            campos VARCHAR(1000) NOT NULL DEFAULT '',
+            PRIMARY KEY (id),
+            KEY quando (criado),
+            CONSTRAINT ps_reg_area CHECK (area REGEXP '^[a-z0-9:_-]{1,60}$'),
+            CONSTRAINT ps_reg_acao CHECK (acao REGEXP '^[a-z_]{1,20}$'),
+            CONSTRAINT ps_reg_campos CHECK (campos REGEXP '^[a-z0-9_:,]*$')
+        ) $cs") !== false;
 
         if ($ok) {
             update_site_option(self::OPCAO, self::VERSAO);

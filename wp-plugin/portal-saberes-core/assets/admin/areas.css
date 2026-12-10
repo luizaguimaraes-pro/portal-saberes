@@ -29,10 +29,7 @@ body.ps-painel.ps-painel.taxonomy-area_saber .row-actions { flex-wrap: nowrap; }
 body.ps-painel.ps-painel .ps-miniatura { display: block; width: 64px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--ps-papel-2); }
 body.ps-painel.ps-painel .ps-sem-capa { display: grid; place-items: center; font: 500 20px/1 var(--ps-serifa); color: var(--ps-cinza); border: 1px dashed rgba(24, 22, 19, .25); box-sizing: border-box; }
 
-/* ---- Formulário (criar e editar) ---- */
-body.ps-painel.ps-painel .ps-area-form .campo + .campo { margin-top: 20px; }
-body.ps-painel.ps-painel .ps-area-form h2 { margin: 0 0 16px; }
-body.ps-painel.ps-painel .ps-area-form textarea { min-height: 110px; resize: vertical; }
+/* ---- Formulário (criar e editar); espaçamento comum em editor.css (.ps-form-cartoes) ---- */
 
 /* Endereço: um campo só, com o começo do link dentro da mesma borda */
 body.ps-painel.ps-painel .ps-endereco { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; border: 1px solid rgba(24, 22, 19, .22); border-radius: 10px;
@@ -49,11 +46,6 @@ body.ps-painel.ps-painel .campo.recusado .ps-endereco { border-style: dashed; bo
 body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.recusado .ps-endereco > input,
 body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.com-erro .ps-endereco > input { border: 0; background: transparent; box-shadow: none; }
 
-/* Edição: campos curtos com largura de leitura, não a linha toda */
-@media (min-width: 1100px) {
-  body.ps-painel.ps-painel .ps-area-editar .ps-medio > :is(input, .lista-caixa, .ps-endereco) { max-width: 560px; }
-}
-body.ps-painel.ps-painel .ps-area-editar .ps-situacao .ps-acoes .button-primary { width: 100%; justify-content: center; }
 body.ps-painel.ps-painel .ps-area-link { margin: 0 0 14px; }
 body.ps-painel.ps-painel .ps-area-link a { font-weight: 600; color: var(--ps-tinta); text-underline-offset: 4px; }
 body.ps-painel.ps-painel .ps-area-editar .ps-lixeira { margin: 14px 0 0; text-align: center; }
@@ -76,7 +68,11 @@ body.ps-painel.ps-painel .ps-capa .seletor { position: absolute; width: 1px; hei
 body.ps-painel.ps-painel .ps-capa.recusado .soltar { cursor: not-allowed; opacity: .55; border-style: dashed; background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(24, 22, 19, .04) 6px 12px); }
 body.ps-painel.ps-painel .ps-capa .fichas:empty { display: none; }
 
-body.ps-painel.ps-painel .ps-claro { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-body.ps-painel.ps-painel .ps-claro span { display: grid; gap: 2px; }
-body.ps-painel.ps-painel .ps-claro small { color: var(--ps-cinza); font-size: 13px; }
 
+
+/* Celular: o WordPress põe a 2ª coluna ao lado da caixa de marcar e joga da 3ª em diante para a linha de baixo.
+   Aqui a capa é a 2ª e o Nome a 3ª: a capa sai (continua na tela da área) e o Nome volta para o lado da caixa. */
+@media (max-width: 782px) {
+  body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table .column-ps_capa { display: none; }
+  body.ps-painel.ps-painel.taxonomy-area_saber .wp-list-table tbody tr .column-primary { flex: 1 1 0; min-width: 0; width: auto; }
+}

@@ -96,8 +96,10 @@ final class FormulariosPagina implements Registrable
         }
         echo '</nav>';
 
-        if (isset($_GET['feito'])) {
-            $msg = ['salvo' => 'Formulário salvo. A página já mostra os campos novos.', 'descartado' => $rede ? 'O modelo voltou ao desenho original.' : 'Este povo voltou a usar o modelo da rede.'][$_GET['feito']] ?? '';
+        // Só texto vira chave: um endereço com feito[]=x não pode derrubar a tela
+        $feito = is_string($_GET['feito'] ?? null) ? sanitize_key($_GET['feito']) : '';
+        if ($feito !== '') {
+            $msg = ['salvo' => 'Formulário salvo. A página já mostra os campos novos.', 'descartado' => $rede ? 'O modelo voltou ao desenho original.' : 'Este povo voltou a usar o modelo da rede.'][$feito] ?? '';
             if ($msg) {
                 printf('<div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">%s</strong></div></div>', esc_html($msg));
             }

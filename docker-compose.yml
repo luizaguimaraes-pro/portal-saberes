@@ -68,10 +68,36 @@ services:
       minio-init: { condition: service_completed_successfully }
       clamav: { condition: service_started }
     ports: ["${PS_PORTA}:80"]
-    env_file: .env
+    # Só as variáveis que o site usa (sem env_file): senhas root do banco e do MinIO, senha inicial do
+    # administrador e senha de teste nunca chegam ao WordPress. Variável nova lida pelo código entra aqui.
     environment:
       <<: *wp-env
       WORDPRESS_DEBUG: ${PS_DEBUG:-0}
+      PS_AMBIENTE: ${PS_AMBIENTE:-}
+      PS_DOMINIO: ${PS_DOMINIO:-}
+      PS_LOGIN_TENTATIVAS: ${PS_LOGIN_TENTATIVAS:-}
+      PS_LOGIN_JANELA_MINUTOS: ${PS_LOGIN_JANELA_MINUTOS:-}
+      PS_PLUGINS_PERMITIDOS: ${PS_PLUGINS_PERMITIDOS:-}
+      PS_SMTP_SENHA: ${PS_SMTP_SENHA:-}
+      PS_CHAVE_CRIPTO: ${PS_CHAVE_CRIPTO:-}
+      PS_CHAVE_CRIPTO_ANTIGA: ${PS_CHAVE_CRIPTO_ANTIGA:-}
+      PS_S3_BUCKET: ${PS_S3_BUCKET:-}
+      PS_S3_REGIAO: ${PS_S3_REGIAO:-}
+      PS_S3_ENDPOINT: ${PS_S3_ENDPOINT:-}
+      PS_S3_ENDPOINT_PUBLICO: ${PS_S3_ENDPOINT_PUBLICO:-}
+      PS_S3_CDN: ${PS_S3_CDN:-}
+      PS_S3_CHAVE: ${PS_S3_CHAVE:-}
+      PS_S3_SEGREDO: ${PS_S3_SEGREDO:-}
+      PS_S3_LINK_MINUTOS: ${PS_S3_LINK_MINUTOS:-}
+      # Chaves de sessão (scripts/regenerar-segredos.sh); vazias = as do wp-config.php
+      WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:-}
+      WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:-}
+      WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:-}
+      WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:-}
+      WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:-}
+      WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:-}
+      WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:-}
+      WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:-}
       # Envio de material: antivírus e quarentena (fora da pasta pública; some ao reiniciar o contêiner)
       PS_CLAMAV_HOST: clamav
       PS_CLAMAV_PORTA: "3310"

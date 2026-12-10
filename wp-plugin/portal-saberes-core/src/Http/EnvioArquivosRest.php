@@ -62,12 +62,17 @@ final class EnvioArquivosRest implements Registrable
     /** O que o navegador precisa para enviar em partes (assets/js/envio.js): API, limites e extensões aceitas. */
     public static function configNavegador(int $maxArquivos): array
     {
+        // Só os tipos que a rede aceita, com os limites dela (Rede → Portal Saberes → Envio de arquivos)
+        $politica = \PortalSaberes\Infrastructure\Config::envio();
         $limites = [];
-        foreach (\PortalSaberes\Domain\Arquivo\TipoArquivo::cases() as $t) {
-            $limites[$t->value] = ['rotulo' => $t->rotulo(), 'mb' => intdiv($t->maxBytes(), 1024 * 1024)];
+        foreach ($politica->tiposAceitos() as $t) {
+            $limites[$t->value] = ['rotulo' => $t->rotulo(), 'mb' => $politica->limiteMb($t)];
         }
         $extensoes = [];
         foreach (\PortalSaberes\Domain\Arquivo\Formato::cases() as $f) {
+            if (!$politica->aceita($f->tipo())) {
+                continue;
+            }
             foreach ($f->extensoes() as $e) {
                 $extensoes[$e] = $f->tipo()->value;
             }

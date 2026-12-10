@@ -10,6 +10,7 @@ fi
 
 until [ -f /var/www/html/wp-config.php ]; do sleep 2; done
 URL="${PS_PROTOCOLO}://${PS_DOMINIO}"
+FUSO="${PS_FUSO:-America/Sao_Paulo}"   # horário de Brasília (UTC-3); vale para datas no site e no painel
 
 # Troca de domínio (ex.: de vozesdotempo.localhost para o IP da rede local ou o domínio real).
 # A rede é localizada pelo domínio gravado no banco, então ele é atualizado antes de carregar o WordPress.
@@ -31,12 +32,14 @@ fi
 wp theme enable portal-saberes --network
 wp plugin is-active portal-saberes-core --network || wp plugin activate portal-saberes-core --network
 wp theme activate portal-saberes
+[ "$(wp option get timezone_string --url="$URL/" 2>/dev/null)" = "$FUSO" ] || wp option update timezone_string "$FUSO" --url="$URL/"
 
 # Um site por povo (rota /<povo>/). O povo define dados iniciais via plugin.
 for POVO in ${PS_POVOS:-xokleng kaingang guarani}; do
   wp site list --field=path | grep -qx "/$POVO/" || wp site create --slug="$POVO" --porcelain
   SITE="$URL/$POVO/"
   wp theme activate portal-saberes --url="$SITE"
+  [ "$(wp option get timezone_string --url="$SITE" 2>/dev/null)" = "$FUSO" ] || wp option update timezone_string "$FUSO" --url="$SITE"
   [ "$(wp option get ps_povo --url="$SITE" 2>/dev/null)" = "$POVO" ] || wp option update ps_povo "$POVO" --url="$SITE"
   wp rewrite structure "/%postname%/" --url="$SITE" --quiet
 done

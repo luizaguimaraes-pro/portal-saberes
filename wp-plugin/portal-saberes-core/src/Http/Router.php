@@ -43,7 +43,7 @@ final class Router implements Registrable
         $sub = isset($_GET['sub']) && is_string($_GET['sub']) ? sanitize_title($_GET['sub']) : '';
         $area = $sub !== '' && term_exists($sub, 'area_saber') ? $sub : $secao;
         $existe = $n > 0 && (new \PortalSaberes\Infrastructure\SaberRepository())
-            ->paginaDaArea($area, new \PortalSaberes\Domain\Paginacao($n, \PortalSaberes\Portal::POR_PAGINA, 0))['paginacao']->existe();
+            ->paginaDaArea($area, new \PortalSaberes\Domain\Paginacao($n, \PortalSaberes\Portal::porPagina(), 0))['paginacao']->existe();
         if (!$existe) {
             global $wp_query;
             $wp_query->set_404();

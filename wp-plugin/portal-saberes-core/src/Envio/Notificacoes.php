@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PortalSaberes\Envio;
 
 use PortalSaberes\Domain\Formulario\PedidoMaterial;
+use PortalSaberes\Infrastructure\TenantRepository;
 use PortalSaberes\Registrable;
 
 /**
@@ -22,6 +23,9 @@ final class Notificacoes implements Registrable
 
     public function pedido(int $id, PedidoMaterial $p): void
     {
+        if (!TenantRepository::avisos()['pedido']) {
+            return;
+        }
         $texto = implode("\n", [
             'Chegou um pedido de material em alta resolução.',
             '',
@@ -42,6 +46,9 @@ final class Notificacoes implements Registrable
 
     public function envio(int $postId, int $usuarioId): void
     {
+        if (!TenantRepository::avisos()['envio']) {
+            return;
+        }
         $u = get_userdata($usuarioId);
         $texto = implode("\n", [
             'Chegou material novo para revisar no acervo.',
@@ -56,9 +63,10 @@ final class Notificacoes implements Registrable
 
     private function enviar(string $assunto, string $texto, array $cabecalhos = []): void
     {
-        $emails = array_map(static fn(\WP_User $u) => $u->user_email, get_users([
+        // Curadoria e administração do site, mais os e-mails extras da tela Povo deste site
+        $emails = array_values(array_unique([...array_map(static fn(\WP_User $u) => $u->user_email, get_users([
             'blog_id' => get_current_blog_id(), 'role__in' => ['administrator', 'curador_comunidade'], 'fields' => 'all',
-        ]));
+        ])), ...TenantRepository::avisos()['emails']]));
         if ($emails) {
             wp_mail($emails, '[' . wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES) . '] ' . $assunto, $texto, $cabecalhos);
         }

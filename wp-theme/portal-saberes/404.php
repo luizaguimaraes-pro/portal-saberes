@@ -1,6 +1,6 @@
 <?php
 /**
- * Página 404 personalizada do Portal de Saberes Laklãnõ Xokleng
+ * Página 404 da rede. O estilo é pequeno e fica na própria página: carrega sem pedir outro arquivo.
  */
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
@@ -19,13 +19,16 @@
   a{display:inline-flex;align-items:center;justify-content:center;margin-top:24px;padding:12px 20px;border-radius:8px;background:var(--urucum);color:var(--branco);text-decoration:none;font-weight:600}
 </style>
 <?php wp_head(); ?>
+<?php
+$ps404 = new PortalSaberesTema\HomeViewModel(); // textos editáveis em Personalizar → Página não encontrada
+?>
 </head>
 <body <?php body_class(); ?>>
 <main>
   <span class="etiqueta">404</span>
-  <h1>Este galho não foi encontrado</h1>
-  <p>A página que você procurou pode ter mudado de endereço ou ainda está em revisão pela comunidade.</p>
-  <a href="<?php echo esc_url(home_url('/')); ?>">← Voltar para a árvore</a>
+  <h1><?php echo esc_html($ps404->texto('erro404_titulo')); ?></h1>
+  <p><?php echo esc_html($ps404->texto('erro404_apoio')); ?></p>
+  <a href="<?php echo esc_url(home_url('/')); ?>"><span aria-hidden="true">←</span> <?php echo esc_html($ps404->texto('erro404_voltar')); ?></a>
 </main>
 <?php wp_footer(); ?>
 </body>

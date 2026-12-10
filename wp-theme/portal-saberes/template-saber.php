@@ -27,7 +27,7 @@ $indice = $vm->indice();
 $abas = $vm->abas();
 $links = $vm->links();
 $povo = $vm->povo();
-$tema = trailingslashit(get_template_directory_uri());
+$textosBlocos = ['videos' => $vm->texto('acervo_videos'), 'mapa_legenda' => $vm->texto('acervo_mapa_legenda')];
 $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>';
 ?><!doctype html>
 <html lang="pt-BR">
@@ -53,8 +53,8 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
 <meta name="theme-color" content="#FAF8F3">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A2C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22V7M12 15c-3 0-6-1.5-7-6M12 15c3 0 6-1.5 7-6M12 11c-2 0-3.5-1-4-4M12 11c2 0 3.5-1 4-4M3 9h4M17 9h4M6 7h4M14 7h4M10 5h4'/%3E%3C/svg%3E">
 <?php echo PortalSaberes\Portal::fontes(); // Fontes do próprio site, pré-carregadas ?>
-<link rel="stylesheet" href="<?php echo esc_url($tema . 'assets/pagina-saber.css?v=' . filemtime(get_theme_file_path('assets/pagina-saber.css'))); ?>">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.css')); ?>">
+<script src="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/js-ativo.js')); ?>"></script>
 <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
 </head>
 <body <?php body_class('pagina-saber'); ?>>
@@ -104,7 +104,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
       <?php endif; ?>
     </nav>
     <?php if ($links['envio']) : ?>
-    <a class="indice-enviar" href="<?php echo esc_url($links['envio']); ?>">Enviar material ao acervo<?php echo $seta; // SVG fixo ?></a>
+    <a class="indice-enviar" href="<?php echo esc_url($links['envio']); ?>"><?php echo esc_html($vm->texto('acervo_enviar')); ?><?php echo $seta; // SVG fixo ?></a>
     <?php endif; ?>
   </aside>
   <div class="indice-fundo" data-fechar-indice hidden></div>
@@ -157,19 +157,19 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
         get_template_part('parts/saber/publicados', null, ['itens' => $publicados['itens'], 'paginacao' => $publicados['paginacao'], 'links' => $publicados['links'], 'seta' => $seta]);
     }
     if ($aba = $vm->abaAtiva()) {
-        get_template_part('parts/saber/blocos', null, ['c' => $aba, 'seta' => $seta, 'titulo' => $aba['titulo'] ?? '', 'descricao' => $aba['descricao'] ?? '']);
+        get_template_part('parts/saber/blocos', null, ['c' => $aba, 'seta' => $seta, 'textos' => $textosBlocos, 'titulo' => $aba['titulo'] ?? '', 'descricao' => $aba['descricao'] ?? '']);
     }
-    get_template_part('parts/saber/blocos', null, ['c' => $vm->conteudo(), 'seta' => $seta]);
+    get_template_part('parts/saber/blocos', null, ['c' => $vm->conteudo(), 'seta' => $seta, 'textos' => $textosBlocos]);
 
     if ($vm->vazio()) : ?>
     <section class="bloco vazio" aria-labelledby="titulo-vazio">
-      <h2 id="titulo-vazio">Este acervo ainda está sendo organizado</h2>
-      <p>A comunidade <?php echo esc_html($povo['nome'] ?? ''); ?> está reunindo fotos, áudios, vídeos e documentos para esta seção. Os primeiros materiais aparecem aqui assim que passarem pela curadoria.</p>
+      <h2 id="titulo-vazio"><?php echo esc_html($vm->texto('acervo_vazio_titulo')); ?></h2>
+      <p><?php echo esc_html($vm->texto('acervo_vazio_apoio')); ?></p>
     </section>
     <?php endif; ?>
 
     <?php if ($cab['fonte'] !== '') : ?>
-    <p class="fonte">Conteúdo herdado do portal anterior. <a href="<?php echo esc_url($cab['fonte']); ?>" target="_blank" rel="noopener noreferrer">Ver página original<span class="sr"> (abre em nova aba)</span></a></p>
+    <p class="fonte"><?php echo esc_html($vm->texto('acervo_herdado')); ?> <a href="<?php echo esc_url($cab['fonte']); ?>" target="_blank" rel="noopener noreferrer">Ver página original<span class="sr">, abre em nova aba</span></a></p>
     <?php endif; ?>
     <?php endif; ?>
   </main>
@@ -180,13 +180,13 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
   <div class="grafismo grafismo-claro" aria-hidden="true"></div>
   <div class="colab-limite">
     <div>
-      <span class="etiqueta">Este portal é vivo</span>
-      <h2 id="titulo-colab">Guarde aqui a memória da sua família.</h2>
-      <p>Envie fotografias, áudios, vídeos ou documentos. Tudo passa pela curadoria da comunidade antes de ser publicado.</p>
+      <span class="etiqueta"><?php echo esc_html($vm->texto('colab_etiqueta')); ?></span>
+      <h2 id="titulo-colab"><?php echo esc_html($vm->texto('colab_titulo')); ?></h2>
+      <p><?php echo esc_html($vm->texto('colab_apoio')); ?></p>
     </div>
     <div class="colab-acoes">
-      <?php if ($links['envio']) : ?><a class="btn btn-primario" href="<?php echo esc_url($links['envio']); ?>">Enviar material ao acervo<?php echo $seta; ?></a><?php endif; ?>
-      <?php if ($links['solicitacao']) : ?><a class="btn btn-contorno-claro" href="<?php echo esc_url($links['solicitacao']); ?>">Pedir arquivo em alta resolução</a><?php endif; ?>
+      <?php if ($links['envio']) : ?><a class="btn btn-primario" href="<?php echo esc_url($links['envio']); ?>"><?php echo esc_html($vm->texto('acervo_enviar')); ?><?php echo $seta; ?></a><?php endif; ?>
+      <?php if ($links['solicitacao']) : ?><a class="btn btn-contorno-claro" href="<?php echo esc_url($links['solicitacao']); ?>"><?php echo esc_html($vm->texto('acervo_pedir')); ?></a><?php endif; ?>
     </div>
   </div>
 </section>
@@ -194,7 +194,10 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
 
 <footer class="rodape">
   <div class="rodape-limite">
-    <p><?php echo esc_html($vm->texto('rodape_texto')); ?></p>
+    <div>
+      <p><?php echo esc_html($vm->texto('rodape_texto')); ?></p>
+      <?php get_template_part('parts/rodape-contato', null, ['texto' => esc_html($vm->texto('rodape_contato'))]); ?>
+    </div>
     <nav aria-label="Rodapé">
       <?php foreach ($vm->rodape() as $l) : ?>
       <a href="<?php echo esc_url($l['url']); ?>"<?php echo !empty($l['externo']) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($l['titulo']); ?></a>
@@ -212,7 +215,7 @@ $seta = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor"
   <button class="lb-btn lb-ant" type="button" data-lb="-1" aria-label="Foto anterior"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>
   <button class="lb-btn lb-prox" type="button" data-lb="1" aria-label="Próxima foto"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button>
 </div>
-<script src="<?php echo esc_url($tema . 'assets/pagina-saber.js?v=' . filemtime(get_theme_file_path('assets/pagina-saber.js'))); ?>" defer></script>
+<script src="<?php echo esc_url(PortalSaberesTema\Recurso::url('assets/pagina-saber.js')); ?>" defer></script>
 <?php wp_footer(); ?>
 </body>
 </html>

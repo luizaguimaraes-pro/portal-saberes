@@ -38,7 +38,7 @@ final class NovaSenhaController extends ControladorConta
             return;
         }
         $this->tela(EstadoConta::NOVA);
-        $this->formulario(self::NONCE, NovaSenha::regras());
+        $this->formulario(self::NONCE, NovaSenha::regras(\PortalSaberes\Infrastructure\Config::sessao()->senhaMin));
         $this->estado->usuario = $usuario->user_login;
         if (!$this->ehPost()) {
             return;
@@ -47,7 +47,7 @@ final class NovaSenhaController extends ControladorConta
         if (!$this->postConfiavel($post, self::NONCE)) {
             return;
         }
-        $nova = NovaSenha::de($post, $usuario->user_login);
+        $nova = NovaSenha::de($post, $usuario->user_login, \PortalSaberes\Infrastructure\Config::sessao()->senhaMin);
         if ($erros = $nova->validar()) {
             $this->estado->erros = $erros;
             $this->falhaNosCampos();

@@ -17,9 +17,10 @@ final class ClamAv implements Antivirus
 
     public function __construct(private string $host, private int $porta, private int $segundos = 300) {}
 
-    public static function doAmbiente(): self
+    /** @param int $segundos quanto esperar a resposta: longo para examinar arquivos grandes, curto para só perguntar se está no ar */
+    public static function doAmbiente(int $segundos = 300): self
     {
-        return new self((string) (getenv('PS_CLAMAV_HOST') ?: 'clamav'), (int) (getenv('PS_CLAMAV_PORTA') ?: 3310));
+        return new self((string) (getenv('PS_CLAMAV_HOST') ?: 'clamav'), (int) (getenv('PS_CLAMAV_PORTA') ?: 3310), $segundos);
     }
 
     public function examinar(string $caminho): string

@@ -82,6 +82,25 @@ final class PedidoRepository
     }
 
     /** IP nunca vai para o banco em claro (LGPD): só um resumo com o sal da instalação. */
+    /**
+     * Apaga pedidos nas situações dadas, criados há mais de $dias dias (em toda a rede).
+     * @param list<string> $situacoes
+     * @return int quantos foram apagados
+     */
+    public function apagarConcluidosAntigos(int $dias, array $situacoes): int
+    {
+        global $wpdb;
+        $situacoes = array_values(array_intersect($situacoes, array_keys(self::ESTADOS)));
+        if ($dias < 1 || $situacoes === []) {
+            return 0;
+        }
+        $lista = implode(',', array_fill(0, count($situacoes), '%s'));
+        return (int) $wpdb->query($wpdb->prepare(
+            'DELETE FROM ' . Esquema::pedidos() . " WHERE estado IN ($lista) AND criado < (NOW() - INTERVAL %d DAY)",
+            ...[...$situacoes, $dias]
+        ));
+    }
+
     public static function resumoIp(): string
     {
         return hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), wp_salt('auth'));

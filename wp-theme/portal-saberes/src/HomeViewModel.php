@@ -56,6 +56,30 @@ final class HomeViewModel
         return $this->temPintura() ? Portal::paineis() : [];
     }
 
+    /**
+     * Dados que o script da pintura lê do bloco JSON da página:
+     * mesma fonte dos cards renderizados no servidor, sem PHP dentro do JS.
+     */
+    public function dadosDaCena(): array
+    {
+        $sessao = $this->sessao();
+        return [
+            'assets'   => trailingslashit(get_theme_file_uri('assets')),
+            'home'     => $this->home,
+            'saberes'  => $this->areas(),
+            'sessao'   => [
+                'logado' => $sessao['logado'], 'nome' => $sessao['nome'],
+                'urlEntrar' => $sessao['urlEntrar'], 'urlSair' => $sessao['urlSair'],
+                'rotuloEntrar' => $this->texto('botao_entrar'), 'rotuloSair' => $this->texto('botao_sair'),
+            ],
+            // Envio e pedido são telas do próprio portal; sem povo, sem botão
+            'links'    => !empty($this->povo['nome'])
+                ? ['envio' => \PortalSaberes\Http\EnviarController::url(), 'solicitacao' => \PortalSaberes\Http\PedirController::url()]
+                : (object) [],
+            'paineis'  => $this->paineis(),
+        ];
+    }
+
     public function povos(): array
     {
         return Portal::povos();

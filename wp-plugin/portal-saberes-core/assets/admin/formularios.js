@@ -289,7 +289,7 @@
   // ---- prévia: os mesmos componentes do site (campo, "Não informar", ajuda, seletor) ----
   function previa() {
     prev.replaceChildren(...estado.etapas.filter((e) => e.campos.length).map((e, i, arr) => h("fieldset", { class: "ps-fp-etapa" },
-      h("legend", {}, arr.length > 1 ? h("span", { class: "ps-fp-num" }, String(i + 1)) : null, e.titulo || "(sem título)"),
+      h("legend", {}, arr.length > 1 ? h("span", { class: "ps-fp-num" }, String(i + 1)) : null, e.titulo || "Sem título"),
       e.campos.map(previaCampo))));
   }
   const inerte = { tabindex: "-1", "aria-hidden": "true" };

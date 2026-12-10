@@ -23,7 +23,7 @@ return [
             'lingua'  => 'xok',   // ISO 639-3
             'lingua_nome' => 'Laklãnõ',
             // Resumo padrão (portal comum e SEO). Cada site pode reescrever em Configurações → Povo deste site.
-            'resumo'  => 'Memória, língua e território do povo Laklãnõ Xokleng, da Terra Indígena Laklãnõ, no Alto Vale do Itajaí (SC).',
+            'resumo'  => 'Memória, língua e território do povo Laklãnõ Xokleng, da Terra Indígena Laklãnõ, no Alto Vale do Itajaí, em Santa Catarina.',
             'pintura' => true,    // capa com a cena em aquarela
             'links'   => [
                 'portal_antigo' => 'https://portaldesabereslak.wixsite.com/portaldesaberes',
@@ -55,5 +55,16 @@ return [
         // Ajustáveis por ambiente no .env (PS_LOGIN_TENTATIVAS, PS_LOGIN_JANELA_MINUTOS)
         'tentativas' => (int) (getenv('PS_LOGIN_TENTATIVAS') ?: 5),
         'janela_minutos' => (int) (getenv('PS_LOGIN_JANELA_MINUTOS') ?: 15),
+        // Política de conteúdo (CSP) das páginas públicas: 'relatar' só avisa; 'bloquear' aplica (Domain/PoliticaConteudo)
+        'csp' => 'relatar',
     ],
+
+    // Sessão e senha (limites seguros em Domain/PoliticaSessao)
+    'sessao' => ['horas' => 48, 'dias_lembrar' => 14, 'senha_min' => 10, 'recuperacao_horas' => 24],
+
+    // Pedidos de material: por hora por conexão e dias que os concluídos ficam guardados (Domain/PoliticaPedidos)
+    'pedidos' => ['por_hora' => 5, 'guardar_dias' => 730],
+
+    // E-mail: vazio = envio padrão do servidor. A senha do servidor de e-mail fica só no .env (PS_SMTP_SENHA).
+    'email' => ['nome' => '', 'remetente' => '', 'servidor' => '', 'porta' => 587, 'seguranca' => 'tls', 'usuario' => ''],
 ];

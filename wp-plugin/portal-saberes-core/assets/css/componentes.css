@@ -100,6 +100,8 @@
 :is(html, body.ps-painel.ps-painel) .campo textarea:not(.ps-editor-titulo) { min-height: 110px; line-height: 1.55; resize: vertical; }
 :is(html, body.ps-painel.ps-painel) .campo :is(input, textarea:not(.ps-editor-titulo)):hover { border-color: rgba(24, 22, 19, .4); }
 :is(html, body.ps-painel.ps-painel) .campo :is(input:not([type="checkbox"]):not([type="radio"]), textarea:not(.ps-editor-titulo)):focus { outline: none; border-color: var(--pc-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); background-color: #fff; }
+/* O atributo hidden vence o display das regras acima (ex.: o textarea que guarda o HTML do editor de texto). */
+:is(html, body.ps-painel.ps-painel) .campo :is(input, textarea)[hidden][hidden] { display: none; }
 :is(html, body.ps-painel.ps-painel) .campo.valido :is(input:not([type="checkbox"]):not([type="radio"]), textarea) { border-color: var(--pc-ok); }
 :is(html, body.ps-painel.ps-painel) .lista-caixa:not(.compacta) > .lista-botao, :is(html, body.ps-painel.ps-painel.ps-painel) .lista-caixa:not(.compacta) > select:not(.lista-nativa) { border-radius: var(--pc-raio-campo); border-color: rgba(24, 22, 19, .22); background-color: #fff; min-height: 48px; font-size: 16px; }
 
@@ -197,3 +199,12 @@
 @keyframes pc-fundo-entra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ps-dialogo, .ps-dialogo::backdrop { animation: none; } }
 @media (max-width: 480px) { .ps-dialogo-acoes button { flex: 1; } }
+
+/* Campo de senha: botão Mostrar dentro da borda e aviso de Caps Lock (telas de conta e painel) */
+.campo-aviso { color: #7A5A12; font-size: 14px; font-weight: 600; }
+.senha-caixa { position: relative; }
+:is(html, body.ps-painel.ps-painel) .campo .senha-caixa input[type] { padding-right: 100px; }
+.ver-senha { position: absolute; right: 4px; top: 50%; translate: 0 -50%; min-height: 42px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--pc-cinza); background: none; border: 0; border-radius: var(--pc-raio); cursor: pointer; }
+.ver-senha:hover { color: var(--pc-tinta); background: var(--pc-papel-2); }
+.ver-senha:focus-visible { outline: 2px solid var(--pc-urucum); outline-offset: 2px; }
+.senha-caixa input:disabled + .ver-senha { display: none; }

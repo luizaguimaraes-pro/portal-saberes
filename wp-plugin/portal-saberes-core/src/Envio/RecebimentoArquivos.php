@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace PortalSaberes\Envio;
 
 use PortalSaberes\Domain\Arquivo\InspetorArquivo;
-use PortalSaberes\Domain\Arquivo\TipoArquivo;
+use PortalSaberes\Domain\Arquivo\PoliticaEnvio;
 use PortalSaberes\Infrastructure\ArquivoRepository;
 use PortalSaberes\Infrastructure\ImagemSegura;
 use PortalSaberes\Infrastructure\Quarentena;
@@ -19,8 +19,6 @@ use PortalSaberes\Infrastructure\Quarentena;
 final class RecebimentoArquivos
 {
     public const PARTE = 4 * 1024 * 1024;
-    public const MAX_DIA = 40;
-    public const MAX_BYTES_DIA = 4 * 1024 * 1024 * 1024;
     public const MAX_SIMULTANEOS = 10;
 
     public function __construct(
@@ -28,6 +26,7 @@ final class RecebimentoArquivos
         private Quarentena $quarentena,
         private InspetorArquivo $inspetor,
         private ImagemSegura $imagens,
+        private PoliticaEnvio $politica,
     ) {}
 
     /** @return array{codigo?:string,parte?:int,erro?:string,status:int} */
@@ -37,11 +36,12 @@ final class RecebimentoArquivos
         if ($motivo = InspetorArquivo::nome($nome)) {
             return ['erro' => $motivo, 'status' => 422];
         }
-        if ($tamanho < 1 || $tamanho > TipoArquivo::maiorLimite()) {
-            return ['erro' => 'Arquivos podem ter até ' . intdiv(TipoArquivo::maiorLimite(), 1024 * 1024) . ' MB.', 'status' => 422];
+        $teto = $this->politica->maiorLimite();
+        if ($tamanho < 1 || $tamanho > $teto) {
+            return ['erro' => 'Arquivos podem ter até ' . intdiv($teto, 1024 * 1024) . ' MB.', 'status' => 422];
         }
         [$n, $bytes] = $this->arquivos->cota($usuarioId);
-        if ($n >= self::MAX_DIA || $bytes + $tamanho > self::MAX_BYTES_DIA) {
+        if ($n >= $this->politica->arquivosDia || $bytes + $tamanho > $this->politica->bytesDia()) {
             return ['erro' => 'Você chegou ao limite de envios de hoje. Tente de novo amanhã ou fale com a curadoria.', 'status' => 429];
         }
         if ($this->arquivos->recebendo($usuarioId) >= self::MAX_SIMULTANEOS) {

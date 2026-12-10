@@ -21,6 +21,25 @@ final class ConteudoPadrao
         'faq_titulo'       => 'Perguntas sobre o portal',
         'marca'            => 'Saberes {povo}',
         'rodape_texto'     => 'Projeto realizado com a comunidade {povo}.',
+        'rodape_contato'   => 'Fale com a curadoria:',
+        // Capa: atalho e texto da raiz da pintura
+        'capa_explorar'      => 'Explorar todas as seções',
+        'capa_raiz_apoio'    => 'Memórias reservadas da comunidade',
+        // Páginas do acervo (cada saber)
+        'acervo_enviar'      => 'Enviar material ao acervo',
+        'acervo_pedir'       => 'Pedir arquivo em alta resolução',
+        'acervo_vazio_titulo'=> 'Este acervo ainda está sendo organizado',
+        'acervo_vazio_apoio' => 'A comunidade {povo} está reunindo fotos, áudios, vídeos e documentos para esta seção. Os primeiros materiais aparecem aqui assim que passarem pela curadoria.',
+        'acervo_herdado'     => 'Conteúdo herdado do portal anterior.',
+        'acervo_videos'      => 'Para ver e ouvir',
+        'acervo_mapa_legenda'=> 'Mapa desenhado à mão do território.',
+        'colab_etiqueta'     => 'Este portal é vivo',
+        'colab_titulo'       => 'Guarde aqui a memória da sua família.',
+        'colab_apoio'        => 'Envie fotografias, áudios, vídeos ou documentos. Tudo passa pela curadoria da comunidade antes de ser publicado.',
+        // Página não encontrada
+        'erro404_titulo'     => 'Este galho não foi encontrado',
+        'erro404_apoio'      => 'A página que você procurou pode ter mudado de endereço ou ainda está em revisão pela comunidade.',
+        'erro404_voltar'     => 'Voltar para a árvore',
         'botao_entrar'     => 'Entrar',
         'botao_sair'       => 'Sair',
         // Portal comum (site principal da rede)
@@ -114,6 +133,7 @@ final class ConteudoPadrao
     /** Ajustes que só valem para um povo (conteúdo original de cada acervo). */
     private const POR_POVO = [
         'xokleng' => [
+            'acervo_mapa_legenda' => 'Mapa desenhado à mão. Legenda: estradas principais, rios, escola (EIEB Laklãnõ) e bifurcações de estradas.',
             'hero_subtitulo'   => 'Saberes Laklãnõ-Xokleng',
             'revelacao_lingua' => 'Mẽ a ka mũ te u tẽ',
             'revelacao_apoio'  => 'Memória viva dos povos Laklãnõ, Guarani e Kaingang na Terra Indígena Laklãnõ',
@@ -123,10 +143,31 @@ final class ConteudoPadrao
 
     public const CHAVES = [
         'hero_titulo', 'hero_subtitulo', 'botao_entrar', 'botao_sair', 'secoes_etiqueta', 'secoes_titulo', 'secoes_apoio',
-        'revelacao_titulo', 'revelacao_lingua', 'revelacao_apoio', 'faq_titulo', 'marca', 'rodape_texto',
+        'revelacao_titulo', 'revelacao_lingua', 'revelacao_apoio', 'faq_titulo', 'marca', 'rodape_texto', 'rodape_contato',
     ];
 
     /** Telas de conta: chave => rótulo no Personalizar (seção "Página de entrada", em todos os sites). */
+    /** Aparência → Personalizar → "Páginas do acervo" (sites de povo) e "Página não encontrada" (todos). */
+    public const CHAVES_ACERVO = [
+        'capa_explorar' => 'Capa: atalho para todas as seções',
+        'capa_raiz_apoio' => 'Capa: texto da raiz na pintura',
+        'acervo_enviar' => 'Botão de enviar material',
+        'acervo_pedir' => 'Botão de pedir arquivo',
+        'acervo_vazio_titulo' => 'Seção sem material: título',
+        'acervo_vazio_apoio' => 'Seção sem material: texto',
+        'acervo_herdado' => 'Aviso de conteúdo do portal anterior',
+        'acervo_videos' => 'Título dos vídeos',
+        'acervo_mapa_legenda' => 'Legenda do mapa',
+        'colab_etiqueta' => 'Chamada para colaborar: etiqueta',
+        'colab_titulo' => 'Chamada para colaborar: título',
+        'colab_apoio' => 'Chamada para colaborar: texto',
+    ];
+    public const CHAVES_404 = [
+        'erro404_titulo' => 'Título',
+        'erro404_apoio' => 'Texto',
+        'erro404_voltar' => 'Botão de voltar',
+    ];
+
     public const CHAVES_CONTA = [
         'conta_etiqueta' => 'Etiqueta acima dos títulos',
         'entrar_titulo' => 'Entrar: título',

@@ -25,9 +25,9 @@ $modos = ['area' => 'Foto da área do link', 'retrato' => 'Retrato desenhado', '
   <p><label><strong>Chamada acima das imagens</strong>
     <input type="text" name="ps_chamada" value="<?php echo esc_attr($dados['chamada']); ?>"></label></p>
 
-  <strong>Itens (até <?php echo (int) $max; ?>; deixe o nome vazio para remover)</strong>
+  <strong>Itens: até <?php echo (int) $max; ?>. Deixe o nome vazio para remover</strong>
   <table class="ps-itens">
-    <thead><tr><th style="width:4%">#</th><th style="width:24%">Nome</th><th style="width:24%">Link</th><th style="width:18%">Imagem</th><th>Imagem própria (URL)</th></tr></thead>
+    <thead><tr><th style="width:4%">#</th><th style="width:24%">Nome</th><th style="width:24%">Link</th><th style="width:18%">Imagem</th><th>Link da imagem própria</th></tr></thead>
     <tbody>
     <?php for ($i = 0; $i < $max; $i++) :
         $it = $dados['itens'][$i] ?? ['nome' => '', 'link' => '', 'modo' => 'area', 'imagem' => ''];
@@ -42,7 +42,7 @@ $modos = ['area' => 'Foto da área do link', 'retrato' => 'Retrato desenhado', '
           <?php endforeach; ?>
         </select></td>
         <td><span class="ps-img">
-          <input type="url" id="ps-img-<?php echo (int) $i; ?>" name="<?php echo esc_attr($base); ?>[imagem]" value="<?php echo esc_attr($it['imagem']); ?>" aria-label="URL da imagem do item <?php echo (int) $i + 1; ?>">
+          <input type="url" id="ps-img-<?php echo (int) $i; ?>" name="<?php echo esc_attr($base); ?>[imagem]" value="<?php echo esc_attr($it['imagem']); ?>" aria-label="Link da imagem do item <?php echo (int) $i + 1; ?>">
           <button type="button" class="button" data-ps-escolher="ps-img-<?php echo (int) $i; ?>">Escolher</button>
         </span></td>
       </tr>

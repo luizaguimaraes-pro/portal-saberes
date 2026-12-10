@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace PortalSaberes\Admin;
 
-use PortalSaberes\Apresentacao\Ajuda;
-use PortalSaberes\Apresentacao\NaoInformar;
+use PortalSaberes\Apresentacao\CampoPainel;
+use PortalSaberes\Apresentacao\Visao;
 use PortalSaberes\Domain\AreaMeta;
 use PortalSaberes\Domain\Conteudo\EdicaoArea;
 use PortalSaberes\Domain\Formulario\Regra;
@@ -21,7 +21,7 @@ use PortalSaberes\Registrable;
  * - editar: tela própria (term.php leva para ela);
  * - excluir: confirmação que explica o que acontece;
  * - sem edição rápida (gravaria sem validação).
- * Rótulo, capa e cartão claro (AreaMeta) ficam no mesmo formulário.
+ * Rótulo, capa e cartão claro (AreaMeta) ficam no mesmo formulário. HTML em views/admin/areas/ e views/admin/_excluir.php.
  * A capa sobe pela esteira segura (envio.js: quarentena + antivírus) e só aceita imagem.
  */
 final class AreasDoAcervo implements Registrable
@@ -112,22 +112,18 @@ final class AreasDoAcervo implements Registrable
 
     public function tela(): void
     {
+        $cap = get_taxonomy(self::TAX)->cap;
         if (($_GET['acao'] ?? '') === 'nova') {
-            if (!current_user_can(get_taxonomy(self::TAX)->cap->edit_terms)) {
+            if (!current_user_can($cap->edit_terms)) {
                 wp_die('Você não pode criar áreas.', 403);
             }
-            [$erros, $v] = $this->devolucao(0);
-            echo '<div class="wrap ps-editor ps-area">';
-            $this->trilha(['Nova área']);
-            $this->formulario(null, $erros, $v);
-            echo '</div>';
+            $this->telaFormulario(null);
             return;
         }
         $termo = get_term((int) ($_GET['id'] ?? 0), self::TAX);
         if (!$termo instanceof \WP_Term) {
             wp_die('Área não encontrada.', 404);
         }
-        $cap = get_taxonomy(self::TAX)->cap;
         if (($_GET['acao'] ?? '') === 'excluir') {
             if (!current_user_can($cap->delete_terms)) {
                 wp_die('Você não pode excluir áreas.', 403);
@@ -138,157 +134,90 @@ final class AreasDoAcervo implements Registrable
         if (!current_user_can($cap->edit_terms)) {
             wp_die('Você não pode editar áreas.', 403);
         }
-        [$erros, $v] = $this->devolucao($termo->term_id);
-        echo '<div class="wrap ps-editor ps-area">';
-        $this->trilha([$termo->name]);
-        if (isset($_GET['feito']) && !$erros) {
-            echo '<div class="ps-alerta ps-alerta-ok" role="status"><div class="alerta-corpo"><strong class="alerta-titulo">Área salva.</strong></div></div>';
-        }
-        $this->formulario($termo, $erros, $v);
-        echo '</div>';
+        $this->telaFormulario($termo);
     }
 
     private function telaExcluir(\WP_Term $termo): void
     {
         $filhas = count(get_term_children($termo->term_id, self::TAX) ?: []);
-        echo '<div class="wrap ps-editor ps-excluir">';
-        $this->trilha([[$termo->name, self::url(['id' => $termo->term_id])], 'Excluir']);
-        echo '<section class="ps-cartao ps-excluir-cartao"><span class="ps-excluir-icone" aria-hidden="true">!</span>';
-        printf('<h1>Excluir a área “%s”?</h1><ul class="ps-excluir-lista">', esc_html($termo->name));
-        echo '<li>A área sai do site e dos filtros do acervo. Não dá para desfazer.</li>';
+        $itens = ['A área sai do site e dos filtros do acervo. Não dá para desfazer.'];
         if ($termo->count) {
-            printf('<li>%s ficam sem esta área, mas continuam no acervo.</li>', esc_html(sprintf(_n('%d conteúdo', '%d conteúdos', (int) $termo->count), (int) $termo->count)));
+            $itens[] = sprintf(_n('%d conteúdo', '%d conteúdos', (int) $termo->count), (int) $termo->count) . ' ficam sem esta área, mas continuam no acervo.';
         }
         if ($filhas) {
-            printf('<li>%s passam para a área de cima.</li>', esc_html(sprintf(_n('%d subárea', '%d subáreas', $filhas), $filhas)));
+            $itens[] = sprintf(_n('%d subárea', '%d subáreas', $filhas), $filhas) . ' passam para a área de cima.';
         }
-        echo '</ul>';
-        printf('<form method="post" action="%s">', esc_url(admin_url('admin-post.php')));
-        wp_nonce_field(self::NONCE . 'excluir_' . $termo->term_id, '_ps_area');
-        printf('<input type="hidden" name="action" value="ps_area_excluir"><input type="hidden" name="id" value="%d">', $termo->term_id);
-        $voltar = ($_GET['de'] ?? '') === 'lista' ? $this->lista() : self::url(['id' => $termo->term_id]);
-        printf('<div class="ps-acoes"><button class="button ps-botao-perigo" type="submit">Excluir área</button><a class="button" href="%s">Cancelar</a></div></form></section></div>', esc_url($voltar));
+        Visao::mostrar('_excluir', [
+            'trilha' => $this->trilha([[$termo->name, self::url(['id' => $termo->term_id])], ['Excluir', '']]),
+            'titulo' => sprintf('Excluir a área “%s”?', $termo->name),
+            'itens' => $itens,
+            'acao' => 'ps_area_excluir',
+            'nonce' => self::NONCE . 'excluir_' . $termo->term_id,
+            'campoNonce' => '_ps_area',
+            'ocultos' => ['id' => $termo->term_id],
+            'botao' => 'Excluir área',
+            'voltar' => ($_GET['de'] ?? '') === 'lista' ? $this->lista() : self::url(['id' => $termo->term_id]),
+        ]);
     }
 
-    /** @param list<string|array{0:string,1:string}> $itens */
-    private function trilha(array $itens): void
+    /**
+     * Painel › Áreas › ... O último item é a página atual (sem link).
+     * @param list<array{0:string,1:string}> $itens [texto, endereço]
+     * @return list<array{0:string,1:string}>
+     */
+    private function trilha(array $itens): array
     {
-        $todos = [['Painel', admin_url()], [(string) get_taxonomy(self::TAX)->labels->name, $this->lista()], ...$itens];
-        echo '<nav class="ps-trilha" aria-label="Você está em"><ol>';
-        foreach ($todos as $i => $item) {
-            [$texto, $url] = is_array($item) ? $item : [$item, ''];
-            echo $i === count($todos) - 1 || $url === ''
-                ? '<li><span aria-current="page">' . esc_html(wp_html_excerpt($texto, 60, '…')) . '</span></li>'
-                : '<li><a href="' . esc_url($url) . '">' . esc_html($texto) . '</a></li>';
-        }
-        echo '</ol></nav>';
+        return [['Painel', admin_url()], [(string) get_taxonomy(self::TAX)->labels->name, $this->lista()], ...$itens];
     }
 
-    /** Formulário de criar (termo null, na lista) ou editar (duas colunas: dados | cartão e ações). */
-    private function formulario(?\WP_Term $t, array $erros, array $v): void
+    /** Prepara criar (termo null) ou editar; o HTML fica em views/admin/areas/formulario.php. */
+    private function telaFormulario(?\WP_Term $t): void
     {
         $id = $t?->term_id ?? 0;
+        [$erros, $v] = $this->devolucao($id);
         $voltou = $v !== [];
         $atual = [
             'nome' => $t?->name ?? '', 'endereco' => $t?->slug ?? '', 'pai' => (string) ($t?->parent ?? 0), 'descricao' => $t?->description ?? '',
             'rotulo' => $t ? (string) get_term_meta($id, AreaMeta::ROTULO, true) : '', 'capa' => $t ? (string) get_term_meta($id, AreaMeta::CAPA, true) : '',
             'claro' => $t && get_term_meta($id, AreaMeta::CLARO, true) ? '1' : '',
         ];
-        $c = new class($erros, $voltou ? $v : $atual, $voltou ? static fn(string $n): bool => Regra::recusado($v, $n) : static fn(string $n): bool => $t !== null && $atual[$n] === '') {
-            public function __construct(public array $erros, public array $val, public \Closure $recusado) {}
-            public function val(string $n): string { return is_scalar($this->val[$n] ?? null) ? (string) $this->val[$n] : ''; }
-            public function attrs(string $n): string
-            {
-                return sprintf(' id="%1$s" name="%1$s" aria-describedby="%2$s erro-%1$s"%3$s', esc_attr($n), esc_attr(Ajuda::id($n)), isset($this->erros[$n]) ? ' aria-invalid="true"' : '');
-            }
-            public function campo(string $n, string $rotulo, string $controle, string $ajuda, string $exemplo, bool $opcional, string $classe = ''): void
-            {
-                $erro = (string) ($this->erros[$n] ?? '');
-                printf('<div class="campo%s%s"><div class="campo-linha"><label for="%s">%s</label>%s</div>%s%s<p class="campo-erro" id="erro-%s">%s</p></div>',
-                    $classe !== '' ? ' ' . $classe : '', $erro !== '' ? ' com-erro' : '', esc_attr($n), esc_html($rotulo),
-                    $opcional ? NaoInformar::html($n, ($this->recusado)($n)) : '', $controle, Ajuda::html($n, $ajuda, $exemplo), esc_attr($n), esc_html($erro));
-            }
-        };
+        // Já salvo sem o campo opcional = "Não informar" marcado; na volta com erro, vale o que a pessoa marcou
+        $recusado = $voltou ? static fn(string $n): bool => Regra::recusado($v, $n) : static fn(string $n): bool => $t !== null && $atual[$n] === '';
+        // A área-mãe não pode ser a própria área nem uma de suas subáreas
+        $fora = $t ? [$t->term_id, ...array_map('intval', get_term_children($t->term_id, self::TAX) ?: [])] : [];
+        $podeExcluir = $t && current_user_can(get_taxonomy(self::TAX)->cap->delete_terms);
 
-        printf('<form method="post" action="%s" class="ps-area-form form-conta%s" data-form-conta data-regras="%s" novalidate>',
-            esc_url(admin_url('admin-post.php')), ' ps-area-editar', esc_attr(wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE)));
-        wp_nonce_field(self::NONCE . $id, '_ps_area');
-        printf('<input type="hidden" name="action" value="ps_area_salvar"><input type="hidden" name="id" value="%d">', $id);
-        $geral = (string) ($erros['geral'] ?? '');
-        printf('<div class="aviso-erro ps-alerta" id="erro-geral" role="alert" tabindex="-1"%s>%s</div>', $geral === '' ? ' hidden' : '',
-            $geral === '' ? '' : '<div class="alerta-corpo"><strong class="alerta-titulo">' . esc_html($geral) . '</strong></div>');
-
-        echo '<div class="ps-editor-grade"><div class="ps-editor-principal"><section class="ps-cartao ps-area-dados"><h2>Dados da área</h2>';
-        $this->camposDados($c, $t);
-        echo '</section></div><aside class="ps-editor-lado">';
-        printf('<section class="ps-cartao ps-situacao"><h2>%s</h2>', $t ? 'Salvar' : 'Criar');
-        if ($t) {
-            printf('<p class="ps-area-link"><a href="%s" target="_blank" rel="noopener">Ver no site<span class="screen-reader-text"> (abre em nova aba)</span></a></p>', esc_url(home_url('/saberes/' . $t->slug . '/')));
-        }
-        printf('<div class="ps-acoes"><button class="button button-primary" type="submit" data-rotulo-enviando="Salvando…">%s</button></div>', $t ? 'Salvar área' : 'Criar área');
-        if ($t && current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
-            printf('<p class="ps-lixeira"><a href="%s">Excluir área</a></p>', esc_url(self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor'])));
-        } elseif (!$t) {
-            printf('<p class="ps-lixeira ps-cancelar"><a href="%s">Cancelar</a></p>', esc_url($this->lista()));
-        }
-        echo '</section><section class="ps-cartao ps-area-cartao"><h2>Cartão na página inicial</h2>';
-        $this->camposCartao($c, $atual['capa']);
-        echo '</section></aside></div>';
-        echo '</form>';
+        Visao::mostrar('areas/formulario', [
+            'trilha' => $this->trilha([[$t ? $t->name : 'Nova área', '']]),
+            'c' => new CampoPainel($erros, $voltou ? $v : $atual, $recusado),
+            'editando' => $t !== null,
+            'id' => $id,
+            'nonce' => self::NONCE . $id,
+            'regras' => (string) wp_json_encode((object) EdicaoArea::regrasNavegador(), JSON_UNESCAPED_UNICODE),
+            'sucesso' => $t && isset($_GET['feito']) && !$erros ? 'Área salva.' : '',
+            'pais' => get_terms(['taxonomy' => self::TAX, 'hide_empty' => false, 'exclude' => $fora, 'orderby' => 'name']) ?: [],
+            'urlVer' => $t ? home_url('/saberes/' . $t->slug . '/') : '',
+            'urlExcluir' => $podeExcluir ? self::url(['id' => $id, 'acao' => 'excluir', 'de' => 'editor']) : '',
+            'urlCancelar' => $t ? '' : $this->lista(),
+            'urlCapa' => AreaRepository::url($atual['capa']),
+            'envio' => $this->envioCapa(),
+        ]);
     }
 
-    private function camposDados(object $c, ?\WP_Term $t): void
+    /** Envio da capa pela esteira segura, só imagem; null fora de um povo (imagens novas só no painel do povo). */
+    private function envioCapa(): ?array
     {
-        $c->campo('nome', 'Nome', sprintf('<input type="text"%s value="%s" maxlength="60" required autocomplete="off" placeholder="Informe o nome da área">', $c->attrs('nome'), esc_attr($c->val('nome'))),
-            'Como a área aparece no site: no cartão da página inicial, no título da página da área e nos filtros do acervo.', 'Cantos e danças', false, 'ps-medio');
-        $c->campo('endereco', 'Endereço da página', sprintf('<div class="ps-endereco"><span aria-hidden="true">/saberes/</span><input type="text"%s value="%s" maxlength="60" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Informe o endereço"></div>', $c->attrs('endereco'), esc_attr($c->val('endereco'))),
-            'Parte final do link da página da área. Se não informar, ele é criado a partir do nome.', 'cantos-e-dancas', true, 'ps-medio');
-        $opcoes = '<option value="0">Nenhuma (área principal)</option>';
-        $excluir = $t ? [$t->term_id, ...array_map('intval', get_term_children($t->term_id, self::TAX) ?: [])] : [];
-        foreach (get_terms(['taxonomy' => self::TAX, 'hide_empty' => false, 'exclude' => $excluir, 'orderby' => 'name']) ?: [] as $p) {
-            $opcoes .= sprintf('<option value="%d"%s>%s</option>', $p->term_id, selected($c->val('pai'), (string) $p->term_id, false), esc_html($p->name));
+        if ($this->povos->atual() === null) {
+            return null;
         }
-        $c->campo('pai', 'Área-mãe', sprintf('<div class="lista-caixa"><select%s>%s</select></div>', $c->attrs('pai'), $opcoes),
-            'Use para organizar um subtema dentro de uma área maior. Para uma área principal, deixe “Nenhuma”.', 'Artesanato dentro de Arte', false, 'ps-medio');
-        $c->campo('descricao', 'Descrição', sprintf('<textarea%s rows="4" maxlength="600" placeholder="Informe a descrição">%s</textarea>', $c->attrs('descricao'), esc_textarea($c->val('descricao'))),
-            'Texto de apresentação mostrado na página da área, abaixo do título.', 'Acampamentos antigos no Vale do Itajaí, contados pelos anciãos e por pesquisas arqueológicas.', true);
-    }
-
-    /** Rótulo, capa (envio seguro, só imagem) e cartão claro, com a prévia do cartão. */
-    private function camposCartao(object $c, string $capaAtual): void
-    {
-        $urlCapa = AreaRepository::url($capaAtual);
-        printf('<figure class="ps-previa-cartao%s" data-previa aria-hidden="true"><span class="previa-imagem"%s></span><figcaption><span class="previa-rotulo">%s</span><strong class="previa-nome">%s</strong></figcaption></figure>',
-            $c->val('claro') === '1' ? ' claro' : '', $urlCapa !== '' ? ' style="background-image:url(' . esc_url($urlCapa) . ')"' : '',
-            esc_html($c->val('rotulo')), esc_html($c->val('nome') ?: 'Nome da área'));
-        $c->campo('rotulo', 'Rótulo', sprintf('<input type="text"%s value="%s" maxlength="40" autocomplete="off" placeholder="Informe o rótulo">', $c->attrs('rotulo'), esc_attr($c->val('rotulo'))),
-            'Palavra curta que aparece no topo do cartão da área.', 'Alimentação tradicional', true);
-
-        $erro = (string) ($c->erros['capa'] ?? '');
-        printf('<div class="campo campo-arquivos ps-capa%s" data-tem-capa="%d"', $erro !== '' ? ' com-erro' : '', $urlCapa !== '' ? 1 : 0);
-        $podeEnviar = $this->povos->atual() !== null;
-        if ($podeEnviar) {
-            $x = EnvioArquivosRest::configNavegador(1);
-            $ext = array_keys(array_filter($x['extensoes'], static fn(string $tipo): bool => $tipo === 'imagem'));
-            $cfg = ['minimo' => 0, 'max' => 1, 'campo' => 'capa', 'api' => $x['api'], 'nonce' => $x['apiNonce'], 'parte' => $x['parte'],
-                'extensoes' => array_fill_keys($ext, 'imagem'), 'limites' => ['imagem' => $x['limites']['imagem']], 'recusaTipo' => 'A capa precisa ser uma imagem JPG, PNG ou WebP.'];
-            printf(' data-envio="%s"', esc_attr(wp_json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
-        }
-        printf('><div class="campo-linha"><label for="capa-arquivo">Imagem de capa</label>%s</div>', NaoInformar::html('capa', ($c->recusado)('capa')));
-        if ($podeEnviar) {
-            $mb = (int) EnvioArquivosRest::configNavegador(1)['limites']['imagem']['mb'];
-            printf('<label class="soltar" for="capa-arquivo"><span class="soltar-texto"><strong>%s</strong> ou arraste para cá</span><span class="soltar-limites"><span>JPG, PNG ou WebP até %d MB</span></span></label>',
-                $urlCapa !== '' ? 'Trocar imagem' : 'Escolher imagem', $mb);
-            printf('<input class="seletor" id="capa-arquivo" type="file" accept="%s" aria-describedby="%s erro-capa" data-seletor><ul class="fichas" data-fichas aria-live="polite"></ul>',
-                esc_attr('.' . implode(',.', array_keys($cfg['extensoes']))), esc_attr(Ajuda::id('capa')));
-        } else {
-            echo '<p class="campo-dica" id="capa-arquivo">Imagens novas são enviadas no painel do povo.</p>';
-        }
-        echo Ajuda::html('capa', 'Foto de fundo do cartão. Prefira imagens horizontais e nítidas. Toda imagem passa pelo antivírus antes de ser aceita.', 'foto da aldeia em 1600 × 900 pixels');
-        printf('<p class="campo-erro" id="erro-capa" data-erro-arquivos>%s</p></div>', esc_html($erro));
-
-        printf('<div class="campo"><label class="ps-claro"><input type="checkbox" name="claro" value="1"%s><span><strong>Cartão claro</strong><small>Para imagens claras, como mapas: o texto do cartão fica escuro.</small></span></label></div>',
-            checked($c->val('claro'), '1', false));
+        $x = EnvioArquivosRest::configNavegador(1);
+        $ext = array_keys(array_filter($x['extensoes'], static fn(string $tipo): bool => $tipo === 'imagem'));
+        return [
+            'config' => ['minimo' => 0, 'max' => 1, 'campo' => 'capa', 'api' => $x['api'], 'nonce' => $x['apiNonce'], 'parte' => $x['parte'],
+                'extensoes' => array_fill_keys($ext, 'imagem'), 'limites' => ['imagem' => $x['limites']['imagem']], 'recusaTipo' => 'A capa precisa ser uma imagem JPG, PNG ou WebP.'],
+            'aceita' => '.' . implode(',.', $ext),
+            'mb' => (int) $x['limites']['imagem']['mb'],
+        ];
     }
 
     /** Miniatura da capa na lista (ou a inicial do nome, quando não há capa). */
@@ -310,7 +239,7 @@ final class AreasDoAcervo implements Registrable
     {
         $nome = esc_html($t->name);
         $saida = ['editar' => sprintf('<a class="ps-acao" href="%s">Editar<span class="screen-reader-text"> %s</span></a>', esc_url(self::url(['id' => $t->term_id])), $nome),
-            'ver' => sprintf('<a class="ps-acao" href="%s" target="_blank" rel="noopener">Ver no site<span class="screen-reader-text"> %s (abre em nova aba)</span></a>', esc_url(home_url('/saberes/' . $t->slug . '/')), $nome)];
+            'ver' => sprintf('<a class="ps-acao" href="%s" target="_blank" rel="noopener">Ver no site<span class="screen-reader-text"> %s, abre em nova aba</span></a>', esc_url(home_url('/saberes/' . $t->slug . '/')), $nome)];
         if (current_user_can(get_taxonomy(self::TAX)->cap->delete_terms)) {
             $saida['excluir'] = sprintf('<a class="ps-acao ps-acao-perigo" href="%s">Excluir<span class="screen-reader-text"> %s</span></a>', esc_url(self::url(['id' => $t->term_id, 'acao' => 'excluir', 'de' => 'lista'])), $nome);
         }

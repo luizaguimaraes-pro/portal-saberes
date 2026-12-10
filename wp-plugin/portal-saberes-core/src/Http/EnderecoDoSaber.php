@@ -60,7 +60,7 @@ final class EnderecoDoSaber implements Registrable
         }
         // O cartão fica na página da lista em que o saber aparece
         $pagina = $post->post_status === 'publish'
-            ? \PortalSaberes\Domain\Paginacao::paginaDaPosicao((new \PortalSaberes\Infrastructure\SaberRepository())->posicaoNaArea($post, $area->slug), \PortalSaberes\Portal::POR_PAGINA)
+            ? \PortalSaberes\Domain\Paginacao::paginaDaPosicao((new \PortalSaberes\Infrastructure\SaberRepository())->posicaoNaArea($post, $area->slug), \PortalSaberes\Portal::porPagina())
             : 1;
         return home_url('/saberes/' . $area->slug . '/' . ($pagina > 1 ? 'pagina/' . $pagina . '/' : '')) . '#' . self::ancora($post);
     }

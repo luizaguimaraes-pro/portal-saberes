@@ -27,7 +27,7 @@ $links = (array) ($args['links'] ?? []);
       <span class="meta"><?php echo esc_html($it['tipo']); ?></span>
       <h3><?php echo esc_html($it['titulo']); ?></h3>
       <?php if (!empty($it['descricao'])) : ?><p><?php echo esc_html($it['descricao']); ?></p><?php endif; ?>
-      <?php if (!empty($it['pdfUrl'])) : ?><a class="ler" href="<?php echo esc_url($it['pdfUrl']); ?>" target="_blank" rel="noopener noreferrer">Abrir PDF<?php echo $seta; ?><span class="sr"> (abre em nova aba)</span></a><?php endif; ?>
+      <?php if (!empty($it['pdfUrl'])) : ?><a class="ler" href="<?php echo esc_url($it['pdfUrl']); ?>" target="_blank" rel="noopener noreferrer">Abrir PDF<?php echo $seta; ?><span class="sr">, abre em nova aba</span></a><?php endif; ?>
     </article>
     <?php endforeach; ?>
   </div>

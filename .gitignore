@@ -11,5 +11,7 @@
 # Pacotes gerados por scripts/empacotar.sh
 /dist/
 
-# Variáveis de ambiente locais (segredos)
+# Variáveis de ambiente locais (segredos) e cópias feitas por scripts/regenerar-segredos.sh
 .env
+.env.*
+!.env.example

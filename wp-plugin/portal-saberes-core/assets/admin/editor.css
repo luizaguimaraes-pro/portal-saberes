@@ -12,7 +12,7 @@ body.ps-painel.ps-painel .ps-trilha a:focus-visible { outline: 2px solid var(--p
 body.ps-painel.ps-painel .ps-trilha [aria-current="page"] { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid rgba(24, 22, 19, .12); color: var(--ps-tinta);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42ch; }
 body.ps-painel.ps-painel .ps-editor-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
-body.ps-painel.ps-painel .ps-editor-principal { display: grid; gap: 28px; min-width: 0; }
+body.ps-painel.ps-painel .ps-editor-principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
 /* Coluna lateral acompanha a rolagem da página, sem rolagem própria.
    Mais alta que a tela: coluna-fixa.js ajusta o "top" para ela grudar pelo pé. */
 body.ps-painel.ps-painel .ps-editor-lado { display: grid; gap: 16px; align-content: start; position: sticky; top: var(--ps-fixa-topo, 48px); }
@@ -95,6 +95,61 @@ body.ps-painel.ps-painel .editor-area img { max-width: 100%; height: auto; borde
 /* Cartões */
 body.ps-painel.ps-painel .ps-cartao { background: #fff; border: var(--ps-fio); border-radius: var(--ps-raio); padding: 18px 20px; }
 body.ps-painel.ps-painel .ps-cartao h2 { margin: 0 0 12px; font: 500 20px/1.2 var(--ps-serifa); color: var(--ps-tinta); }
+/* Abas em pílula (Formulários, Portal Saberes da rede); a segunda linha de abas fica menor */
+/* Centralizadas na largura da tela; no celular, quebram em linhas para todas ficarem à vista */
+body.ps-painel.ps-painel .ps-abas { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; gap: 4px; margin: 0 auto 18px; padding: 4px; border: var(--ps-fio); border-radius: 999px; background: #fff; }
+body.ps-painel.ps-painel .ps-abas a { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--ps-grafite); text-decoration: none; }
+body.ps-painel.ps-painel .ps-abas a:hover { background: var(--ps-papel-2); color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-abas a[aria-current="page"] { background: var(--ps-tinta); color: #fff; }
+body.ps-painel.ps-painel .ps-abas a:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; box-shadow: none; }
+
+body.ps-painel.ps-painel .ps-abas + .ps-abas { margin-top: -6px; }
+body.ps-painel.ps-painel .ps-abas + .ps-abas a { height: 30px; padding: 0 14px; font-size: 13px; }
+@media (max-width: 600px) {
+  body.ps-painel.ps-painel .ps-abas { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+}
+
+/* Caixa de marcar com título e explicação */
+body.ps-painel.ps-painel .ps-marcar { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+body.ps-painel.ps-painel .ps-marcar span { display: grid; gap: 2px; }
+body.ps-painel.ps-painel .ps-marcar small { color: var(--ps-cinza); font-size: 13px; }
+
+/* Formulário em cartões (Áreas, Povo deste site): espaço entre campos, campos curtos com largura de leitura, botão de salvar na largura do cartão */
+body.ps-painel.ps-painel .ps-form-cartoes .campo { grid-template-columns: minmax(0, 1fr); } /* texto longo numa lista não alarga a tela */
+body.ps-painel.ps-painel .ps-form-cartoes .campo + .campo { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-form-cartoes h2 { margin: 0 0 16px; }
+body.ps-painel.ps-painel .ps-form-cartoes textarea { min-height: 110px; resize: vertical; }
+body.ps-painel.ps-painel .ps-alerta + .ps-form-cartoes { margin-top: 20px; }
+body.ps-painel.ps-painel .ps-cartao-apoio { margin: -6px 0 18px; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+@media (min-width: 1100px) {
+  body.ps-painel.ps-painel .ps-form-cartoes .ps-medio > :is(input, .lista-caixa, .ps-endereco, .senha-caixa) { max-width: 560px; }
+}
+body.ps-painel.ps-painel .ps-form-cartoes .ps-situacao .ps-acoes .button-primary { width: 100%; justify-content: center; }
+body.ps-painel.ps-painel .ps-form-cartoes .ps-curto > :is(input, .ps-unidade) { max-width: 220px; }
+/* Número com unidade: um campo só, a unidade dentro da mesma borda, à direita */
+body.ps-painel.ps-painel .ps-unidade { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; border: 1px solid rgba(24, 22, 19, .22); border-radius: 10px;
+  background: #fff; cursor: text; transition: border-color .15s, box-shadow .15s; }
+body.ps-painel.ps-painel .ps-unidade:hover { border-color: rgba(24, 22, 19, .4); }
+body.ps-painel.ps-painel .ps-unidade:focus-within { border-color: var(--ps-urucum); box-shadow: 0 0 0 3px rgba(184, 62, 34, .16); }
+body.ps-painel.ps-painel .ps-unidade > span { flex: none; padding: 0 14px 0 0; font: 500 15px/1.45 var(--ps-sans); color: var(--ps-cinza); white-space: nowrap; user-select: none; }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .ps-unidade > input { flex: 1; min-width: 0; min-height: 44px; padding: 11px 8px 11px 14px;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; outline: none; font-variant-numeric: tabular-nums; }
+body.ps-painel.ps-painel .campo.com-erro .ps-unidade { border-color: var(--pc-erro); background: var(--pc-erro-fundo); }
+body.ps-painel.ps-painel.ps-painel.ps-painel.ps-painel .campo.com-erro .ps-unidade > input { border: 0; background: transparent; box-shadow: none; }
+/* Tipo de arquivo: a caixa de ligar e o tamanho juntos, separados do próximo por um fio */
+body.ps-painel.ps-painel .ps-tipo-arquivo + .ps-tipo-arquivo { margin-top: 20px; padding-top: 20px; border-top: var(--ps-fio); }
+body.ps-painel.ps-painel .ps-tipo-arquivo > .campo + .campo { margin-top: 14px; }
+body.ps-painel.ps-painel .ps-botao-largo { width: 100%; justify-content: center; }
+/* Situação da senha do e-mail (só diz se existe; nunca mostra) */
+body.ps-painel.ps-painel .ps-situacao-senha { display: flex; gap: 8px; align-items: flex-start; margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-situacao-senha::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--pc-ok); }
+body.ps-painel.ps-painel .ps-situacao-senha.falta::before { background: var(--ps-urucum); }
+/* "Voltar ao padrão": ação secundária, abaixo do botão de salvar */
+body.ps-painel.ps-painel .ps-padrao { margin: 14px 0 0; padding-top: 14px; border-top: var(--ps-fio); text-align: center; }
+body.ps-painel.ps-painel .ps-link-botao { padding: 4px 6px; border: 0; background: none; font: 600 14px/1.4 var(--ps-sans); color: var(--ps-grafite);
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+body.ps-painel.ps-painel .ps-link-botao:hover { color: var(--ps-urucum); }
+body.ps-painel.ps-painel .ps-link-botao:focus-visible { outline: 2px solid var(--ps-urucum); outline-offset: 2px; border-radius: 4px; }
 body.ps-painel.ps-painel .ps-cartao fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 body.ps-painel.ps-painel .ps-cartao legend { padding: 0; }
 body.ps-painel.ps-painel .ps-situacao-atual { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-weight: 700; }
@@ -163,6 +218,13 @@ body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo { background: #9A2F18; bord
 body.ps-painel.ps-painel.wp-core-ui .ps-botao-perigo:hover { background: #7A2412; border-color: #7A2412; color: #fff; }
 
 @media (max-width: 1100px) {
-  body.ps-painel.ps-painel .ps-editor-grade { grid-template-columns: 1fr; }
+  body.ps-painel.ps-painel .ps-editor-grade { grid-template-columns: minmax(0, 1fr); } /* minmax: texto longo numa lista não alarga a tela */
   body.ps-painel.ps-painel .ps-editor-lado { position: static; }
 }
+
+/* Dados só de leitura num cartão (ex.: local e endereço do armazenamento) */
+body.ps-painel.ps-painel .ps-dados { display: grid; gap: 10px; margin: 16px 0 0; }
+body.ps-painel.ps-painel .ps-dados > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+body.ps-painel.ps-painel .ps-dados dt { font-weight: 700; color: var(--ps-tinta); }
+body.ps-painel.ps-painel .ps-dados dd { margin: 0; overflow-wrap: anywhere; color: var(--ps-grafite); }
+body.ps-painel.ps-painel .ps-rotulo-fixo { margin: 0; font-weight: 700; color: var(--ps-tinta); }

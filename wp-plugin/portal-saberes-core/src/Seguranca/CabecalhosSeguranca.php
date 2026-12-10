@@ -8,7 +8,7 @@ use PortalSaberes\Registrable;
 /**
  * Cabeçalhos de proteção em todas as páginas do site (as telas de conta endurecem mais: DENY e no-referrer)
  * e sem anunciar a versão do WordPress (meta generator, feeds).
- * Sem Content-Security-Policy por enquanto: o tema usa scripts embutidos e YouTube; exige revisão própria.
+ * A política de conteúdo (CSP) das páginas públicas fica em PoliticaDeConteudo.
  */
 final class CabecalhosSeguranca implements Registrable
 {

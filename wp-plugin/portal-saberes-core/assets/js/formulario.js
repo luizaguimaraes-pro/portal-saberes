@@ -60,6 +60,27 @@
     let rascunho = false;
     form.noValidate = true; // com JS, mensagens próprias; sem JS, vale a validação nativa do HTML
 
+    // Campo de número: só aceita algarismos (e o sinal de menos no começo, se a regra permite negativos),
+    // ao digitar, colar ou preencher automático. O servidor valida de novo.
+    nomes.filter((n) => regras[n].valor === "numero").forEach((nome) => {
+      const el = elementoDe(form.elements[nome]);
+      const negativo = (regras[nome].min || 0) < 0;
+      const limpo = (v) => (negativo ? v.replace(/[^\d-]/g, "").replace(/(?!^)-/g, "") : v.replace(/\D/g, ""));
+      el.setAttribute("inputmode", "numeric");
+      el.closest(".ps-unidade")?.addEventListener("click", () => el.focus()); // a unidade faz parte do campo
+      el.addEventListener("beforeinput", (e) => {
+        if (e.inputType === "insertText" && e.data && limpo(e.data) !== e.data && !(negativo && e.data === "-")) e.preventDefault();
+      });
+      el.addEventListener("input", () => {
+        const antes = el.value;
+        const depois = limpo(antes);
+        if (depois === antes) return;
+        const pos = Math.max(0, (el.selectionStart ?? depois.length) - (antes.length - depois.length));
+        el.value = depois;
+        el.setSelectionRange(pos, pos);
+      });
+    });
+
     const mostrar = (nome, msg) => {
       const lista = form.elements[nome];
       const campo = elementoDe(lista).closest(".campo");

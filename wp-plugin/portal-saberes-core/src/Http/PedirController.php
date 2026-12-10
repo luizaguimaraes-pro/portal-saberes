@@ -18,7 +18,6 @@ final class PedirController extends ControladorConta
 {
     public const NONCE = 'ps_pedir';
     public const RELOGIO = 'ps_relogio';
-    public const MAX_POR_HORA = 5;
     private const MIN_SEGUNDOS = 3;
     private const MAX_SEGUNDOS = 4 * 3600;
 
@@ -80,7 +79,7 @@ final class PedirController extends ControladorConta
             return;
         }
         $ip = PedidoRepository::resumoIp();
-        if ($this->pedidos->recentesDaOrigem($ip) >= self::MAX_POR_HORA) {
+        if ($this->pedidos->recentesDaOrigem($ip) >= \PortalSaberes\Infrastructure\Config::pedidos()->porHora) {
             header('Retry-After: 3600');
             $this->falha(429, 'Foram muitos pedidos desta conexão na última hora. Tente de novo mais tarde.');
             return;

@@ -27,7 +27,16 @@ RewriteRule . index.php [L]
 
 # Fontes do portal guardadas no navegador por 1 ano: ao recarregar, o texto já nasce com a fonte certa.
 # Ao trocar um arquivo de fonte, troque também o nome dele (o CSS que aponta para ele tem versão).
+# CSS e JS com versão no endereço (?v= do tema, ?ver= do WordPress) também por 1 ano: arquivo novo = endereço novo.
+# Imagens sem versão por 7 dias: troca de imagem aparece em no máximo uma semana.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  <If "%{QUERY_STRING} =~ /(^|&)v(er)?=/ && %{REQUEST_URI} =~ /\.(css|js)$/">
+    ExpiresDefault "access plus 1 year"
+  </If>
 </IfModule>
