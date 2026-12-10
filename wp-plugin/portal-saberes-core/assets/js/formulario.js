@@ -1,7 +1,7 @@
 /* Validação das telas de conta no navegador.
    As regras e mensagens vêm do servidor (data-regras, montadas no plugin a partir do Domain),
    então front e back dizem exatamente a mesma coisa. O servidor SEMPRE valida de novo.
-   Formato da regra: { aparar, obrigatorio, min, max, padrao, email, opcoes, igual: "<campo>", diferente: "<campo>", msg: {...} }
+   Formato da regra: { aparar, obrigatorio, min, max, padrao, email, emailSeArroba, opcoes, igual: "<campo>", diferente: "<campo>", msg: {...} }
    Campos: input, textarea, select, grupo de rádio e caixa de marcar (vale "" quando desmarcada). */
 (() => {
   const tamanho = (s) => [...s].length; // conta como o mb_strlen do PHP
@@ -44,7 +44,8 @@
     if (regra.max && tamanho(v) > regra.max) return m.longo;
     if (regra.opcoes && !regra.opcoes.includes(v)) return m.invalido || "Escolha uma das opções.";
     if (regra.padrao && !new RegExp(regra.padrao, "u").test(v)) return m.invalido;
-    if (regra.email && !new RegExp(regra.email, "u").test(v)) return m.email || "Este e-mail parece incompleto. Ele deve ser como nome@provedor.com";
+    // emailSeArroba: o campo aceita usuário ou e-mail; o formato de e-mail só vale quando há "@"
+    if (regra.email && (!regra.emailSeArroba || v.includes("@")) && !new RegExp(regra.email, "u").test(v)) return m.email || "Este e-mail parece incompleto. Ele deve ser como nome@provedor.com";
     if (regra.diferente && outro(regra.diferente) && v.trim().toLowerCase() === outro(regra.diferente).toLowerCase()) return m.diferente;
     if (regra.igual && v !== outro(regra.igual)) return m.igual;
     return "";
