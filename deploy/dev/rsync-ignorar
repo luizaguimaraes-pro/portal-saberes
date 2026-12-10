@@ -1,0 +1,9 @@
+# O que NÃO vai para o servidor no deploy (e o que o deploy nunca apaga lá)
+/.git/
+/.github/
+/.trail/
+/.claude/
+/graft/
+/docs/
+/.env
+/.env.copia-*

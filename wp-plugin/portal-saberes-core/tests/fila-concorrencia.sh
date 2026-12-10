@@ -2,7 +2,7 @@
 # Dois trabalhadores ao mesmo tempo na mesma fila: nenhuma tarefa pode sair para os dois.
 # Para o serviço "fila" durante o teste e o religa no fim. Uso: bash tests/fila-concorrencia.sh
 set -uo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 N="${PS_TAREFAS:-60}"
 TMP="$(mktemp -d)"
 wp() { docker compose run --rm -T --entrypoint wp setup "$@" 2>/dev/null | tr -d '\r'; }

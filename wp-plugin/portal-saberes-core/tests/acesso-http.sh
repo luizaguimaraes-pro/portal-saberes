@@ -70,8 +70,8 @@ ok "busca rest anon" "$(curl -s "$B/wp-json/wp/v2/search?search=Teste%20acesso" 
 rest(){ curl -s "$B/wp-json/wp/v2/saber?search=Teste%20acesso&per_page=20" | grep -o '"rendered":"Teste acesso [a-z]*' | sed 's/.*acesso //' | sort | tr '\n' ' '; }
 ok "rest lista anon" "$(rest)" "publico "
 pid(){ curl -s -I -b "$D/ps_prof" "$B/acervo/teste-acesso-$1/" | grep -io "?p=[0-9]*" | head -1 | cut -d= -f2; }
-ok "rest item povo anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/$(pid povo))" 401
-ok "rest item publico anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/$(pid publico))" 200
+ok "rest item povo anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/"$(pid povo)")" 401
+ok "rest item publico anon" "$(curl -s -o /dev/null -w '%{http_code}' $B/wp-json/wp/v2/saber/"$(pid publico)")" 200
 ok "oembed povo anon" "$(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/oembed/1.0/embed?url=$B/acervo/teste-acesso-povo/")" 404
 ok "oembed publico anon" "$(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/oembed/1.0/embed?url=$B/acervo/teste-acesso-publico/")" 200
 ok "feed anon" "$(curl -s "$B/feed/?post_type=saber" | grep -c 'Teste acesso p[o]vo')" 0
