@@ -85,6 +85,12 @@ final class HomeViewModel
         return Portal::povos();
     }
 
+    /** Lista de povos no site principal da rede (o portal comum). */
+    public function urlTodosPovos(): string
+    {
+        return trailingslashit(network_home_url('/')) . '#povos';
+    }
+
     /** @return list<array{titulo:string,url:string,atual:bool,externo:bool}> */
     public function menu(string $local): array
     {

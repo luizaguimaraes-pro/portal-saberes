@@ -20,6 +20,7 @@ final class ConteudoPadrao
         'revelacao_apoio'  => 'Memória viva do povo {povo}',
         'faq_titulo'       => 'Perguntas sobre o portal',
         'marca'            => 'Saberes {povo}',
+        'todos_povos'      => 'Todos os povos',
         'rodape_texto'     => 'Projeto realizado com a comunidade {povo}.',
         'rodape_contato'   => 'Fale com a curadoria:',
         // Capa: atalho e texto da raiz da pintura
@@ -143,7 +144,7 @@ final class ConteudoPadrao
 
     public const CHAVES = [
         'hero_titulo', 'hero_subtitulo', 'botao_entrar', 'botao_sair', 'secoes_etiqueta', 'secoes_titulo', 'secoes_apoio',
-        'revelacao_titulo', 'revelacao_lingua', 'revelacao_apoio', 'faq_titulo', 'marca', 'rodape_texto', 'rodape_contato',
+        'revelacao_titulo', 'revelacao_lingua', 'revelacao_apoio', 'faq_titulo', 'marca', 'todos_povos', 'rodape_texto', 'rodape_contato',
     ];
 
     /** Telas de conta: chave => rótulo no Personalizar (seção "Página de entrada", em todos os sites). */

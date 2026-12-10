@@ -19,6 +19,7 @@ final class HomeCustomizer
         'revelacao_apoio'  => 'Faixa de destaque: complemento',
         'faq_titulo'       => 'Perguntas: título',
         'marca'            => 'Nome no rodapé',
+        'todos_povos'      => 'Topo: link para a lista de povos',
         'rodape_texto'     => 'Rodapé: texto institucional',
         'rodape_contato'   => 'Rodapé: chamada antes do e-mail da curadoria',
     ];

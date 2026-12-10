@@ -88,6 +88,7 @@ $ps_link = static function (array $i): string {
     <a class="marca-topo" href="<?php echo esc_url(home_url('/')); ?>" aria-current="page"><?php echo $ps_t('marca'); ?></a>
     <?php endif; ?>
     <nav class="menu-topo" aria-label="Navegação principal">
+      <a href="<?php echo esc_url($ps->urlTodosPovos()); ?>"><?php echo $ps_t('todos_povos'); ?></a>
       <?php foreach ($ps->menu('principal') as $item) : ?>
         <a <?php echo $ps_link($item); ?>><?php echo esc_html($item['titulo']); ?></a>
       <?php endforeach; ?>
@@ -109,6 +110,7 @@ $ps_link = static function (array $i): string {
 
   <div class="painel-menu" id="painel-menu" role="dialog" aria-modal="true" aria-label="Menu">
     <ul>
+      <li><a href="<?php echo esc_url($ps->urlTodosPovos()); ?>"><?php echo $ps_t('todos_povos'); ?></a></li>
       <li><a href="#secoes" data-fechar-menu>Todos os Saberes</a></li>
       <?php if ($ps->temPintura()) : ?>
       <li><button type="button" data-abrir="anciaos">Biografia dos anciões</button></li>
