@@ -4,8 +4,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches-ignore: [main] # na main o CI roda dentro do Deploy DEV, antes de subir
-  workflow_call:
+    branches-ignore: [main] # a main só recebe PR, que já passou por aqui
 
 permissions:
   contents: read
@@ -73,7 +72,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: docker-compose.yml válido
         run: cp .env.example .env && docker compose config --quiet
-      - name: Imagem do processador de mídia
+      - uses: dorny/paths-filter@v3
+        id: mudou
+        with:
+          filters: |
+            midia: ['docker/midia/**']
+      - name: Imagem do processador de mídia (só quando ela muda)
+        if: steps.mudou.outputs.midia == 'true'
         run: |
           docker build -t vozesdotempo-midia:ci docker/midia
           docker run --rm --entrypoint sh vozesdotempo-midia:ci -c 'ffmpeg -version | head -1 && ffprobe -version | head -1 && exiftool -ver && prlimit --version'
