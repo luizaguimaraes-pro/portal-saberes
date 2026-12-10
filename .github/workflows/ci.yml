@@ -68,6 +68,9 @@ jobs:
     name: Infraestrutura (compose e imagem de mídia)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read # o filtro de caminhos lista os arquivos do PR
     steps:
       - uses: actions/checkout@v4
       - name: docker-compose.yml válido
