@@ -77,5 +77,13 @@ $t('campo de várias entradas não ganha contador de caracteres', substr_count($
 $t('"Não informar" marcado: campo já desabilitado e com a classe recusado', str_contains($html, 'id="nome" name="nome" aria-describedby="ajuda-nome erro-nome" disabled') && str_contains($html, 'class="campo recusado"'));
 $t('campo preenchido não sai desabilitado', !preg_match('/id="resumo"[^>]*disabled/', $html));
 
+echo "\n== Telas com o visual do portal\n";
+require_once __DIR__ . '/../src/Apresentacao/TelasDoAcervo.php';
+$telas = new PortalSaberes\Apresentacao\TelasDoAcervo();
+$t('registro na rede, menu "Vozes do Tempo"', $telas->eh('vozes-do-tempo_page_ps-registro-network', '', ''));
+$t('registro na rede com o menu renomeado', $telas->eh('outro-nome_page_ps-registro-network', '', ''));
+$t('registro fora da rede não conta', !$telas->eh('vozes-do-tempo_page_ps-registro', '', ''));
+$t('tela do WordPress não conta', !$telas->eh('dashboard-network', '', ''));
+
 echo "\n$ok ok, $falhas falha(s)\n";
 exit($falhas ? 1 : 0);

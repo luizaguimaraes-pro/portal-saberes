@@ -11,7 +11,9 @@ final class TelasDoAcervo
 {
     public const TIPOS = ['saber', 'memoria_raiz', 'pergunta'];
     public const TAXONOMIAS = ['area_saber'];
-    public const PAGINAS = ['toplevel_page_ps-formularios', 'toplevel_page_ps-pedidos', 'toplevel_page_ps-pessoas', 'admin_page_ps-editor', 'admin_page_ps-area', 'settings_page_ps-povo', 'toplevel_page_ps-rede-network', 'portal-saberes_page_ps-registro-network'];
+    public const PAGINAS = ['toplevel_page_ps-formularios', 'toplevel_page_ps-pedidos', 'toplevel_page_ps-pessoas', 'admin_page_ps-editor', 'admin_page_ps-area', 'settings_page_ps-povo', 'toplevel_page_ps-rede-network'];
+    /** Subpáginas: o começo do id vem do título do menu-pai (muda se o menu for renomeado), então vale o final. */
+    public const SUBPAGINAS = ['_page_ps-registro-network'];
 
     public function atual(): bool
     {
@@ -28,6 +30,7 @@ final class TelasDoAcervo
 
     public function eh(string $id, string $tipo, string $taxonomia): bool
     {
-        return in_array($tipo, self::TIPOS, true) || in_array($taxonomia, self::TAXONOMIAS, true) || in_array($id, self::PAGINAS, true);
+        return in_array($tipo, self::TIPOS, true) || in_array($taxonomia, self::TAXONOMIAS, true) || in_array($id, self::PAGINAS, true)
+            || array_filter(self::SUBPAGINAS, static fn(string $fim): bool => str_ends_with($id, $fim)) !== [];
     }
 }
